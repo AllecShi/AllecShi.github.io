@@ -1,0 +1,66 @@
+/* 讲义登记表：新增一份讲义时，在这里加一项，然后运行 `node build.mjs` 重新生成 README.md。
+   url 写站点根地址（以 / 结尾）；chapters 里的 file 是相对站点根的页面文件名。 */
+var SITES = [
+  {
+    id: 'physics',
+    title: '大学物理 A(2)',
+    sub: '图解自学讲义 · USST',
+    url: 'https://allecshi.github.io/physics/',
+    repo: 'https://github.com/AllecShi/physics',
+    desc: '电磁学、振动与波、光的干涉。图上标出具体数值，课件例题和全部作业题配图并分步解答。',
+    chapters: [
+      {label: '第 11 章', title: '稳恒电流的磁场', file: 'ch11.html'},
+      {label: '第 12 章', title: '电磁感应',       file: 'ch12.html'},
+      {label: '第 13 章', title: '机械振动',       file: 'ch13.html'},
+      {label: '第 14 章', title: '机械波',         file: 'ch14.html'},
+      {label: '第 16 章', title: '光的干涉',       file: 'ch16.html'}
+    ]
+  },
+  {
+    id: 'analog',
+    title: '模拟电子技术基础',
+    sub: '图解自学讲义 · USST',
+    url: 'https://allecshi.github.io/analog/',
+    repo: 'https://github.com/AllecShi/analog',
+    desc: '对照课件逐章讲解，配电路图、特性曲线和可拖动的交互演示，例题按步骤展开。',
+    chapters: [
+      {label: '第 1 章', title: '半导体二极管及其基本应用电路', file: 'ch1.html'},
+      {label: '第 2 章', title: '双极结型晶体管及其放大电路',   file: 'ch2.html'},
+      {label: '第 3 章', title: '场效应晶体管及其放大电路',     file: 'ch3.html'},
+      {label: '第 4 章', title: '放大电路的频率响应',           file: 'ch4.html'},
+      {label: '第 5 章', title: '差分式放大电路',               file: 'ch5.html'},
+      {label: '第 6 章', title: '集成运算放大器',               file: 'ch6.html'}
+    ]
+  },
+  {
+    id: 'marxism-notes',
+    title: '马克思主义基本原理',
+    sub: '第三章 · 人类社会及其发展规律',
+    url: 'https://allecshi.github.io/marxism-notes/',
+    repo: 'https://github.com/AllecShi/marxism-notes',
+    desc: '按课件逐页整理的第三章自学讲义，每段标注对应的 PPT 页码，可直接查看原页。',
+    chapters: [
+      {label: '导读', title: '本章导读',                 file: 'index.html'},
+      {label: '1-1',  title: '社会存在与社会意识',       file: '1-1.html'},
+      {label: '1-2',  title: '社会基本矛盾及其运动规律', file: '1-2.html'},
+      {label: '1-3',  title: '人类普遍交往与世界历史',   file: '1-3.html'},
+      {label: '1-4',  title: '社会进步与社会形态更替',   file: '1-4.html'},
+      {label: '1-5',  title: '文明及其多样性',           file: '1-5.html'},
+      {label: '2-1',  title: '社会基本矛盾是根本动力',   file: '2-1.html'},
+      {label: '2-2',  title: '阶级斗争、社会革命与改革', file: '2-2.html'},
+      {label: '2-3',  title: '科学技术与文化的作用',     file: '2-3.html'},
+      {label: '3-1',  title: '人民群众、个人与政党领袖', file: '3-1.html'},
+      {label: '综合', title: '综合练习与本章小结',       file: 'review.html'}
+    ]
+  },
+  {
+    id: 'svd-lecture',
+    title: 'SVD 交互讲义',
+    sub: '数据科学通识导论',
+    url: 'https://allecshi.github.io/svd-lecture/',
+    repo: 'https://github.com/AllecShi/svd-lecture',
+    desc: '奇异值分解的定义、几何意义、2×3 手算、图像低秩近似和句向量语义分类，共六节、五个可动手的实验。',
+    chapters: []
+  }
+];
+if (typeof module !== 'undefined') module.exports = SITES;

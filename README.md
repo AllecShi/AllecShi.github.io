@@ -1,0 +1,66 @@
+# 讲义索引
+
+在线索引：**https://allecshi.github.io/**
+
+发布在 GitHub Pages 上的全部自学讲义。点章节名直接进入对应页面。
+
+## [大学物理 A(2)](https://allecshi.github.io/physics/)
+
+图解自学讲义 · USST　·　[GitHub 仓库](https://github.com/AllecShi/physics)
+
+电磁学、振动与波、光的干涉。图上标出具体数值，课件例题和全部作业题配图并分步解答。
+
+| 章节 | 页面 |
+|---|---|
+| 第 11 章 | [稳恒电流的磁场](https://allecshi.github.io/physics/ch11.html) |
+| 第 12 章 | [电磁感应](https://allecshi.github.io/physics/ch12.html) |
+| 第 13 章 | [机械振动](https://allecshi.github.io/physics/ch13.html) |
+| 第 14 章 | [机械波](https://allecshi.github.io/physics/ch14.html) |
+| 第 16 章 | [光的干涉](https://allecshi.github.io/physics/ch16.html) |
+
+## [模拟电子技术基础](https://allecshi.github.io/analog/)
+
+图解自学讲义 · USST　·　[GitHub 仓库](https://github.com/AllecShi/analog)
+
+对照课件逐章讲解，配电路图、特性曲线和可拖动的交互演示，例题按步骤展开。
+
+| 章节 | 页面 |
+|---|---|
+| 第 1 章 | [半导体二极管及其基本应用电路](https://allecshi.github.io/analog/ch1.html) |
+| 第 2 章 | [双极结型晶体管及其放大电路](https://allecshi.github.io/analog/ch2.html) |
+| 第 3 章 | [场效应晶体管及其放大电路](https://allecshi.github.io/analog/ch3.html) |
+| 第 4 章 | [放大电路的频率响应](https://allecshi.github.io/analog/ch4.html) |
+| 第 5 章 | [差分式放大电路](https://allecshi.github.io/analog/ch5.html) |
+| 第 6 章 | [集成运算放大器](https://allecshi.github.io/analog/ch6.html) |
+
+## [马克思主义基本原理](https://allecshi.github.io/marxism-notes/)
+
+第三章 · 人类社会及其发展规律　·　[GitHub 仓库](https://github.com/AllecShi/marxism-notes)
+
+按课件逐页整理的第三章自学讲义，每段标注对应的 PPT 页码，可直接查看原页。
+
+| 章节 | 页面 |
+|---|---|
+| 导读 | [本章导读](https://allecshi.github.io/marxism-notes/index.html) |
+| 1-1 | [社会存在与社会意识](https://allecshi.github.io/marxism-notes/1-1.html) |
+| 1-2 | [社会基本矛盾及其运动规律](https://allecshi.github.io/marxism-notes/1-2.html) |
+| 1-3 | [人类普遍交往与世界历史](https://allecshi.github.io/marxism-notes/1-3.html) |
+| 1-4 | [社会进步与社会形态更替](https://allecshi.github.io/marxism-notes/1-4.html) |
+| 1-5 | [文明及其多样性](https://allecshi.github.io/marxism-notes/1-5.html) |
+| 2-1 | [社会基本矛盾是根本动力](https://allecshi.github.io/marxism-notes/2-1.html) |
+| 2-2 | [阶级斗争、社会革命与改革](https://allecshi.github.io/marxism-notes/2-2.html) |
+| 2-3 | [科学技术与文化的作用](https://allecshi.github.io/marxism-notes/2-3.html) |
+| 3-1 | [人民群众、个人与政党领袖](https://allecshi.github.io/marxism-notes/3-1.html) |
+| 综合 | [综合练习与本章小结](https://allecshi.github.io/marxism-notes/review.html) |
+
+## [SVD 交互讲义](https://allecshi.github.io/svd-lecture/)
+
+数据科学通识导论　·　[GitHub 仓库](https://github.com/AllecShi/svd-lecture)
+
+奇异值分解的定义、几何意义、2×3 手算、图像低秩近似和句向量语义分类，共六节、五个可动手的实验。
+
+## 维护方式
+
+- 讲义登记表是 `sites.js`，网页 `index.html` 和本 README 都从它读取。
+- 新增讲义或章节：在 `sites.js` 里加一项，运行 `node build.mjs` 重新生成 README，再推送到 `main`。
+- 本仓库名为 `AllecShi.github.io`，占用根地址 `https://allecshi.github.io/`。各讲义仓库仍在各自的子路径下发布，本仓库里不要建与讲义仓库同名的顶层目录，否则会遮住对应讲义。
