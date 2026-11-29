@@ -2,6 +2,26 @@
    url 写站点根地址（以 / 结尾）；chapters 里的 file 是相对站点根的页面文件名。 */
 var SITES = [
   {
+    id: 'complex',
+    title: '复变函数与积分变换',
+    sub: '图解自学讲义 · HUST 课件',
+    url: 'https://allecshi.github.io/complex/',
+    repo: 'https://github.com/AllecShi/complex',
+    desc: '按考前题型组织的九章讲义：复平面配图、闭路积分流程、洛朗展开分圆环、共形映射前后对照，例题分步解答；附题型速查与易错点。',
+    chapters: [
+      {label: '第 1 章', title: '复数与复变函数',         file: 'ch1.html'},
+      {label: '第 2 章', title: '解析函数',               file: 'ch2.html'},
+      {label: '第 3 章', title: '复变函数的积分',         file: 'ch3.html'},
+      {label: '第 4 章', title: '解析函数的级数表示',     file: 'ch4.html'},
+      {label: '第 5 章', title: '留数及其应用',           file: 'ch5.html'},
+      {label: '第 6 章', title: '共形映射',               file: 'ch6.html'},
+      {label: '第 7 章', title: '解析函数在平面场的应用', file: 'ch7.html'},
+      {label: '第 8 章', title: '傅里叶变换',             file: 'ch8.html'},
+      {label: '第 9 章', title: '拉普拉斯变换',           file: 'ch9.html'},
+      {label: '复习',    title: '题型速查与易错点',       file: 'review.html'}
+    ]
+  },
+  {
     id: 'physics',
     title: '大学物理 A(2)',
     sub: '图解自学讲义 · USST',

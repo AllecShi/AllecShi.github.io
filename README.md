@@ -4,6 +4,25 @@
 
 发布在 GitHub Pages 上的全部自学讲义。点章节名直接进入对应页面。
 
+## [复变函数与积分变换](https://allecshi.github.io/complex/)
+
+图解自学讲义 · HUST 课件　·　[GitHub 仓库](https://github.com/AllecShi/complex)
+
+按考前题型组织的九章讲义：复平面配图、闭路积分流程、洛朗展开分圆环、共形映射前后对照，例题分步解答；附题型速查与易错点。
+
+| 章节 | 页面 |
+|---|---|
+| 第 1 章 | [复数与复变函数](https://allecshi.github.io/complex/ch1.html) |
+| 第 2 章 | [解析函数](https://allecshi.github.io/complex/ch2.html) |
+| 第 3 章 | [复变函数的积分](https://allecshi.github.io/complex/ch3.html) |
+| 第 4 章 | [解析函数的级数表示](https://allecshi.github.io/complex/ch4.html) |
+| 第 5 章 | [留数及其应用](https://allecshi.github.io/complex/ch5.html) |
+| 第 6 章 | [共形映射](https://allecshi.github.io/complex/ch6.html) |
+| 第 7 章 | [解析函数在平面场的应用](https://allecshi.github.io/complex/ch7.html) |
+| 第 8 章 | [傅里叶变换](https://allecshi.github.io/complex/ch8.html) |
+| 第 9 章 | [拉普拉斯变换](https://allecshi.github.io/complex/ch9.html) |
+| 复习 | [题型速查与易错点](https://allecshi.github.io/complex/review.html) |
+
 ## [大学物理 A(2)](https://allecshi.github.io/physics/)
 
 图解自学讲义 · USST　·　[GitHub 仓库](https://github.com/AllecShi/physics)
