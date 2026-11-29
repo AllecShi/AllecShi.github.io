@@ -59,6 +59,20 @@
 
 奇异值分解的定义、几何意义、2×3 手算、图像低秩近似和句向量语义分类，共六节、五个可动手的实验。
 
+## [ISAR 目标识别讲义](https://allecshi.github.io/isar-notes/)
+
+科研入门 · 太赫兹 / 雷达 / 深度学习　·　[GitHub 仓库](https://github.com/AllecShi/isar-notes)
+
+以 7 篇 ISAR 目标识别论文为主线：学习路线、成像/极化/深度学习等基础知识（带数值推导和自测题）、论文精读与横向对比、领域综述和复现计划。
+
+| 章节 | 页面 |
+|---|---|
+| 路线 | [学习路线图（8 周）](https://allecshi.github.io/isar-notes/#route) |
+| 基础 | [雷达与 ISAR 成像基础](https://allecshi.github.io/isar-notes/#b01) |
+| 精读 | [论文总览与对比](https://allecshi.github.io/isar-notes/#p0) |
+| 综述 | [知识图谱与技术演进](https://allecshi.github.io/isar-notes/#s1) |
+| 实践 | [复现与实验计划](https://allecshi.github.io/isar-notes/#lab) |
+
 ## 维护方式
 
 - 讲义登记表是 `sites.js`，网页 `index.html` 和本 README 都从它读取。

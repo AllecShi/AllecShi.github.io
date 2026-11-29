@@ -61,6 +61,21 @@ var SITES = [
     repo: 'https://github.com/AllecShi/svd-lecture',
     desc: '奇异值分解的定义、几何意义、2×3 手算、图像低秩近似和句向量语义分类，共六节、五个可动手的实验。',
     chapters: []
+  },
+  {
+    id: 'isar-notes',
+    title: 'ISAR 目标识别讲义',
+    sub: '科研入门 · 太赫兹 / 雷达 / 深度学习',
+    url: 'https://allecshi.github.io/isar-notes/',
+    repo: 'https://github.com/AllecShi/isar-notes',
+    desc: '以 7 篇 ISAR 目标识别论文为主线：学习路线、成像/极化/深度学习等基础知识（带数值推导和自测题）、论文精读与横向对比、领域综述和复现计划。',
+    chapters: [
+      {label: '路线', title: '学习路线图（8 周）', file: '#route'},
+      {label: '基础', title: '雷达与 ISAR 成像基础', file: '#b01'},
+      {label: '精读', title: '论文总览与对比',     file: '#p0'},
+      {label: '综述', title: '知识图谱与技术演进', file: '#s1'},
+      {label: '实践', title: '复现与实验计划',     file: '#lab'}
+    ]
   }
 ];
 if (typeof module !== 'undefined') module.exports = SITES;
