@@ -1,0 +1,17 @@
+{
+  "name": "lecture-index",
+  "private": true,
+  "description": "讲义索引的 3D 场景构建：npm run build 生成 assets/scene.js",
+  "scripts": {
+    "build": "esbuild src/scene.js --bundle --format=iife --minify --target=es2019 --outfile=assets/scene.js && node build.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/orbitron": "^5.3.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}

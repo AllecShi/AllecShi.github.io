@@ -25,6 +25,8 @@ lines.push(
   '',
   '- 讲义登记表是 `sites.js`，网页 `index.html` 和本 README 都从它读取。',
   '- 新增讲义或章节：在 `sites.js` 里加一项，运行 `node build.mjs` 重新生成 README，再推送到 `main`。',
+  '- 首页的 3D 星图源码在 `src/scene.js`（three.js），改动后先 `npm install`，再 `npm run build` 打包成 `assets/scene.js`（同时重新生成 README）；只改 `sites.js` 不需要重新打包，星图会自动读取。',
+  '- 字体 Orbitron、JetBrains Mono 以 OFL 许可随仓库分发（`assets/fonts/`）；three.js 为 MIT 许可。',
   '- 本仓库名为 `AllecShi.github.io`，占用根地址 `https://allecshi.github.io/`。各讲义仓库仍在各自的子路径下发布，本仓库里不要建与讲义仓库同名的顶层目录，否则会遮住对应讲义。',
   '',
 );
