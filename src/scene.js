@@ -673,7 +673,7 @@ function start() {
           if (clearOf(out, rpts, 6)) break;
         }
         return 0.6 + 0.6 * Math.exp(-Math.abs(gauss()));
-      }, hueShift(o.col, 0.05, 0.25, 0.5));
+      }, hueShift(o.col, 0.05, 0.25, 0.36));
       moveTo();
     },
     // descend through the cloud decks and skim the surface, then climb away
@@ -834,7 +834,7 @@ function start() {
   function enterWarp() { segKind = 'warp'; warpT = 0; forceT = -1; ensureNext(); }
   function exitWarp() {
     disposeGroup(legs[0].grp); legs.shift();
-    segKind = 'space'; s = 0; legT = 0; snap = true; pendingNext = true;
+    segKind = 'space'; s = 0; legT = 0; snap = true; keepFov = true; pendingNext = true;
     if (warpTo === legs[0].course) warpTo = -1;
     if (mapAfterWarp) { mapAfterWarp = false; forceTo = 'map'; forceT = 0; }
   }
@@ -931,7 +931,7 @@ function start() {
   function applyMatch() { mapNodes.forEach((m, i) => { const on = allowed(i); m.lab.classList.toggle('dim', !on); m.glow.material.opacity = on ? 1 : 0.25; }); }
   function enterMap() {
     if (!mapGrp) buildMap();
-    segKind = 'map'; mapT = 0; mapLeave = -1; mapIdle = 0; forceT = -1; snap = true;
+    segKind = 'map'; mapT = 0; mapLeave = -1; mapIdle = 0; forceT = -1; snap = true; keepFov = true;
     hero.classList.add('map-on'); if (mapBtn) { mapBtn.textContent = '✕ 返回巡航'; mapBtn.classList.add('on'); }
   }
   function closeMap() { if (segKind === 'map' && mapLeave < 0) mapLeave = 0; }
@@ -1001,11 +1001,14 @@ function start() {
     focus(id) { const i = SITES.findIndex(x => x.id === id); if (i >= 0) jump(i); },
     jump, camera, goto: gotoLabel,
     advance(sec) { for (let k = 0; k < sec * 60; k++) frame(1 / 60, true); frame(0); },
-    info() { const tr = legs[0].space, q = trackAt(tr, s); return { seg: segKind, lab: segKind === 'warp' ? 'WARP' : tr.LAB[q.lo], course: legs[0].course, planet: legs[0].pt.name, entry: legs[0].entry, s: Math.round(s), len: Math.round(tr.len), k: +warpU.uK.value.toFixed(2) }; },
+    info() { const tr = legs[0].space, q = trackAt(tr, s); return { seg: segKind, lab: segKind === 'warp' ? 'WARP' : tr.LAB[q.lo], course: legs[0].course, planet: legs[0].pt.name, entry: legs[0].entry, s: Math.round(s), len: Math.round(tr.len), k: +lastK.toFixed(3) }; },
+    tick(dt) { frame(dt, true); },
     pause() { if (!paused && pauseBtn) pauseBtn.click(); }, play() { if (paused && pauseBtn) pauseBtn.click(); }
   };
 
   // ================= frame =================
+  let keepFov = false, lastK = 0;
+  const LOOK_COS = Math.cos(50 * Math.PI / 180);
   let t = 0, firstFrame = true, ro = 0, fps = 0, fpsAcc = 0, fpsN = 0, lastChip = '', lastActive = -1, cardOn = false, wTwist = 1;
   function frame(dt, noRender) {
     t += dt; uTime.value = t;
@@ -1052,6 +1055,10 @@ function start() {
       const wP = trackProp(tr, s, 'wP'), wG = trackProp(tr, s, 'wG');
       if (wP > 0.001) look.lerp(leg.C, wP);
       if (wG > 0.001) look.lerp(leg.G1, wG);
+      // never look more than ~50° away from the direction of flight (looking back reads as flying backwards)
+      v2.subVectors(v1.copy(trackPoint(tr, s + la, v3)), pos).normalize(); v1.subVectors(look, pos);
+      const ll = v1.length(), cosA = v1.normalize().dot(v2);
+      if (cosA < LOOK_COS) { v1.addScaledVector(v2, -cosA).normalize(); look.copy(pos).addScaledVector(v2, LOOK_COS * ll).addScaledVector(v1, Math.sqrt(1 - LOOK_COS * LOOK_COS) * ll); }
       // up vector: local vertical near the planet, world up elsewhere; bank into turns
       const rad = trackProp(tr, s, 'rad');
       upv.copy(UP).lerp(v1.subVectors(pos, leg.C).normalize(), rad).normalize();
@@ -1070,7 +1077,8 @@ function start() {
     camera.rotateY(-lookYaw + (Math.sin(t * 17.3) + Math.sin(t * 9.1)) * shake);
     camera.rotateX(-lookPitch + (Math.sin(t * 13.7 + 1.1) + Math.sin(t * 6.3)) * shake);
     const fovT = inMap ? (PHONE ? 62 : 50) : (PHONE ? 68 : 58) + clamp01((speed - 80) / 420) * 30 + k * 10;
-    fov += (fovT - fov) * Math.min(1, dt * 2.5); if (snap) fov = fovT;
+    // the hyperspace overlay is scaled by the fov, so hand-overs ease it instead of snapping (no jump while covered)
+    fov += (fovT - fov) * Math.min(1, dt * 2.5); if (snap && !keepFov) fov = fovT; keepFov = false; lastK = k;
     camera.fov = fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     if (snap || !dt) vel.set(0, 0, 0); else vel.subVectors(pos, prev).divideScalar(dt);
     if (vel.length() > 3000) vel.set(0, 0, 0); // the hand-over between systems

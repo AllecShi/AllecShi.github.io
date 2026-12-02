@@ -99,8 +99,9 @@ a{color:var(--cyan)}
 .stations button:hover,.stations button:focus-visible{color:#fff;border-color:var(--c);outline:none}
 .stations button.on{color:#fff;border-color:var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 40%,transparent),inset 0 -2px 0 var(--c)}
 .stations button.dim{opacity:.35}
-.flyctl{position:absolute;z-index:6;left:max(24px,6vw);bottom:60px;display:flex;gap:8px}
+.flyctl{position:absolute;z-index:6;left:max(24px,6vw);bottom:50px;display:flex;gap:8px}
 .hud .r2{display:none}
+@media (max-height:820px){.hero-text .hint{display:none}.hero-text{transform:translateY(-53%)}}
 .hero.map-on .hero-text{opacity:.14;transition:opacity .5s}
 .hero-text{transition:opacity .5s}
 #pause,#mapBtn{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;color:var(--ink2);cursor:pointer;
@@ -265,7 +266,7 @@ footer a:hover{color:var(--cyan)}
   .hud{inset:62px 10px 48px}
   .shade{background:linear-gradient(180deg,rgba(5,7,13,.9) 0%,rgba(5,7,13,.65) 34%,rgba(5,7,13,0) 52%)}
   .hud .r1,.hud .r2,.hud .r3{display:none}
-  .chip{top:auto;bottom:96px;right:12px;padding:6px 10px}
+  .chip{top:auto;bottom:134px;right:12px;padding:6px 10px;max-width:calc(100% - 24px)}
   .chip b{font-size:14px}
   .stations{left:12px;right:12px;bottom:50px;max-width:none;flex-wrap:nowrap;justify-content:flex-start;gap:5px}
   .stations button{padding:4px 8px;flex:1 1 0;justify-content:center}
@@ -276,7 +277,7 @@ footer a:hover{color:var(--cyan)}
   .mlabel b{font-size:12px}
   .mlabel em{display:none}
   .reticle .rl b{font-size:13px}
-  .dest{right:12px;bottom:152px;max-width:calc(100% - 24px)}
+  .dest{right:12px;bottom:196px;max-width:calc(100% - 24px)}
   .dest .k{font-size:9.5px;letter-spacing:.14em}
   .dest b{font-size:24px}
   .dest em{font-size:10.5px}
@@ -340,7 +341,7 @@ footer a:hover{color:var(--cyan)}
   SOURCE <a href="https://github.com/AllecShi/AllecShi.github.io">AllecShi/AllecShi.github.io</a> · 3D: three.js · FONTS: Orbitron, JetBrains Mono (OFL)
 </footer>
 
-<script src="sites.js?v=2026-12-03.5"></script>
+<script src="sites.js?v=2026-12-03.6"></script>
 <script>
 var SITE_COLORS = ['#38e8ff', '#ff4fd8', '#9dff5c', '#ffb648', '#a78bff', '#ff6b6b', '#4dffd2', '#5c9dff'];
 (function(){
@@ -489,7 +490,7 @@ var SITE_COLORS = ['#38e8ff', '#ff4fd8', '#9dff5c', '#ffb648', '#a78bff', '#ff6b
 
   // load the 3D scene after first paint so it never blocks the catalog
   function loadScene(){
-    var s = document.createElement('script'); s.src = 'assets/scene.js?v=2026-12-03.5'; s.async = true; document.body.appendChild(s);
+    var s = document.createElement('script'); s.src = 'assets/scene.js?v=2026-12-03.6'; s.async = true; document.body.appendChild(s);
   }
   if (document.readyState === 'complete') setTimeout(loadScene, 0); else window.addEventListener('load', function(){ setTimeout(loadScene, 0); });
 })();
