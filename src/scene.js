@@ -271,8 +271,8 @@ function start() {
   // ---------- post processing (desktop only) ----------
   let composer = null, bloom = null;
   if (!PHONE) {
-    // canvas MSAA is useless behind the composer; antialias its render target instead
-    composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 }));
+    // no MSAA render target: samples>0 renders blank on real D3D11 GPUs (2026-12-02)
+    composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { type: HalfFloatType }));
     composer.addPass(new RenderPass(scene, camera));
     bloom = new UnrealBloomPass(new Vector2(256, 256), 0.9, 0.55, 0.14);
     composer.addPass(bloom);
