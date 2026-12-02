@@ -1,17 +1,18 @@
-// 首页 3D 场景：电影式“跃迁之旅”。每一轮飞向一门课程，由导演按镜头表调度：
-//   ARRIVE 跃出（第一人称，从隧道中脱出、急刹、巨大行星）→ WIDE_PLANET 远景（宽银幕）→ APPROACH 掠过行星边缘加速（第一人称）
-//   → WIDE_ENTRY 远景看光点冲进入口（宽银幕）→ TRANSIT 穿越（全屏漩涡）→ 下一门课程的 ARRIVE
-// 每一轮随机组合：行星模板（气态巨行星/环带世界/冰晶/全息）× 入口（超空间跳跃/黑洞/时空漩涡门）× 是否插远景 × 航线参数。
-// 课程按洗牌顺序轮换，不占固定位置；在 sites.js 里加一门课就自动加入轮换。要加新花样：往 PLANETS / GATES 模板表里加一项。
+// 首页 3D 场景：一镜到底的星际旅程。
+// 每门课程是一个星系“航段”（leg）：从上一段虫洞的出口星门冲出 → 回望出口星门 → 远望行星全貌 → 穿越星环碎石带
+// → 穿过云层低空掠过地表 → 爬升 → 贴近下一个星门（巨型环形结构）或黑洞吸积盘 → 冲进能量膜 → 三维虫洞通道 → 下一段。
+// 全程是同一个三维空间里的连续镜头，没有切镜；虫洞通道放在远处的“口袋”区域，进出时镜头穿过能量膜完成衔接。
+// 课程按洗牌顺序轮换，不占固定位置；在 sites.js 里加一门课就自动加入轮换。要加花样：往 PLANETS / GATES 模板表里加一项。
 // 构建：npm run build → assets/scene.js（IIFE，本地 file:// 也能运行）。
 // 与页面的接口：读取 window.SITES / window.SITE_COLORS；派发 window 事件 'scene:pick' {detail:{id}}；
-// window.__scene = { setMatch(ids|null), focus(id), jump(i), goto(shot, frac), advance(sec), info(), camera, pause(), play() }
+// window.__scene = { setMatch(ids|null), focus(id), jump(i), goto(label), advance(sec), info(), camera, pause(), play() }
 // 注意：不要给 EffectComposer 用 samples>0 的渲染目标，真机 D3D11 显卡上会整屏空白（2026-12-02）。
 import {
-  WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, SphereGeometry, PlaneGeometry, RingGeometry,
-  LineSegments, Line, ShaderMaterial, BufferGeometry, BufferAttribute, Points, Color, Vector3, Vector2,
+  WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, SphereGeometry, PlaneGeometry, RingGeometry, TorusGeometry,
+  CircleGeometry, BoxGeometry, IcosahedronGeometry, TubeGeometry, CatmullRomCurve3, LineSegments, ShaderMaterial,
+  BufferGeometry, BufferAttribute, Points, Color, Vector3, Vector2, Matrix4, Quaternion, Euler, Object3D,
   AdditiveBlending, Sprite, SpriteMaterial, CanvasTexture, Timer, WebGLRenderTarget, HalfFloatType,
-  BackSide, DoubleSide, MathUtils, MeshBasicMaterial
+  BackSide, DoubleSide, MathUtils, MeshBasicMaterial, MeshLambertMaterial, InstancedMesh, DirectionalLight, AmbientLight
 } from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -52,28 +53,25 @@ let seed = (Date.now() ^ 0x9e3779b9) >>> 0;
 const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 const pick = arr => arr[(rnd() * arr.length) | 0];
 const range = (a, b) => a + (b - a) * rnd();
-const ease = { out3: t => 1 - Math.pow(1 - t, 3), in2: t => t * t, in3: t => t * t * t };
 const clamp01 = x => MathUtils.clamp(x, 0, 1);
-const bez = (p0, p1, p2, p3, t, out) => {
-  const u = 1 - t;
-  return out.copy(p0).multiplyScalar(u * u * u).addScaledVector(p1, 3 * u * u * t).addScaledVector(p2, 3 * u * t * t).addScaledVector(p3, t * t * t);
-};
 
-// ================= template tables (add entries here for more variety) =================
-// planet looks: type id used by the planet shader; ring = chance of a ring system; moons = how many
+// ================= template tables (add entries for more variety) =================
+// type: terrain/surface shader branch (0 gas cloud-tops, 1 ice, 2 city, 3 rocky canyons); alt: skim altitude above the surface
 const PLANETS = [
-  { name: 'GAS GIANT', type: 0, ring: 0.35, moons: [1, 2] },
-  { name: 'RING WORLD', type: 0, ring: 1.0, moons: [0, 1] },
-  { name: 'ICE WORLD', type: 1, ring: 0.3, moons: [1, 3] },
-  { name: 'HOLO WORLD', type: 2, ring: 0.6, moons: [0, 2] }
+  { name: 'GAS GIANT', type: 0, ring: 0.7, alt: 7 },
+  { name: 'ICE WORLD', type: 1, ring: 0.5, alt: 5.5 },
+  { name: 'CITY WORLD', type: 2, ring: 0.4, alt: 9.5 },
+  { name: 'CANYON WORLD', type: 3, ring: 0.5, alt: 7.5 }
 ];
-// gates: how the jump happens and which vortex style the crossing uses (0 hyperspace, 1 wormhole, 2 time vortex)
 const GATES = [
-  { name: 'HYPERJUMP', style: 0, object: 'none', wideEntry: 0 },
-  { name: 'BLACK HOLE', style: 1, object: 'blackhole', wideEntry: 0.75 },
-  { name: 'TIME VORTEX', style: 2, object: 'vortex', wideEntry: 0.7 }
+  { name: 'STAR GATE', kind: 'ring' },
+  { name: 'BLACK HOLE', kind: 'blackhole' }
 ];
-const DUR = { ARRIVE: 5.6, WIDE_PLANET: 3.4, APPROACH: 4.2, WIDE_ENTRY: 2.8, TRANSIT: 4.4 };
+const LABELS = {
+  EXIT: '◂ EXIT GATE · 冲出星门', LOOKBACK: '◂ EXIT GATE · 回望星门', REVEAL: '▣ DESTINATION · 目的地',
+  RING: '◇ RING PASS · 穿越星环', ENTRY: '▾ ATMOSPHERE · 进入大气层', LOW: '▸ LOW ALTITUDE · 低空掠过',
+  CLIMB: '▴ CLIMB · 爬升离开', GATE: '◎ STAR GATE · 接近星门', HOLE: '◎ BLACK HOLE · 掠过吸积盘', WORM: '⟫ WORMHOLE · 虫洞穿越中'
+};
 
 function canvasTex(draw, size = 128) {
   const c = document.createElement('canvas'); c.width = c.height = size;
@@ -90,6 +88,87 @@ const ringTex = () => canvasTex((g, s) => {
   g.fillStyle = r; g.fillRect(0, 0, s, s);
 }, 256);
 
+// ================= shaders =================
+const PLANET_FS = `uniform float uTime; uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uC3; uniform vec3 uSun; uniform float uType; uniform float uSeed; uniform float uDim;
+  varying vec3 vN; varying vec3 vO; varying vec3 vV; ${NOISE}
+  void main(){
+    vec3 o = normalize(vO), N = normalize(vN);
+    float lit = dot(N, uSun), day = smoothstep(-0.12, 0.35, lit);
+    vec3 surf; vec3 night = vec3(0.0);
+    if (uType < 0.5) {
+      float t = fbm(vec3(o.x * 2.0, o.y * 9.0, o.z * 2.0) + uSeed);
+      surf = mix(mix(uC1, uC2, 0.5 + 0.5 * sin(o.y * 22.0 + t * 6.0)), uC3, smoothstep(0.55, 0.8, t)) * (0.6 + 0.5 * t);
+    } else if (uType < 1.5) {
+      float n = fbm(o * 5.0 + uSeed), cr = 1.0 - smoothstep(0.0, 0.03, abs(n - 0.5));
+      surf = mix(vec3(0.5, 0.58, 0.66), uC1, 0.3) * (0.55 + 0.45 * fbm(o * 14.0 + uSeed)) + uC2 * cr * 0.4; night = uC2 * cr * 0.6;
+    } else if (uType < 2.5) {
+      float city = step(0.8, vn(o * 90.0 + uSeed)) * step(0.4, fbm(o * 5.0 + uSeed));
+      surf = vec3(0.07, 0.075, 0.09) + uC1 * 0.12 * fbm(o * 8.0 + uSeed); night = uC2 * city * 1.3;
+    } else {
+      float r = 1.0 - abs(fbm(o * 6.0 + uSeed) * 2.0 - 1.0);
+      surf = mix(uC3 * 0.5, mix(vec3(0.62, 0.32, 0.18), uC1, 0.25), pow(r, 2.0)) * (0.7 + 0.4 * fbm(o * 20.0 + uSeed));
+    }
+    vec3 col = surf * (0.03 + 0.85 * day) + night * (1.0 - day);
+    col += vec3(1.0, 0.45, 0.2) * smoothstep(0.0, 0.18, lit) * smoothstep(0.38, 0.12, lit) * 0.18;
+    col += uC1 * pow(1.0 - max(dot(N, vV), 0.0), 3.0) * (0.1 + 0.9 * smoothstep(-0.3, 0.4, lit)) * 0.35;
+    gl_FragColor = vec4(col * (0.3 + 0.7 * uDim), 1.0); ${TAIL} }`;
+const PLANET_VS = `varying vec3 vN; varying vec3 vO; varying vec3 vV;
+  void main(){ vO = position; vec4 w = modelMatrix * vec4(position,1.0); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz);
+    gl_Position = projectionMatrix * viewMatrix * w; }`;
+
+// terrain patch: a grid on the sphere, displaced in the vertex shader; the camera skims over it at a few units' altitude
+const TERRAIN_HEIGHT = `
+  uniform float uR; uniform float uType; uniform float uSeed; uniform float uTime;
+  float hgt(vec3 d){
+    vec3 q = d * uR + uSeed;
+    if (uType < 0.5) return fbm(q * 0.05 + vec3(0.0, uTime * 0.04, 0.0)) * 5.0;
+    if (uType < 1.5) { float cr = 1.0 - smoothstep(0.0, 0.05, abs(vn(q * 0.03 + 3.0) - 0.5)); return fbm(q * 0.04) * 3.6 - cr * 2.4; }
+    if (uType < 2.5) { float hh = h3(floor(q * 0.28)); float dist = smoothstep(0.35, 0.6, fbm(q * 0.02)); return 0.3 + step(0.5, hh) * (1.2 + hh * hh * 5.5) * dist; }
+    float r = 1.0 - abs(fbm(q * 0.025) * 2.0 - 1.0);
+    return pow(r, 3.0) * 5.0 + smoothstep(0.55, 0.62, fbm(q * 0.03 + 7.0)) * 2.4 + fbm(q * 0.15) * 0.7;
+  }`;
+const TERRAIN_VS = `attribute float aEdge; varying float vEd; varying vec3 vD; varying float vH; varying vec3 vNw; varying float vDepth; varying vec3 vWp; ${NOISE} ${TERRAIN_HEIGHT}
+  void main(){
+    vec3 d = normalize(position);
+    vec3 t1 = normalize(cross(d, abs(d.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0))), t2 = cross(d, t1);
+    float e = 0.7 / uR;
+    float h0 = hgt(d) * aEdge;
+    vec3 d1 = normalize(d + t1 * e), d2 = normalize(d + t2 * e);
+    vec3 p0 = d * (uR + 0.4 + h0), p1 = d1 * (uR + 0.4 + hgt(d1) * aEdge), p2 = d2 * (uR + 0.4 + hgt(d2) * aEdge);
+    vec3 n = normalize(cross(p1 - p0, p2 - p0)); if (dot(n, d) < 0.0) n = -n;
+    vEd = aEdge; vD = d; vH = h0; vNw = normalize(mat3(modelMatrix) * n);
+    vec4 w = modelMatrix * vec4(p0, 1.0); vWp = w.xyz;
+    vec4 mv = viewMatrix * w; vDepth = -mv.z; gl_Position = projectionMatrix * mv;
+  }`;
+const TERRAIN_FS = `uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uC3; uniform vec3 uSun; uniform vec3 uFog;
+  varying float vEd; varying vec3 vD; varying float vH; varying vec3 vNw; varying float vDepth; varying vec3 vWp; ${NOISE} ${TERRAIN_HEIGHT}
+  void main(){
+    vec3 N = normalize(vNw); float lit = max(dot(N, uSun), 0.0), day = smoothstep(-0.1, 0.3, dot(normalize(vD), uSun));
+    vec3 q = vD * uR + uSeed; vec3 col; vec3 em = vec3(0.0);
+    if (uType < 0.5) { col = mix(uC2, uC1, smoothstep(0.5, 4.5, vH)) * (0.8 + 0.3 * fbm(q * 0.2)); }
+    else if (uType < 1.5) { col = mix(vec3(0.38, 0.48, 0.6), vec3(0.68, 0.74, 0.8), smoothstep(-1.0, 3.0, vH)); em = uC2 * smoothstep(-0.8, -1.8, vH) * 0.9; }
+    else if (uType < 2.5) {
+      col = mix(vec3(0.08, 0.085, 0.1), vec3(0.16, 0.17, 0.2), smoothstep(0.5, 3.0, vH));
+      float win = step(0.5, fract(vH * 2.2)) * step(0.55, fract(dot(q, vec3(0.9, 0.3, 0.6)) * 1.3)) * smoothstep(0.8, 1.5, vH);
+      float street = 1.0 - smoothstep(0.0, 0.06, min(abs(fract(q.x * 0.28) - 0.5), abs(fract(q.z * 0.28) - 0.5)));
+      em = uC2 * win * 0.9 + uC1 * street * step(vH, 0.5) * 0.8;
+    } else { col = mix(uC3 * 0.45, vec3(0.75, 0.42, 0.22), smoothstep(0.0, 4.5, vH)) * (0.75 + 0.25 * sin(vH * 7.0)); }
+    vec3 c = col * (0.07 + 0.85 * lit * day) + em * (0.35 + 0.65 * (1.0 - day));
+    float f = 1.0 - exp(-vDepth * 0.0045);
+    c = mix(c, uFog * (0.25 + 0.75 * day), f * 0.6);
+    // fade out at the patch edge and with distance so the planet sphere underneath takes over seamlessly
+    float a = smoothstep(0.0, 0.6, vEd) * (1.0 - smoothstep(160.0, 320.0, vDepth));
+    gl_FragColor = vec4(c, a); ${TAIL} }`;
+
+const CLOUD_FS = `uniform vec3 uTint; uniform vec3 uSun; uniform float uR; uniform float uTime; uniform float uSeed; varying vec3 vD; varying float vEdge; ${NOISE}
+  void main(){ vec3 q = vD * uR + uSeed;
+    float n = fbm(q * 0.012 + vec3(uTime * 0.01, 0.0, 0.0) + fbm(q * 0.03) * 0.6);
+    float a = smoothstep(0.48, 0.78, n) * vEdge * 0.8;
+    float lit = smoothstep(-0.2, 0.5, dot(normalize(vD), uSun));
+    vec3 c = mix(uTint * 0.15, mix(uTint, vec3(1.0), 0.65), lit);
+    gl_FragColor = vec4(c, a); ${TAIL} }`;
+const CLOUD_VS = `attribute float aEdge; varying vec3 vD; varying float vEdge; void main(){ vD = normalize(position); vEdge = aEdge; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
+
 function start() {
   let renderer;
   try { renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false }); } catch (e) { return; }
@@ -99,148 +178,110 @@ function start() {
   renderer.setPixelRatio(dpr);
 
   const scene = new Scene();
-  const camera = new PerspectiveCamera(60, 1, 1, 30000);
+  const camera = new PerspectiveCamera(60, 1, 0.5, 40000);
   scene.add(camera);
   const uTime = { value: 0 };
   const cols = SITES.map((s, i) => new Color(COLORS[i % COLORS.length]));
   if (!cols.length) cols.push(new Color('#38e8ff'));
   const hueShift = (c, dh, s, l) => { const h = {}; c.getHSL(h); return new Color().setHSL((h.h + dh + 1) % 1, s ?? h.s, l ?? h.l); };
   const GLOW = glowTex(), RING = ringTex();
+  const sunLight = new DirectionalLight(0xffffff, 2.2); scene.add(sunLight); scene.add(sunLight.target);
+  scene.add(new AmbientLight(0x404a66, 0.5));
 
-  // ================= sky: nebula sphere + far stars + near dust =================
-  const sky = new Mesh(new SphereGeometry(20000, 48, 24), new ShaderMaterial({
+  // ================= sky, stars, dust, sun (they follow the camera) =================
+  const sky = new Mesh(new SphereGeometry(30000, 48, 24), new ShaderMaterial({
     defines: OCT, uniforms: { uA: { value: new Color() }, uB: { value: new Color() }, uSeed: { value: 0 } }, side: BackSide, depthWrite: false,
     vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
     fragmentShader: `uniform vec3 uA; uniform vec3 uB; uniform float uSeed; varying vec3 vD; ${NOISE}
-      void main(){ vec3 p = vD * 2.2 + uSeed;
-        float n = fbm(p + fbm(p * 1.6) * 0.8);
+      void main(){ vec3 p = vD * 2.2 + uSeed; float n = fbm(p + fbm(p * 1.6) * 0.8);
         float band = exp(-pow(dot(vD, normalize(vec3(0.3, 1.0, 0.2))) * 2.4, 2.0));
-        vec3 c = mix(uA, uB, smoothstep(0.35, 0.75, n)) * smoothstep(0.38, 0.9, n) * (0.25 + 0.75 * band) * 0.42;
-        gl_FragColor = vec4(c, 1.0); ${TAIL} }`
+        gl_FragColor = vec4(mix(uA, uB, smoothstep(0.35, 0.75, n)) * smoothstep(0.38, 0.9, n) * (0.25 + 0.75 * band) * 0.13, 1.0); ${TAIL} }`
   }));
   sky.renderOrder = -10; scene.add(sky);
-
-  // stars live in a box that wraps around the camera, so the field is endless; a second copy draws them as streaks during jumps
   function wrapField(n, box, size, streak) {
     const pos = new Float32Array(n * (streak ? 6 : 3)), end = new Float32Array(n * (streak ? 2 : 1)), br = new Float32Array(n * (streak ? 2 : 1));
     for (let i = 0; i < n; i++) {
       const x = rnd() * box, y = rnd() * box, z = rnd() * box, b = 0.35 + Math.pow(rnd(), 3) * 1.6;
-      if (streak) { pos.set([x, y, z, x, y, z], i * 6); end.set([0, 1], i * 2); br.set([b, b], i * 2); }
-      else { pos.set([x, y, z], i * 3); br[i] = b; }
+      if (streak) { pos.set([x, y, z, x, y, z], i * 6); end.set([0, 1], i * 2); br.set([b, b], i * 2); } else { pos.set([x, y, z], i * 3); br[i] = b; }
     }
     const g = new BufferGeometry();
     g.setAttribute('position', new BufferAttribute(pos, 3)); g.setAttribute('aEnd', new BufferAttribute(end, 1)); g.setAttribute('aB', new BufferAttribute(br, 1));
     const mat = new ShaderMaterial({
-      uniforms: { uCam: { value: new Vector3() }, uBox: { value: box }, uDir: { value: new Vector3(0, 0, -1) }, uLen: { value: 0 }, uPR: { value: dpr }, uSize: { value: size }, uFade: { value: box * 0.5 } },
+      uniforms: { uCam: { value: new Vector3() }, uBox: { value: box }, uDir: { value: new Vector3(0, 0, -1) }, uLen: { value: 0 }, uPR: { value: dpr }, uSize: { value: size }, uFade: { value: box * 0.5 }, uA: { value: 1 } },
       transparent: true, depthWrite: false, blending: AdditiveBlending,
-      vertexShader: `attribute float aEnd; attribute float aB; uniform vec3 uCam; uniform float uBox; uniform vec3 uDir; uniform float uLen; uniform float uPR; uniform float uSize; uniform float uFade;
+      vertexShader: `attribute float aEnd; attribute float aB; uniform vec3 uCam; uniform float uBox; uniform vec3 uDir; uniform float uLen; uniform float uPR; uniform float uSize; uniform float uFade; uniform float uA;
         varying float vB;
-        void main(){
-          vec3 p = mod(position - uCam + uBox * 0.5, uBox) - uBox * 0.5;   // wrap around the camera
-          float d = length(p);
-          vB = aB * smoothstep(uFade, uFade * 0.6, d);
-          p -= uDir * uLen * aEnd;                                         // streak tail
-          vec4 mv = viewMatrix * vec4(p + uCam, 1.0);
-          gl_Position = projectionMatrix * mv;
-          gl_PointSize = uPR * uSize * aB;
-        }`,
-      fragmentShader: streak
-        ? `varying float vB; void main(){ gl_FragColor = vec4(vec3(0.75, 0.88, 1.0) * vB, 1.0); }`
-        : `varying float vB; void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d);
-            gl_FragColor = vec4(vec3(0.85, 0.92, 1.0) * a * a * vB, 1.0); }`
+        void main(){ vec3 p = mod(position - uCam + uBox * 0.5, uBox) - uBox * 0.5; float d = length(p);
+          vB = aB * uA * smoothstep(uFade, uFade * 0.6, d); p -= uDir * uLen * aEnd;
+          vec4 mv = viewMatrix * vec4(p + uCam, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = uPR * uSize * aB; }`,
+      fragmentShader: streak ? `varying float vB; void main(){ gl_FragColor = vec4(vec3(0.75, 0.88, 1.0) * vB, 1.0); }`
+        : `varying float vB; void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d); gl_FragColor = vec4(vec3(0.85, 0.92, 1.0) * a * a * vB, 1.0); }`
     });
     const o = streak ? new LineSegments(g, mat) : new Points(g, mat);
     o.frustumCulled = false; scene.add(o); return mat;
   }
-  const starPts = wrapField(PHONE ? 2500 : 6000, 9000, 2.2, false);
-  const starLines = wrapField(PHONE ? 1500 : 3500, 9000, 1, true);
-  const dust = wrapField(PHONE ? 500 : 1200, 700, 1, true);
-  dust.uniforms.uFade.value = 330;
-
+  const starPts = wrapField(PHONE ? 2500 : 6000, 12000, 2.2, false);
+  const dust = wrapField(PHONE ? 600 : 1400, 500, 1, true);
+  dust.uniforms.uFade.value = 240;
   const sunGlow = new Sprite(new SpriteMaterial({ map: GLOW, color: '#fff2d6', transparent: true, blending: AdditiveBlending, depthWrite: false }));
-  sunGlow.scale.setScalar(2600); scene.add(sunGlow);
+  sunGlow.scale.setScalar(4000); scene.add(sunGlow);
   const sunCore = new Sprite(new SpriteMaterial({ map: GLOW, color: '#ffffff', transparent: true, blending: AdditiveBlending, depthWrite: false }));
-  sunCore.scale.setScalar(500); scene.add(sunCore);
+  sunCore.scale.setScalar(700); scene.add(sunCore);
 
-  // ================= destination planet (one rig, re-dressed for every course) =================
-  const world = new Group(); scene.add(world);
-  const planetMat = new ShaderMaterial({
-    defines: OCT,
-    uniforms: { uTime, uC1: { value: new Color() }, uC2: { value: new Color() }, uC3: { value: new Color() }, uSun: { value: new Vector3() }, uType: { value: 0 }, uSeed: { value: 0 }, uDim: { value: 1 } },
-    vertexShader: `varying vec3 vN; varying vec3 vO; varying vec3 vV;
-      void main(){ vO = position; vec4 w = modelMatrix * vec4(position,1.0); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz);
-        gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `uniform float uTime; uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uC3; uniform vec3 uSun; uniform float uType; uniform float uSeed; uniform float uDim;
-      varying vec3 vN; varying vec3 vO; varying vec3 vV; ${NOISE}
-      void main(){
-        vec3 o = normalize(vO), N = normalize(vN);
-        float lit = dot(N, uSun);
-        float day = smoothstep(-0.12, 0.35, lit);
-        vec3 surf; vec3 night = vec3(0.0);
-        if (uType < 0.5) {            // gas giant: turbulent latitude bands
-          float t = fbm(vec3(o.x * 2.0, o.y * 9.0, o.z * 2.0) + uSeed + vec3(uTime * 0.01, 0.0, 0.0));
-          float b = sin(o.y * 22.0 + t * 6.0);
-          surf = mix(mix(uC1, uC2, 0.5 + 0.5 * b), uC3, smoothstep(0.55, 0.8, t)) * (0.6 + 0.5 * t);
-        } else if (uType < 1.5) {     // ice world: pale crust with glowing cracks
-          float n = fbm(o * 5.0 + uSeed);
-          float cr = 1.0 - smoothstep(0.0, 0.03, abs(n - 0.5));
-          surf = mix(vec3(0.75, 0.85, 0.95), uC1, 0.35) * (0.55 + 0.45 * fbm(o * 14.0 + uSeed)) + uC2 * cr * 0.6;
-          night = uC2 * cr * 0.8;
-        } else {                       // holo world: dark sphere with a glowing lat/long grid and city-like lights
-          float lat = 1.0 - smoothstep(0.0, 0.03, abs(fract(asin(o.y) * 6.0) - 0.5) * 2.0 - 0.94);
-          float lon = 1.0 - smoothstep(0.0, 0.03, abs(fract(atan(o.z, o.x) / 6.2832 * 24.0) - 0.5) * 2.0 - 0.94);
-          float city = step(0.86, vn(o * 60.0 + uSeed)) * step(0.45, fbm(o * 4.0 + uSeed));
-          surf = vec3(0.04, 0.05, 0.08) + uC1 * 0.15 * fbm(o * 6.0 + uSeed);
-          night = uC1 * max(lat, lon) * 0.55 + uC2 * city * 1.2;
-          surf += uC1 * max(lat, lon) * 0.35;
-        }
-        vec3 col = surf * (0.03 + 1.05 * day) + night * (1.0 - day);
-        float term = smoothstep(0.0, 0.18, lit) * smoothstep(0.38, 0.12, lit);
-        col += vec3(1.0, 0.45, 0.2) * term * 0.25;
-        float rim = pow(1.0 - max(dot(N, vV), 0.0), 3.0);
-        col += uC1 * rim * (0.15 + 0.85 * smoothstep(-0.3, 0.4, lit)) * 0.9;
-        gl_FragColor = vec4(col * (0.25 + 0.75 * uDim), 1.0); ${TAIL} }`
-  });
-  const planet = new Mesh(new SphereGeometry(1, PHONE ? 96 : 160, PHONE ? 64 : 100), planetMat);
-  world.add(planet);
-  const atmo = new Mesh(new SphereGeometry(1.045, 96, 64), new ShaderMaterial({
-    uniforms: { uC: { value: new Color() }, uSun: { value: new Vector3() }, uDim: { value: 1 } }, transparent: true, depthWrite: false, blending: AdditiveBlending,
+  // ================= shared materials (one shader program each; every leg clones uniforms only) =================
+  const planetBase = new ShaderMaterial({ defines: OCT, uniforms: { uTime, uC1: { value: new Color() }, uC2: { value: new Color() }, uC3: { value: new Color() }, uSun: { value: new Vector3() }, uType: { value: 0 }, uSeed: { value: 0 }, uDim: { value: 1 } }, vertexShader: PLANET_VS, fragmentShader: PLANET_FS });
+  const terrainBase = new ShaderMaterial({ transparent: true, defines: OCT, uniforms: { uTime, uR: { value: 300 }, uType: { value: 0 }, uSeed: { value: 0 }, uC1: { value: new Color() }, uC2: { value: new Color() }, uC3: { value: new Color() }, uSun: { value: new Vector3() }, uFog: { value: new Color() } }, vertexShader: TERRAIN_VS, fragmentShader: TERRAIN_FS });
+  const cloudBase = new ShaderMaterial({ defines: OCT, uniforms: { uTime, uR: { value: 300 }, uSeed: { value: 0 }, uTint: { value: new Color() }, uSun: { value: new Vector3() } }, vertexShader: CLOUD_VS, fragmentShader: CLOUD_FS, transparent: true, depthWrite: false, side: DoubleSide });
+  const atmoBase = new ShaderMaterial({
+    uniforms: { uC: { value: new Color() }, uSun: { value: new Vector3() } }, transparent: true, depthWrite: false, blending: AdditiveBlending,
     vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `uniform vec3 uC; uniform vec3 uSun; uniform float uDim; varying vec3 vN; varying vec3 vV;
+    fragmentShader: `uniform vec3 uC; uniform vec3 uSun; varying vec3 vN; varying vec3 vV;
       void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 4.0); float s = smoothstep(-0.35, 0.5, dot(normalize(vN), uSun));
-        gl_FragColor = vec4(uC * f * (0.1 + 1.6 * s) * uDim, 1.0); ${TAIL} }`
-  }));
-  world.add(atmo);
-  const ringMesh = new Mesh(new RingGeometry(1.45, 2.7, 256, 4), new ShaderMaterial({
-    defines: OCT, uniforms: { uC1: { value: new Color() }, uC2: { value: new Color() }, uSun: { value: new Vector3() }, uSeed: { value: 0 }, uR: { value: 300 }, uDim: { value: 1 } },
+        gl_FragColor = vec4(uC * f * (0.08 + 0.8 * s), 1.0); ${TAIL} }`
+  });
+  const ringBase = new ShaderMaterial({
+    defines: OCT, uniforms: { uC1: { value: new Color() }, uC2: { value: new Color() }, uSun: { value: new Vector3() }, uSeed: { value: 0 }, uR: { value: 300 }, uCtr: { value: new Vector3() } },
     transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending,
     vertexShader: `varying vec2 vL; varying vec3 vW; void main(){ vL = position.xy; vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uSun; uniform float uSeed; uniform float uR; uniform float uDim; varying vec2 vL; varying vec3 vW; ${NOISE}
+    fragmentShader: `uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uSun; uniform float uSeed; uniform float uR; uniform vec3 uCtr; varying vec2 vL; varying vec3 vW; ${NOISE}
       void main(){ float r = length(vL);
         float b = h1(floor(r * 90.0) + uSeed) * 0.6 + 0.4 * vn(vec3(r * 40.0, uSeed, 0.0));
-        float gap = smoothstep(0.02, 0.0, abs(r - 2.05)) + smoothstep(0.015, 0.0, abs(r - 1.72));
+        float gap = smoothstep(0.02, 0.0, abs(r - 2.25)) + smoothstep(0.015, 0.0, abs(r - 1.72));
         float edge = smoothstep(1.45, 1.55, r) * smoothstep(2.7, 2.45, r);
-        vec3 w = vW; float along = dot(w, uSun); float perp = length(w - uSun * along);
-        float shadow = (along < 0.0 && perp < uR) ? 0.12 : 1.0;                 // the planet's shadow on the rings
-        vec3 c = mix(uC1, uC2, b) * b * edge * (1.0 - gap * 0.9) * shadow * 0.55 * uDim;
-        gl_FragColor = vec4(c, 1.0); ${TAIL} }`
-  }));
-  world.add(ringMesh);
-  const moons = [];
-  for (let i = 0; i < 3; i++) { const m = new Mesh(new SphereGeometry(1, 48, 32), planetMat.clone()); m.material.uniforms.uTime = uTime; world.add(m); moons.push(m); }
-  const satPts = new Points(new BufferGeometry(), new ShaderMaterial({
-    uniforms: { uC: { value: new Color() }, uPR: { value: dpr } }, transparent: true, depthWrite: false, blending: AdditiveBlending,
-    vertexShader: `uniform float uPR; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); gl_Position = projectionMatrix * mv; gl_PointSize = uPR * 7.0; }`,
-    fragmentShader: `uniform vec3 uC; void main(){ float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4((uC * 0.6 + 0.6) * smoothstep(0.5, 0.0, d), 1.0); }`
-  }));
-  world.add(satPts);
-
-  // ================= gates =================
-  const gate = new Group(); scene.add(gate);
-  // black hole: horizon + swirling accretion disk with doppler brightening + photon ring billboards
-  const bh = new Group(); gate.add(bh);
-  bh.add(new Mesh(new SphereGeometry(1, 64, 48), new MeshBasicMaterial({ color: 0x000000 })));
-  const disk = new Mesh(new RingGeometry(1.5, 7, 256, 8), new ShaderMaterial({
+        vec3 w = vW - uCtr; float along = dot(w, uSun); float perp = length(w - uSun * along);
+        float shadow = (along < 0.0 && perp < uR) ? 0.12 : 1.0;
+        gl_FragColor = vec4(mix(uC1, uC2, b) * b * edge * (1.0 - gap * 0.9) * shadow * 0.5, 1.0); ${TAIL} }`
+  });
+  const membraneBase = new ShaderMaterial({
+    defines: OCT, uniforms: { uTime, uC1: { value: new Color() }, uC2: { value: new Color() } }, transparent: true, depthWrite: false, blending: AdditiveBlending, side: DoubleSide,
+    vertexShader: `varying vec2 vU; void main(){ vU = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+    fragmentShader: `uniform float uTime; uniform vec3 uC1; uniform vec3 uC2; varying vec2 vU; ${NOISE}
+      void main(){ float r = length(vU), a = atan(vU.y, vU.x);
+        float tw = a + 2.0 / (r + 0.2) - uTime * 0.8;
+        vec3 q = vec3(cos(tw) * 2.0, sin(tw) * 2.0, r * 3.0 - uTime * 0.5);
+        float c = fbm(q + fbm(q * 1.4));
+        float ripple = 0.5 + 0.5 * sin(r * 40.0 - uTime * 4.0);
+        vec3 col = mix(uC1, uC2, smoothstep(0.35, 0.8, c)) * smoothstep(0.25, 0.85, c) * (0.55 + 0.25 * ripple) + uC2 * exp(-r * 6.0) * 0.6;
+        col *= smoothstep(1.0, 0.9, r);
+        gl_FragColor = vec4(col, 1.0); ${TAIL} }`
+  });
+  const hullBase = new ShaderMaterial({
+    uniforms: { uTime, uC: { value: new Color() }, uSun: { value: new Vector3() } },
+    vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position,1.0); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform float uTime; uniform vec3 uC; uniform vec3 uSun; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+      void main(){ vec3 N = normalize(vN);
+        vec2 g = vec2(vUv.x * 260.0, vUv.y * 14.0);
+        float panel = 0.85 + 0.15 * fract(sin(dot(floor(g), vec2(12.9, 78.2))) * 43758.5);
+        float seam = 1.0 - smoothstep(0.0, 0.06, min(abs(fract(g.x) - 0.5), abs(fract(g.y) - 0.5)) - 0.44);
+        float lit = max(dot(N, uSun), 0.0);
+        vec3 base = vec3(0.24, 0.26, 0.3) * panel * (1.0 - seam * 0.5);
+        float strip = smoothstep(0.03, 0.0, abs(fract(vUv.y * 2.0) - 0.5) - 0.02);
+        float chase = 0.4 + 0.6 * smoothstep(0.9, 1.0, sin(vUv.x * 6.2832 * 6.0 - uTime * 2.0));
+        float spec = pow(max(dot(reflect(-uSun, N), normalize(vV)), 0.0), 24.0);
+        vec3 col = base * (0.06 + 1.0 * lit) + vec3(1.0) * spec * 0.35 + uC * strip * chase * 1.2 + uC * pow(1.0 - max(dot(N, normalize(vV)), 0.0), 3.0) * 0.15;
+        gl_FragColor = vec4(col, 1.0); ${TAIL} }`
+  });
+  const diskBase = new ShaderMaterial({
     defines: OCT, uniforms: { uTime }, transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending,
     vertexShader: `varying vec2 vL; varying vec3 vT; varying vec3 vV;
       void main(){ vL = position.xy; vec4 w = modelMatrix * vec4(position,1.0);
@@ -249,144 +290,350 @@ function start() {
     fragmentShader: `uniform float uTime; varying vec2 vL; varying vec3 vT; varying vec3 vV; ${NOISE}
       void main(){ float r = length(vL), a = atan(vL.y, vL.x);
         float x = (r - 1.5) / 5.5;
-        float ak = a - uTime * 1.6 * pow(1.5 / r, 1.5);
-        float dens = 0.45 + 0.9 * fbm(vec3(cos(ak) * r * 0.9, sin(ak) * r * 0.9, r * 1.3));
+        float ak = a - uTime * 1.2 * pow(1.5 / r, 1.5);
+        float dens = 0.4 + 0.9 * fbm(vec3(cos(ak) * r * 1.6, sin(ak) * r * 1.6, r * 2.4));
         float temp = 1.0 - clamp(x, 0.0, 1.0);
         vec3 col = mix(vec3(0.7, 0.15, 0.05), mix(vec3(1.0, 0.55, 0.2), vec3(1.0, 0.95, 0.85), smoothstep(0.55, 1.0, temp)), smoothstep(0.0, 0.6, temp));
-        float dop = 1.0 + 0.85 * dot(vT, -vV);
+        float dop = 1.0 + 0.8 * dot(vT, -vV);
         float edge = smoothstep(0.0, 0.05, x) * smoothstep(1.0, 0.55, x);
-        gl_FragColor = vec4(col * dens * dop * edge * 0.5, 1.0); ${TAIL} }`
-  }));
-  bh.add(disk);
-  const photon = new Sprite(new SpriteMaterial({ map: RING, color: '#ffd9a0', transparent: true, blending: AdditiveBlending, depthWrite: false, opacity: 0.55 }));
-  photon.scale.setScalar(3.0); bh.add(photon);
-  const halo = new Sprite(new SpriteMaterial({ map: RING, color: '#ff9a50', transparent: true, blending: AdditiveBlending, depthWrite: false, opacity: 0.22 }));
-  halo.scale.setScalar(5.2); bh.add(halo);
-  // time-vortex mouth: a spinning disk of storm clouds facing the camera
-  const vmouthMat = new ShaderMaterial({
-    defines: OCT, uniforms: { uTime, uC1: { value: new Color() }, uC2: { value: new Color() } }, transparent: true, depthWrite: false, blending: AdditiveBlending,
-    vertexShader: `varying vec2 vU; void main(){ vU = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-    fragmentShader: `uniform float uTime; uniform vec3 uC1; uniform vec3 uC2; varying vec2 vU; ${NOISE}
-      void main(){ float r = length(vU), a = atan(vU.y, vU.x);
-        float tw = a + 2.2 / (r + 0.15) - uTime * 0.9;
-        vec3 q = vec3(cos(tw) * 2.0, sin(tw) * 2.0, r * 3.0 - uTime * 0.6);
-        float c = fbm(q + fbm(q * 1.4));
-        float bolt = pow(1.0 - abs(fbm(q * 2.3 + 5.0) * 2.0 - 1.0), 12.0);
-        vec3 col = mix(uC1, uC2, smoothstep(0.35, 0.8, c)) * smoothstep(0.3, 0.85, c) * 0.8 + vec3(0.9, 0.95, 1.0) * bolt * 0.6;
-        col += uC2 * exp(-r * 7.0) * 0.7;
-        float rim = smoothstep(1.0, 0.86, r) * (0.6 + 0.4 * smoothstep(0.7, 0.95, r));
-        gl_FragColor = vec4(col * rim, 1.0); ${TAIL} }`
+        gl_FragColor = vec4(col * dens * dop * edge * 0.55, 1.0); ${TAIL} }`
   });
-  const vmouth = new Mesh(new PlaneGeometry(2, 2), vmouthMat); gate.add(vmouth);
-  const vrim = new Sprite(new SpriteMaterial({ map: RING, color: '#9ad8ff', transparent: true, blending: AdditiveBlending, depthWrite: false, opacity: 0.8 }));
-  vrim.scale.setScalar(2.3); vmouth.add(vrim);
+  const wallBase = new ShaderMaterial({
+    defines: OCT, uniforms: { uTime, uC1: { value: new Color() }, uC2: { value: new Color() }, uLen: { value: 1000 } }, side: DoubleSide,
+    vertexShader: `varying vec2 vUv; varying float vDepth; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position,1.0); vDepth = -mv.z; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform float uTime; uniform vec3 uC1; uniform vec3 uC2; uniform float uLen; varying vec2 vUv; varying float vDepth; ${NOISE}
+      float hexEdge(vec2 p){ p.x *= 1.1547; p.y += mod(floor(p.x), 2.0) * 0.5; p = abs(fract(p) - 0.5); return abs(max(p.x * 1.5 + p.y, p.y * 2.0) - 1.0); }
+      void main(){
+        float s = vUv.x * uLen, a = vUv.y;
+        vec3 p = vec3(cos(a * 6.2832) * 2.2, sin(a * 6.2832) * 2.2, s * 0.06);
+        float w = fbm(p * 0.8 + vec3(0.0, 0.0, -uTime * 0.6));
+        float n = fbm(p + w * 1.7 - vec3(0.0, 0.0, uTime * 0.9));
+        float veins = 1.0 - smoothstep(0.0, 0.025, abs(n - 0.52));
+        float hx = 1.0 - smoothstep(0.0, 0.08, hexEdge(vec2(a * 36.0, s / 2.4)));
+        float rp = fract(s / 45.0 - uTime * 1.4);
+        float ring = (pow(rp, 18.0) + pow(rp, 120.0) * 2.0) * (0.12 + 0.88 * smoothstep(8.0, 40.0, vDepth));
+        float near = 1.0 - smoothstep(20.0, 110.0, vDepth);
+        vec3 col = vec3(0.012, 0.01, 0.03) + uC1 * smoothstep(0.45, 0.9, n) * 0.18 + mix(uC2, vec3(1.0), 0.3) * veins * (0.22 + 0.28 * near)
+                 + uC1 * hx * (0.05 + 0.22 * smoothstep(0.45, 0.9, n)) * near + mix(uC1, vec3(1.0), 0.4) * ring * 0.4;
+        col = mix(col, uC1 * 0.35 + vec3(0.03, 0.03, 0.06), smoothstep(80.0, 400.0, vDepth) * 0.5);
+        gl_FragColor = vec4(col, 1.0); ${TAIL} }`
+  });
+  const swirlBase = new ShaderMaterial({
+    defines: OCT, uniforms: { uTime, uC1: { value: new Color() }, uC2: { value: new Color() }, uLen: { value: 1000 } }, transparent: true, depthWrite: false, blending: AdditiveBlending, side: DoubleSide,
+    vertexShader: `varying vec2 vUv; varying float vDepth; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position,1.0); vDepth = -mv.z; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform float uTime; uniform vec3 uC1; uniform vec3 uC2; uniform float uLen; varying vec2 vUv; varying float vDepth; ${NOISE}
+      void main(){ float s = vUv.x * uLen, a = vUv.y;
+        float tw = a * 6.2832 * 2.0 + s * 0.03 - uTime * 1.6;
+        vec3 q = vec3(cos(tw) * 1.5, sin(tw) * 1.5, s * 0.02 - uTime * 0.8);
+        float c = fbm(q * 1.3);
+        float band = smoothstep(0.5, 0.8, c);
+        vec3 col = mix(uC1, uC2, c) * band * 0.35 * smoothstep(3.0, 18.0, vDepth);
+        gl_FragColor = vec4(col, 1.0); ${TAIL} }`
+  });
+  const streakMat = new ShaderMaterial({
+    vertexColors: true, transparent: true, depthWrite: false, blending: AdditiveBlending,
+    vertexShader: `varying vec3 vC; void main(){ vC = color; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+    fragmentShader: `varying vec3 vC; void main(){ gl_FragColor = vec4(vC, 1.0); }`
+  });
+  const rockMat = new MeshLambertMaterial({ color: 0xffffff, emissive: 0x05070c });
+  const blockMat = new MeshLambertMaterial({ color: 0x3a3f4a, emissive: 0x06080d });
+  const lightBase = new ShaderMaterial({
+    uniforms: { uTime, uC: { value: new Color() }, uPR: { value: dpr } }, transparent: true, depthWrite: false, blending: AdditiveBlending,
+    vertexShader: `attribute float aPh; uniform float uTime; uniform float uPR; varying float vA; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); gl_Position = projectionMatrix * mv;
+      vA = 0.35 + 0.65 * (0.5 + 0.5 * sin(uTime * 1.4 + aPh)); gl_PointSize = uPR * clamp(2400.0 / -mv.z, 2.0, 18.0); }`,
+    fragmentShader: `uniform vec3 uC; varying float vA; void main(){ float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4((uC * 0.7 + 0.4) * smoothstep(0.5, 0.0, d) * vA, 1.0); }`
+  });
+  const cloneMat = (m, map) => { const c = m.clone(); for (const k in c.uniforms) if (k === 'uTime') c.uniforms[k] = uTime; if (map) for (const k in map) { const v = c.uniforms[k].value; if (v && v.copy) v.copy(map[k]); else c.uniforms[k].value = map[k]; } return c; };
 
-  // ================= the craft (a streak of light seen in the wide shots) =================
-  const craft = new Sprite(new SpriteMaterial({ map: GLOW, color: '#e8fbff', transparent: true, blending: AdditiveBlending, depthWrite: false }));
-  scene.add(craft);
-  const TRAIL = 48;
-  const trailGeo = new BufferGeometry();
-  trailGeo.setAttribute('position', new BufferAttribute(new Float32Array(TRAIL * 3), 3));
-  const ta = new Float32Array(TRAIL); for (let i = 0; i < TRAIL; i++) ta[i] = 1 - i / (TRAIL - 1);
-  trailGeo.setAttribute('aT', new BufferAttribute(ta, 1));
-  const trail = new Line(trailGeo, new ShaderMaterial({
-    uniforms: { uC: { value: new Color('#9feaff') } }, transparent: true, depthWrite: false, blending: AdditiveBlending,
-    vertexShader: `attribute float aT; varying float vT; void main(){ vT = aT; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-    fragmentShader: `uniform vec3 uC; varying float vT; void main(){ gl_FragColor = vec4(uC * pow(vT, 1.6) * 1.4, 1.0); }`
-  }));
-  trail.frustumCulled = false; scene.add(trail);
-
-  // ================= crossing: a full-screen vortex drawn in screen space =================
-  const vortexMat = new ShaderMaterial({
-    defines: OCT,
-    uniforms: { uTime, uInt: { value: 0 }, uReveal: { value: 0 }, uRoll: { value: 0 }, uSpeed: { value: 1 }, uAspect: { value: 1 }, uStyle: { value: 0 },
-      uCenter: { value: new Vector2(0.5, 0.5) }, uC1: { value: new Color() }, uC2: { value: new Color() }, uC3: { value: new Color() }, uGain: { value: PHONE ? 0.8 : 0.55 } },
+  // ================= the crossing overlay (screen space, peaks while passing a membrane) =================
+  const overlayMat = new ShaderMaterial({
+    defines: OCT, uniforms: { uTime, uInt: { value: 0 }, uAspect: { value: 1 }, uC1: { value: new Color() }, uC2: { value: new Color() }, uCenter: { value: new Vector2(0.5, 0.5) } },
     transparent: true, depthTest: false, depthWrite: false, blending: AdditiveBlending,
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
-    fragmentShader: `uniform float uTime; uniform float uInt; uniform float uReveal; uniform float uRoll; uniform float uSpeed; uniform float uAspect; uniform float uStyle;
-      uniform vec2 uCenter; uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uC3; uniform float uGain; varying vec2 vUv; ${NOISE}
-      void main(){
-        vec2 p = (vUv - uCenter) * vec2(uAspect, 1.0);
-        float r = length(p) + 1e-4;
-        float a = atan(p.y, p.x) + uRoll;
-        float z = 0.32 / r;
-        float tz = z + uTime * uSpeed;
-        vec3 col;
-        if (uStyle < 0.5) {            // hyperspace: thin blue-white streaks rushing outward
-          float coord = (a / 6.2832 + 0.5) * 260.0;
-          float id = floor(coord), h = h1(id * 13.7);
-          float thin = 1.0 - smoothstep(0.0, 0.35, abs(fract(coord) - 0.5));
-          float ph = fract(tz * (0.12 + h * 0.25) + h * 7.0);
-          float seg = smoothstep(0.0, 0.25, ph) * smoothstep(1.0, 0.6, ph);
-          float streak = step(0.45, h) * thin * seg;
-          float haze = fbm(vec3(cos(a) * 1.6, sin(a) * 1.6, tz * 0.22));
-          col = mix(uC1, vec3(1.0), 0.5) * streak * 1.5 + mix(uC1, uC2, haze) * smoothstep(0.35, 0.8, haze) * 0.45 + vec3(0.8, 0.9, 1.0) * exp(-r * 7.0) * 0.6;
-        } else if (uStyle < 1.5) {     // wormhole: lensed star lanes and rotating colour bands
-          float lr = log(r);
-          float bands = 0.5 + 0.5 * sin(a * 3.0 + lr * 6.0 - uTime * 1.4);
-          vec2 g = vec2((a / 6.2832 + 0.5) * 40.0, lr * 5.0 - uTime * uSpeed * 0.7);
-          vec2 gi = floor(g), gf = fract(g) - 0.5; float hs = h1(dot(gi, vec2(12.9, 78.2)));
-          float star = step(0.8, hs) * smoothstep(0.14, 0.0, length(gf * vec2(1.0, 0.3)));
-          float neb = fbm(vec3(cos(a) * 2.0, sin(a) * 2.0, tz * 0.3 + bands));
-          col = mix(uC1, uC2, bands) * smoothstep(0.35, 0.85, neb) * 0.6 + vec3(1.0) * star * 0.9 + uC3 * exp(-r * 5.0) * 0.6;
-        } else {                       // time vortex: churning storm clouds with travelling lightning
-          float tw = a + z * 0.35 + uTime * 0.45;
-          vec3 q = vec3(cos(tw) * 1.8, sin(tw) * 1.8, tz * 0.45);
-          float c = fbm(q + fbm(q * 1.3 + uTime * 0.2));
-          float bolt = pow(1.0 - abs(fbm(q * 2.2 + 7.0) * 2.0 - 1.0), 14.0);
-          col = mix(uC1, uC2, smoothstep(0.3, 0.75, c)) * smoothstep(0.3, 0.8, c) * 0.9 + uC3 * bolt * 1.1 + uC2 * exp(-r * 5.0) * 0.5;
-        }
-        col *= smoothstep(0.0, 0.05, r) * 0.6 + 0.4;
-        float reveal = smoothstep(uReveal, uReveal - 0.3, r);
-        gl_FragColor = vec4(col * uInt * reveal * uGain, 1.0);
-      }`
+    fragmentShader: `uniform float uTime; uniform float uInt; uniform float uAspect; uniform vec3 uC1; uniform vec3 uC2; uniform vec2 uCenter; varying vec2 vUv; ${NOISE}
+      void main(){ vec2 p = (vUv - uCenter) * vec2(uAspect, 1.0); float r = length(p) + 1e-4, a = atan(p.y, p.x);
+        float tw = a + 1.2 / r * 0.25 + uTime * 0.6;
+        vec3 q = vec3(cos(tw) * 1.8, sin(tw) * 1.8, 0.3 / r + uTime * 2.0);
+        float c = fbm(q + fbm(q * 1.3));
+        vec3 col = mix(uC1, uC2, smoothstep(0.3, 0.75, c)) * smoothstep(0.25, 0.8, c) * 0.9 + uC2 * exp(-r * 3.0) * 0.4;
+        gl_FragColor = vec4(col * uInt, 1.0); }`
   });
-  const vortex = new Mesh(new PlaneGeometry(2, 2), vortexMat);
-  vortex.frustumCulled = false; vortex.renderOrder = 999; camera.add(vortex);
+  const overlayQuad = new Mesh(new PlaneGeometry(2, 2), overlayMat);
+  overlayQuad.frustumCulled = false; overlayQuad.renderOrder = 999; camera.add(overlayQuad);
 
-  // ================= post processing (desktop only) =================
-  let composer = null, post = null;
-  if (!PHONE) {
-    composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { type: HalfFloatType }));
-    composer.addPass(new RenderPass(scene, camera));
-    composer.addPass(new UnrealBloomPass(new Vector2(256, 256), 0.7, 0.5, 0.45));
-    post = new ShaderPass({
-      uniforms: { tDiffuse: { value: null }, uSpeed: { value: 0 }, uCenter: { value: new Vector2(0.5, 0.5) }, uBH: { value: new Vector2(-9, -9) }, uBHr: { value: 0 }, uAspect: { value: 1 } },
-      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-      fragmentShader: `uniform sampler2D tDiffuse; uniform float uSpeed; uniform vec2 uCenter; uniform vec2 uBH; uniform float uBHr; uniform float uAspect; varying vec2 vUv;
-        void main(){
-          vec2 uv = vUv;
-          // gravitational lensing around the black hole: pull the image toward the hole
-          vec2 dv = (uv - uBH) * vec2(uAspect, 1.0); float dr = length(dv);
-          if (uBHr > 0.0) { float k = uBHr * uBHr * 0.9 / max(dr, uBHr * 0.8); uv -= normalize(dv) / vec2(uAspect, 1.0) * k * smoothstep(uBHr * 8.0, uBHr * 1.5, dr); }
-          uv = clamp(uv, vec2(0.001), vec2(0.999));
-          vec2 d = uv - uCenter; float kz = uSpeed * 0.08;
-          // radial zoom blur with per-pixel jitter so the taps blend instead of ghosting in steps
-          float jit = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
-          vec3 acc = vec3(0.0);
-          for (int i = 0; i < 12; i++) {
-            float s = 1.0 - kz * (float(i) + jit) / 12.0;
-            acc.r += texture2D(tDiffuse, clamp(uCenter + d * (s - 0.006 * uSpeed), 0.001, 0.999)).r;
-            acc.g += texture2D(tDiffuse, clamp(uCenter + d * s, 0.001, 0.999)).g;
-            acc.b += texture2D(tDiffuse, clamp(uCenter + d * (s + 0.006 * uSpeed), 0.001, 0.999)).b;
-          }
-          vec3 c = acc / 12.0;
-          c *= smoothstep(1.35, 0.35, length((vUv - 0.5) * vec2(1.25, 1.0)));
-          gl_FragColor = vec4(c, 1.0);
-        }`
-    });
-    composer.addPass(post);
-    composer.addPass(new OutputPass());
-    composer.addPass(new FXAAPass());
+  // ================= course rotation =================
+  let bag = [], lastCourse = -1, matchIds = null;
+  const allowed = i => !matchIds || (SITES[i] && matchIds.indexOf(SITES[i].id) >= 0);
+  function nextCourse() {
+    const pool = SITES.map((s, i) => i).filter(allowed);
+    if (!pool.length) return (lastCourse = Math.max(0, lastCourse));
+    bag = bag.filter(allowed);
+    if (!bag.length) {
+      bag = pool.slice();
+      for (let i = bag.length - 1; i > 0; i--) { const j = (rnd() * (i + 1)) | 0; [bag[i], bag[j]] = [bag[j], bag[i]]; }
+      if (bag.length > 1 && bag[0] === lastCourse) bag.push(bag.shift());
+    }
+    return (lastCourse = bag.shift());
   }
 
-  // ================= HUD: title card, letterbox, chip, station strip, pause =================
+  // ================= tracks: a curve the camera flies along, with per-control-point properties =================
+  // props per point: spd (speed), wP (look at planet), wB (look back at the exit gate), wF (look at the gate frame), wG (look at the next gate), rad (planet-up), lab
+  function makeTrack(points, props, extra) {
+    const curve = new CatmullRomCurve3(points, false, 'centripetal');
+    const n = points.length, M = (n - 1) * 60 + 1;
+    const P = [], S = new Float32Array(M), PR = {};
+    const keys = ['spd', 'wP', 'wB', 'wF', 'wG', 'rad'];
+    keys.forEach(k => { PR[k] = new Float32Array(M); });
+    const LAB = [];
+    for (let j = 0; j < M; j++) {
+      const t = j / (M - 1), p = curve.getPoint(t); P.push(p);
+      if (j) S[j] = S[j - 1] + p.distanceTo(P[j - 1]);
+      const f = t * (n - 1), i0 = Math.min(n - 2, Math.floor(f)), u = f - i0;
+      keys.forEach(k => { const a = props[i0][k] ?? 0, b = props[i0 + 1][k] ?? 0; PR[k][j] = a + (b - a) * (u * u * (3 - 2 * u)); });
+      LAB.push(props[u < 0.5 ? i0 : i0 + 1].lab || props[i0].lab);
+    }
+    return Object.assign({ curve, P, S, PR, LAB, M, len: S[M - 1] }, extra || {});
+  }
+  function trackAt(tr, s) {
+    s = MathUtils.clamp(s, 0, tr.len);
+    let lo = 0, hi = tr.M - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (tr.S[m] <= s) lo = m; else hi = m; }
+    const f = tr.S[hi] > tr.S[lo] ? (s - tr.S[lo]) / (tr.S[hi] - tr.S[lo]) : 0;
+    return { lo, hi, f };
+  }
+  const tv = new Vector3();
+  function trackPoint(tr, s, out) { const q = trackAt(tr, s); out.copy(tr.P[q.lo]).lerp(tr.P[q.hi], q.f); if (tr.offset) tr.offset(s, out); return out; }
+  const trackProp = (tr, s, k) => { const q = trackAt(tr, s); const a = tr.PR[k]; return a[q.lo] + (a[q.hi] - a[q.lo]) * q.f; };
+
+  // ================= building one leg (a star system for one course) =================
+  const v1 = new Vector3(), v2 = new Vector3(), v3 = new Vector3();
+  const rotAround = (v, axis, ang) => v.clone().applyAxisAngle(axis, ang);
+  function makeCap(m, t1, A, B, nu, nv, R) {
+    const t2 = new Vector3().crossVectors(m, t1).normalize();
+    const pos = new Float32Array((nu + 1) * (nv + 1) * 3), edge = new Float32Array((nu + 1) * (nv + 1));
+    let o = 0;
+    for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
+      const u = (i / nu * 2 - 1), w = (j / nv * 2 - 1);
+      const d = m.clone().addScaledVector(t1, u * A).addScaledVector(t2, w * B).normalize();
+      pos.set([d.x * R, d.y * R, d.z * R], o * 3);
+      edge[o] = 1 - smoothstep01(Math.max(Math.abs(u), Math.abs(w)), 0.72, 1.0); o++;
+    }
+    const idx = new Uint32Array(nu * nv * 6); let q = 0;
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+      const a = i * (nv + 1) + j, b = a + nv + 1;
+      idx[q++] = a; idx[q++] = b; idx[q++] = a + 1; idx[q++] = b; idx[q++] = b + 1; idx[q++] = a + 1;
+    }
+    const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(pos, 3)); g.setAttribute('aEdge', new BufferAttribute(edge, 1)); g.setIndex(new BufferAttribute(idx, 1));
+    g.computeBoundingSphere(); return g;
+  }
+  function smoothstep01(x, a, b) { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); }
+
+  function buildGateRing(group, center, normal, RG, col, sun) {
+    const g = new Group(); g.position.copy(center); g.lookAt(v1.copy(center).add(normal)); group.add(g);
+    const hull = new Mesh(new TorusGeometry(RG, 7, 24, PHONE ? 160 : 260), cloneMat(hullBase, { uC: col, uSun: sun }));
+    g.add(hull);
+    g.add(new Mesh(new TorusGeometry(RG - 8, 0.7, 8, 220), new MeshBasicMaterial({ color: col, transparent: true, blending: AdditiveBlending, depthWrite: false })));
+    const nb = 28, blocks = new InstancedMesh(new BoxGeometry(16, 12, 26), blockMat, nb), o3 = new Object3D();
+    for (let i = 0; i < nb; i++) { const a = i / nb * TAU; o3.position.set(Math.cos(a) * (RG + 9), Math.sin(a) * (RG + 9), 0); o3.rotation.set(0, 0, a); o3.updateMatrix(); blocks.setMatrixAt(i, o3.matrix); }
+    g.add(blocks);
+    const nl = 90, lp = new Float32Array(nl * 3), ph = new Float32Array(nl);
+    for (let i = 0; i < nl; i++) { const a = i / nl * TAU; lp.set([Math.cos(a) * (RG + 17), Math.sin(a) * (RG + 17), (i % 2 ? 1 : -1) * 6], i * 3); ph[i] = i * 0.35; }
+    const lg = new BufferGeometry(); lg.setAttribute('position', new BufferAttribute(lp, 3)); lg.setAttribute('aPh', new BufferAttribute(ph, 1));
+    g.add(new Points(lg, cloneMat(lightBase, { uC: col })));
+    const mem = new Mesh(new CircleGeometry(RG - 7, 96), cloneMat(membraneBase, { uC1: hueShift(col, 0.5, 0.8, 0.45), uC2: hueShift(col, 0, 0.8, 0.62) }));
+    mem.scale.setScalar(1); mem.geometry.scale(1 / (RG - 7), 1 / (RG - 7), 1); mem.scale.setScalar(RG - 7);
+    g.add(mem);
+    return g;
+  }
+
+  let legSeq = 0;
+  function buildLeg(n0, origin, course) {
+    const k = legSeq++;
+    const grp = new Group(); scene.add(grp);
+    const pt = pick(PLANETS), gt = pick(GATES), col = cols[course] || cols[0];
+    const R = range(260, 330);
+    const side0 = new Vector3().crossVectors(n0, UP).normalize(), up0 = new Vector3().crossVectors(side0, n0).normalize();
+    const sgn = rnd() < 0.5 ? 1 : -1;
+    const G0 = origin.clone();
+    const C = G0.clone().addScaledVector(n0, R * 5.6).addScaledVector(side0, R * 1.3 * sgn).addScaledVector(up0, R * range(-0.25, 0.25));
+    const sun = n0.clone().multiplyScalar(-0.3).addScaledVector(side0, -sgn * 0.85).addScaledVector(up0, 0.45).normalize();
+    const c1 = hueShift(col, 0, 0.75, 0.55), c2 = hueShift(col, range(0.06, 0.14), 0.6, 0.35), c3 = hueShift(col, range(-0.5, -0.35), 0.5, 0.7);
+    // --- exit gate (we come out of it) ---
+    const RG = range(105, 130);
+    buildGateRing(grp, G0, n0, RG, col, sun);
+    // --- planet ---
+    const pg = new Group(); pg.position.copy(C); grp.add(pg);
+    const planet = new Mesh(new SphereGeometry(R, PHONE ? 96 : 160, PHONE ? 64 : 100), cloneMat(planetBase, { uC1: c1, uC2: c2, uC3: c3, uSun: sun, uType: pt.type, uSeed: range(0, 90) }));
+    pg.add(planet);
+    pg.add(Object.assign(new Mesh(new SphereGeometry(R * 1.045, 96, 64), cloneMat(atmoBase, { uC: hueShift(col, 0, 0.9, 0.6), uSun: sun }))));
+    const hasRing = rnd() < pt.ring;
+    const ringN = rotAround(UP, side0, range(-0.5, 0.5)).applyAxisAngle(n0, range(-0.4, 0.4)).normalize();
+    // which way we approach, relative to the planet
+    const fromG = new Vector3().subVectors(G0, C).normalize();
+    let route = [], props = [];
+    const add = (p, pr) => { route.push(p.clone()); props.push(pr); };
+    add(G0, { spd: 170, lab: 'EXIT' });
+    add(G0.clone().addScaledVector(n0, 140), { spd: 120, lab: 'EXIT' });
+    // swing out past the exit gate's rim while looking back at it
+    add(G0.clone().addScaledVector(n0, 380).addScaledVector(side0, -sgn * RG * 1.4).addScaledVector(up0, RG * 0.35), { spd: 85, wB: 0.85, lab: 'LOOKBACK' });
+    add(G0.clone().addScaledVector(n0, 720).addScaledVector(side0, -sgn * RG * 0.6).addScaledVector(up0, RG * 0.6), { spd: 105, wP: 0.75, lab: 'REVEAL' });
+    let dS;
+    if (hasRing) {
+      const ring = new Mesh(new RingGeometry(R * 1.45, R * 2.7, 256, 4), cloneMat(ringBase, { uC1: hueShift(col, 0.05, 0.4, 0.72), uC2: hueShift(col, -0.1, 0.3, 0.45), uSun: sun, uSeed: range(0, 50), uR: R, uCtr: C }));
+      ring.position.copy(C); ring.lookAt(v1.copy(C).add(ringN)); grp.add(ring);
+      const inPlane = fromG.clone().addScaledVector(ringN, -fromG.dot(ringN)).normalize();
+      const Q = C.clone().addScaledVector(inPlane, R * 1.95);
+      const sideOf = Math.sign(new Vector3().subVectors(route[3], C).dot(ringN)) || 1;
+      add(Q.clone().addScaledVector(ringN, sideOf * 110).addScaledVector(inPlane, R * 0.25), { spd: 120, wP: 0.25, lab: 'RING' });
+      add(Q.clone().addScaledVector(ringN, -sideOf * 90).addScaledVector(inPlane, -R * 0.1), { spd: 115, lab: 'RING' });
+      // debris field around the crossing point
+      const nr = PHONE ? 900 : 2600, rocks = new InstancedMesh(new IcosahedronGeometry(1, 0), rockMat, nr), o3 = new Object3D();
+      const rx = inPlane.clone(), ry = new Vector3().crossVectors(ringN, inPlane).normalize(), rc = new Color(), tint = hueShift(col, 0.05, 0.25, 0.75);
+      for (let i = 0; i < nr; i++) {
+        const along = range(-170, 170), radial = range(-150, 150), h = (rnd() - 0.5) * (rnd() < 0.8 ? 6 : 18);
+        o3.position.copy(Q).addScaledVector(ry, along).addScaledVector(rx, radial).addScaledVector(ringN, h);
+        o3.rotation.set(range(0, TAU), range(0, TAU), range(0, TAU));
+        const sc = 0.25 + Math.pow(rnd(), 4) * 4.5; o3.scale.set(sc, sc * range(0.6, 1.2), sc * range(0.6, 1.2)); o3.updateMatrix();
+        rocks.setMatrixAt(i, o3.matrix); rocks.setColorAt(i, rc.copy(tint).multiplyScalar(range(0.45, 1.0)));
+      }
+      rocks.frustumCulled = false; grp.add(rocks);
+      dS = inPlane.clone().addScaledVector(ringN, -sideOf * 0.55).addScaledVector(sun, 0.35).normalize();
+    } else {
+      dS = fromG.clone().addScaledVector(sun, 0.4).normalize();
+      add(C.clone().addScaledVector(dS, R * 2.0).addScaledVector(side0, sgn * R * 0.3), { spd: 130, wP: 0.3, lab: 'REVEAL' });
+    }
+    // --- atmosphere entry, low-altitude skim over a terrain patch, climb ---
+    const tdir = new Vector3().crossVectors(ringN, dS).normalize().multiplyScalar(rnd() < 0.5 ? 1 : -1);
+    const axis = new Vector3().crossVectors(dS, tdir).normalize();
+    const alt = pt.alt;
+    const onSurf = (ang, h) => C.clone().addScaledVector(rotAround(dS, axis, ang), R + h);
+    add(onSurf(-0.42, 90), { spd: 95, rad: 0.6, lab: 'ENTRY' });
+    add(onSurf(-0.3, 30), { spd: 85, rad: 1, lab: 'ENTRY' });
+    const skim = [-0.2, -0.12, -0.04, 0.04, 0.12, 0.2];
+    skim.forEach((a, i) => add(onSurf(a, alt + (i === 0 ? 4 : 0) + Math.sin(i * 1.7) * 1.2), { spd: 92, rad: 1, lab: 'LOW' }));
+    add(onSurf(0.3, 26), { spd: 115, rad: 1, lab: 'CLIMB' });
+    add(onSurf(0.46, 140), { spd: 150, rad: 0.5, lab: 'CLIMB' });
+    // terrain patch + cloud layers centred on the skim
+    const mDir = dS.clone();
+    const tA = 0.44, tB = 0.34, nu = PHONE ? 140 : 300, nv = PHONE ? 110 : 240;
+    const along = new Vector3().crossVectors(axis, mDir).normalize();
+    const terrain = new Mesh(makeCap(mDir, along, tA, tB, nu, nv, R),
+      cloneMat(terrainBase, { uR: R, uType: pt.type, uSeed: range(0, 90), uC1: c1, uC2: c2, uC3: c3, uSun: sun, uFog: hueShift(col, 0, 0.5, 0.55) }));
+    terrain.position.copy(C); terrain.frustumCulled = false; terrain.visible = false; grp.add(terrain);
+    const clouds = [];
+    [alt + 14, alt + 26].forEach((h, i) => {
+      const cl = new Mesh(makeCap(mDir, along, tA * 1.25, tB * 1.4, PHONE ? 60 : 100, PHONE ? 30 : 50, R + h), cloneMat(cloudBase, { uR: R + h, uSeed: range(0, 90) + i * 17, uTint: hueShift(col, 0, 0.3, 0.8), uSun: sun }));
+      cl.position.copy(C); cl.frustumCulled = false; cl.visible = false; grp.add(cl); clouds.push(cl);
+    });
+    // --- the next gate: a ring structure, or a black hole whose accretion disk we skim ---
+    const gDir = rotAround(dS, axis, 0.95), G1 = C.clone().addScaledVector(gDir, R * 2.7);
+    const n1 = new Vector3().crossVectors(axis, gDir).normalize();
+    let gateObj;
+    if (gt.kind === 'ring') {
+      const RG1 = range(110, 135);
+      gateObj = buildGateRing(grp, G1, n1, RG1, col, sun);
+      const s1 = new Vector3().crossVectors(n1, UP).normalize(), u1 = new Vector3().crossVectors(s1, n1).normalize();
+      const sg = rnd() < 0.5 ? 1 : -1;
+      add(G1.clone().addScaledVector(n1, -420).addScaledVector(s1, sg * RG1 * 0.9).addScaledVector(u1, RG1 * 0.3), { spd: 150, wG: 0.45, lab: 'GATE' });
+      // pass close along the outside of the frame, then curve into the membrane
+      add(G1.clone().addScaledVector(n1, -60).addScaledVector(s1, sg * (RG1 + 32)).addScaledVector(u1, 8), { spd: 85, wF: 0.65, lab: 'GATE' });
+      add(G1.clone().addScaledVector(n1, -150).addScaledVector(s1, sg * RG1 * 0.3), { spd: 120, wG: 0.2, lab: 'GATE' });
+      add(G1.clone().addScaledVector(n1, -40), { spd: 170, lab: 'GATE' });
+      add(G1.clone(), { spd: 200, lab: 'GATE' });
+      gateObj.userData.frameFocus = G1.clone().addScaledVector(s1, sg * RG1);
+    } else {
+      const rh = range(48, 60);
+      gateObj = new Group(); gateObj.position.copy(G1); grp.add(gateObj);
+      gateObj.add(new Mesh(new SphereGeometry(rh, 64, 48), new MeshBasicMaterial({ color: 0x000000, side: DoubleSide })));
+      const dn = rotAround(axis, n1, range(-0.3, 0.3)).normalize();
+      const disk = new Mesh(new RingGeometry(rh * 1.5, rh * 7, 256, 8), cloneMat(diskBase, {}));
+      disk.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), dn); gateObj.add(disk);
+      [[3.0, '#ffd9a0', 0.55], [5.2, '#ff9a50', 0.22]].forEach(([sc, c, o]) => { const sp = new Sprite(new SpriteMaterial({ map: RING, color: c, transparent: true, blending: AdditiveBlending, depthWrite: false, opacity: o })); sp.scale.setScalar(rh * sc); gateObj.add(sp); });
+      const inD = new Vector3().subVectors(route[route.length - 1], G1); inD.addScaledVector(dn, -inD.dot(dn)).normalize();
+      const sgd = Math.sign(new Vector3().subVectors(route[route.length - 1], G1).dot(dn)) || 1;
+      add(G1.clone().addScaledVector(inD, rh * 9).addScaledVector(dn, sgd * rh * 1.6), { spd: 150, wG: 0.4, lab: 'HOLE' });
+      // skim low over the disk surface, spiralling in
+      const tang = new Vector3().crossVectors(dn, inD).normalize();
+      add(G1.clone().addScaledVector(inD, rh * 5).addScaledVector(tang, rh * 1.8).addScaledVector(dn, sgd * 7), { spd: 110, wG: 0.25, lab: 'HOLE' });
+      add(G1.clone().addScaledVector(inD, rh * 2.8).addScaledVector(tang, rh * 1.2).addScaledVector(dn, sgd * 4), { spd: 140, wG: 0.4, lab: 'HOLE' });
+      add(G1.clone().addScaledVector(inD, rh * 1.05).addScaledVector(dn, sgd * 2), { spd: 190, lab: 'HOLE' });
+      add(G1.clone(), { spd: 210, lab: 'HOLE' });
+      gateObj.userData.frameFocus = G1.clone();
+    }
+    // a little beyond the end so the curve's last span has a direction
+    const endDir = new Vector3().subVectors(route[route.length - 1], route[route.length - 2]).normalize();
+    route.push(route[route.length - 1].clone().addScaledVector(endDir, 30)); props.push(props[props.length - 1]);
+    const space = makeTrack(route, props, { kind: 'space' });
+    space.len -= 30 * 0.98; // stop at the membrane, not past it
+    return { k, grp, course, pt, gt, C, R, sun, G0, G1, n0, endDir, space, gateObj, col, terrain, clouds, label: SITES[course] ? SITES[course].title : '' };
+  }
+
+  // the wormhole between gates: built in a far "pocket" so its outside is never seen
+  function buildTunnel(leg, pocket) {
+    const grp = new Group(); scene.add(grp);
+    const d0 = leg.endDir.clone();
+    const pts = [pocket.clone().addScaledVector(d0, -30), pocket.clone(), pocket.clone().addScaledVector(d0, 140)];
+    let dir = d0.clone(), p = pts[2].clone();
+    for (let i = 0; i < 6; i++) {
+      const right = new Vector3().crossVectors(dir, UP).normalize();
+      dir.applyAxisAngle(UP, range(-0.55, 0.55)).applyAxisAngle(right, range(-0.35, 0.35)).normalize();
+      dir.y = MathUtils.clamp(dir.y, -0.6, 0.6); dir.normalize();
+      p = p.clone().addScaledVector(dir, range(150, 190)); pts.push(p);
+    }
+    const last = pts[pts.length - 1], endD = new Vector3().subVectors(last, pts[pts.length - 2]).normalize();
+    pts.push(last.clone().addScaledVector(endD, 60));
+    const curve = new CatmullRomCurve3(pts, false, 'centripetal');
+    const len = curve.getLength(), RT = 20;
+    const nextCol = cols[leg.nextCourse ?? leg.course] || cols[0];
+    const c1 = hueShift(leg.col, 0.5, 0.85, 0.45), c2 = hueShift(nextCol, 0, 0.85, 0.6);
+    const wall = new Mesh(new TubeGeometry(curve, Math.round(len / (PHONE ? 2.5 : 1.6)), RT, PHONE ? 32 : 48, false), cloneMat(wallBase, { uC1: c1, uC2: c2, uLen: len }));
+    wall.frustumCulled = false; grp.add(wall);
+    const inner = new Mesh(new TubeGeometry(curve, Math.round(len / 4), RT * 0.62, 32, false), cloneMat(swirlBase, { uC1: c1, uC2: c2, uLen: len }));
+    inner.frustumCulled = false; grp.add(inner);
+    // streaks
+    const tube = wall.geometry, ns = Math.round(len * (PHONE ? 1.5 : 3)), sp = new Float32Array(ns * 6), sc = new Float32Array(ns * 6);
+    for (let i = 0; i < ns; i++) {
+      const u = range(0.02, 0.97), u2 = Math.min(1, u + range(4, 14) / len), ang = range(0, TAU), r = RT * range(0.15, 0.85);
+      const a = curve.getPointAt(u), b = curve.getPointAt(u2), fi = Math.round(u * (tube.tangents.length - 1));
+      const off = tube.normals[fi].clone().multiplyScalar(Math.cos(ang) * r).addScaledVector(tube.binormals[fi], Math.sin(ang) * r);
+      sp.set([a.x + off.x, a.y + off.y, a.z + off.z, b.x + off.x, b.y + off.y, b.z + off.z], i * 6);
+      const c = rnd() < 0.6 ? new Color('#dff8ff') : (rnd() < 0.5 ? c1 : c2);
+      sc.set([0, 0, 0, c.r, c.g, c.b], i * 6);
+    }
+    const sg = new BufferGeometry(); sg.setAttribute('position', new BufferAttribute(sp, 3)); sg.setAttribute('color', new BufferAttribute(sc, 3));
+    const streaks = new LineSegments(sg, streakMat); streaks.frustumCulled = false; grp.add(streaks);
+    // membranes at both mouths (seen from inside)
+    [[0.03, c1, c2], [0.97, c2, c1]].forEach(([u, a, b]) => {
+      const m = new Mesh(new CircleGeometry(1, 96), cloneMat(membraneBase, { uC1: a, uC2: b }));
+      const pp = curve.getPointAt(u), tt = curve.getTangentAt(u); m.position.copy(pp); m.lookAt(v1.copy(pp).add(tt)); m.scale.setScalar(RT); grp.add(m);
+    });
+    // camera track: spiral offset from the axis with a steady roll
+    const frames = { T: tube.tangents, N: tube.normals, B: tube.binormals };
+    const tpts = []; const tprops = [];
+    for (let i = 1; i < pts.length - 1; i++) { tpts.push(pts[i]); tprops.push({ spd: i === 1 ? 210 : 260 + i * 25, lab: 'WORM' }); }
+    tpts.push(pts[pts.length - 1]); tprops.push({ spd: 330, lab: 'WORM' });
+    const tr = makeTrack(tpts, tprops, { kind: 'tunnel', frames, curve2: curve, len2: len, roll: rnd() < 0.5 ? 1 : -1 });
+    tr.len -= 60 * 0.98;
+    const s0 = len * (1 / (pts.length - 1)) * 0; // track starts at pts[1]
+    tr.offset = (s, out) => {
+      const amp = RT * 0.38 * smoothstep01(s, 0, 120) * smoothstep01(tr.len - s, 0, 120);
+      const u = MathUtils.clamp((s + 30) / len, 0, 1), fi = Math.round(u * (frames.T.length - 1)), ph = s * 0.012 * tr.roll;
+      out.addScaledVector(frames.N[fi], Math.cos(ph) * amp).addScaledVector(frames.B[fi], Math.sin(ph) * amp);
+    };
+    tr.grp = grp; tr.endDir = endD.clone(); tr.c1 = c1; tr.c2 = c2;
+    return tr;
+  }
+
+  function disposeGroup(g) {
+    scene.remove(g);
+    g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && ![rockMat, blockMat, streakMat].includes(o.material)) o.material.dispose(); });
+  }
+
+  // ================= HUD =================
   const card = document.createElement('button');
   card.type = 'button'; card.className = 'dest';
   card.innerHTML = '<span class="k"></span><b></b><em></em>';
   overlay.appendChild(card);
-  const lbTop = document.createElement('div'), lbBot = document.createElement('div');
-  lbTop.className = 'lbar top'; lbBot.className = 'lbar bot'; overlay.appendChild(lbTop); overlay.appendChild(lbBot);
   const stripBtns = [];
   if (strip) {
     SITES.forEach((s, i) => {
@@ -410,129 +657,63 @@ function start() {
   }
   const pickCourse = i => { if (SITES[i]) window.dispatchEvent(new CustomEvent('scene:pick', { detail: { id: SITES[i].id } })); };
 
-  // ================= course rotation =================
-  let bag = [], lastCourse = -1, forced = -1, matchIds = null;
-  const allowed = i => !matchIds || (SITES[i] && matchIds.indexOf(SITES[i].id) >= 0);
-  function nextCourse() {
-    if (forced >= 0) { const f = forced; forced = -1; return (lastCourse = f); }
-    const pool = SITES.map((s, i) => i).filter(allowed);
-    if (!pool.length) return (lastCourse = Math.max(0, lastCourse));
-    bag = bag.filter(allowed);
-    if (!bag.length) {
-      bag = pool.slice();
-      for (let i = bag.length - 1; i > 0; i--) { const j = (rnd() * (i + 1)) | 0; [bag[i], bag[j]] = [bag[j], bag[i]]; }
-      if (bag.length > 1 && bag[0] === lastCourse) bag.push(bag.shift());
-    }
-    return (lastCourse = bag.shift());
+  // ================= the journey: legs and tunnels in sequence =================
+  const SLOT = [new Vector3(0, 0, 0), new Vector3(90000, 0, 0)], POCKET = [new Vector3(0, 0, 180000), new Vector3(90000, 0, 180000)];
+  let legs = [];          // legs[0] = current, legs[1] = next
+  let segKind = 'space';  // flying the current leg's space track, or its tunnel
+  let s = 0, warpTo = -1;
+  function newLeg(n0, slot, course) { const L = buildLeg(n0, SLOT[slot], course); L.slot = slot; return L; }
+  function attachTunnel(L) { L.tunnel = buildTunnel(L, POCKET[L.slot]); }
+  {
+    const n0 = new Vector3(range(-1, 1), range(-0.15, 0.15), range(-1, 1)).normalize();
+    const a = newLeg(n0, 0, nextCourse()); a.nextCourse = undefined;
+    legs = [a];
   }
-
-  // ================= a "locale": one course's planet, its gate and the camera routes =================
-  const L = {};
-  const v1 = new Vector3(), v2 = new Vector3(), v3 = new Vector3(), v4 = new Vector3();
-  function dressLocale(ci) {
-    const pt = pick(PLANETS), gt = pick(GATES), col = cols[ci] || cols[0];
-    Object.assign(L, { ci, pt, gt, fast: false });
-    const R = L.R = range(280, 380);
-    L.arr = new Vector3(range(-1, 1), range(-0.25, 0.25), range(-1, 1)).normalize();
-    L.lat = new Vector3().crossVectors(L.arr, UP).normalize().multiplyScalar(rnd() < 0.5 ? 1 : -1);
-    L.up = new Vector3().crossVectors(L.lat, L.arr).normalize();
-    if (L.up.y < 0) L.up.negate();
-    // sun mostly behind the planet as seen on arrival: a lit crescent and a glowing rim
-    L.sun = L.arr.clone().multiplyScalar(-0.75).addScaledVector(L.lat, range(-0.6, 0.6)).addScaledVector(L.up, range(0.1, 0.5)).normalize();
-    planet.scale.setScalar(R); atmo.scale.setScalar(R);
-    planet.rotation.set(range(-0.4, 0.4), range(0, TAU), range(-0.3, 0.3));
-    const u = planetMat.uniforms;
-    u.uC1.value.copy(hueShift(col, 0, 0.75, 0.55)); u.uC2.value.copy(hueShift(col, range(0.06, 0.14), 0.6, 0.35)); u.uC3.value.copy(hueShift(col, range(-0.5, -0.35), 0.5, 0.7));
-    u.uType.value = pt.type; u.uSeed.value = range(0, 100); u.uSun.value.copy(L.sun);
-    atmo.material.uniforms.uC.value.copy(hueShift(col, 0, 0.9, 0.6)); atmo.material.uniforms.uSun.value.copy(L.sun);
-    const hasRing = rnd() < pt.ring;
-    ringMesh.visible = hasRing;
-    if (hasRing) {
-      ringMesh.scale.setScalar(R); ringMesh.rotation.set(Math.PI / 2 + range(-0.45, 0.45), range(-0.4, 0.4), 0);
-      const ru = ringMesh.material.uniforms; ru.uC1.value.copy(hueShift(col, 0.05, 0.4, 0.7)); ru.uC2.value.copy(hueShift(col, -0.1, 0.3, 0.45));
-      ru.uSun.value.copy(L.sun); ru.uSeed.value = range(0, 50); ru.uR.value = R;
-    }
-    const nm = Math.round(range(pt.moons[0], pt.moons[1]));
-    moons.forEach((m, i) => {
-      m.visible = i < nm; if (!m.visible) return;
-      const r = R * range(0.06, 0.14), d = R * range(2.0, 3.4), a = range(0, TAU);
-      m.scale.setScalar(r); m.position.set(Math.cos(a) * d, range(-0.4, 0.4) * R, Math.sin(a) * d);
-      const mu = m.material.uniforms; mu.uC1.value.copy(hueShift(col, range(-0.2, 0.2), 0.2, 0.6)); mu.uC2.value.copy(hueShift(col, 0.3, 0.4, 0.5)); mu.uC3.value.copy(mu.uC1.value);
-      mu.uType.value = 1; mu.uSeed.value = range(0, 99); mu.uSun.value.copy(L.sun);
-    });
-    // chapter satellites on a ring around the planet
-    const nc = SITES[ci] ? SITES[ci].chapters.length : 0, sp = new Float32Array(Math.max(nc, 1) * 3);
-    for (let i = 0; i < nc; i++) { const a = i / nc * TAU; sp.set([Math.cos(a) * R * 1.6, Math.sin(a * 2) * R * 0.05, Math.sin(a) * R * 1.6], i * 3); }
-    satPts.geometry.setAttribute('position', new BufferAttribute(sp, 3)); satPts.geometry.setDrawRange(0, nc);
-    satPts.rotation.set(range(-0.5, 0.5), 0, range(-0.3, 0.3)); satPts.material.uniforms.uC.value.copy(col);
-    sky.material.uniforms.uA.value.copy(hueShift(col, range(-0.15, 0.15), 0.6, 0.35)); sky.material.uniforms.uB.value.copy(hueShift(col, 0.45, 0.6, 0.45)); sky.material.uniforms.uSeed.value = range(0, 50);
-    // routes (the planet sits at the origin)
-    L.A0 = L.arr.clone().multiplyScalar(R * 6.5).addScaledVector(L.lat, R * 0.6).addScaledVector(L.up, R * 0.35);
-    L.A1 = L.arr.clone().multiplyScalar(R * 1.9).addScaledVector(L.lat, R * 1.45).addScaledVector(L.up, R * range(-0.1, 0.35));
-    L.Pp = L.lat.clone().multiplyScalar(R * range(3.6, 4.6)).addScaledVector(L.arr, -R * range(0.6, 1.4)).addScaledVector(L.up, R * range(0.2, 0.8));
-    L.toP = new Vector3().subVectors(L.Pp, L.A1).normalize();
-    L.Ac1 = L.A1.clone().addScaledVector(L.lat, R * 1.1).addScaledVector(L.arr, -R * 0.9);
-    L.Ac2 = L.Pp.clone().addScaledVector(L.toP, -R * 1.6).addScaledVector(L.up, R * 0.3);
-    // gate dress
-    bh.visible = gt.object === 'blackhole'; vmouth.visible = gt.object === 'vortex';
-    gate.position.copy(L.Pp);
-    L.gR = gt.object === 'blackhole' ? R * 0.22 : R * 0.9;
-    bh.scale.setScalar(L.gR); disk.rotation.set(range(-1.2, -0.8), range(-0.3, 0.3), 0);
-    vmouth.scale.setScalar(L.gR);
-    vmouthMat.uniforms.uC1.value.copy(hueShift(col, 0.55, 0.8, 0.45)); vmouthMat.uniforms.uC2.value.copy(hueShift(col, 0, 0.8, 0.6));
-    setVortexPalette(gt.style, col);
-    // wide-shot camera spots
-    L.W1 = L.arr.clone().multiplyScalar(R * 5.2).addScaledVector(L.lat, -R * 2.2).addScaledVector(L.up, R * 1.3);
-    L.W2 = L.Pp.clone().addScaledVector(L.toP, -R * 0.4).addScaledVector(new Vector3().crossVectors(L.toP, UP).normalize(), R * 1.7).addScaledVector(L.up, R * 0.5);
-    // this round's shot list
-    const shots = ['ARRIVE'];
-    if (rnd() < 0.6) shots.push('WIDE_PLANET');
-    shots.push('APPROACH');
-    if (rnd() < gt.wideEntry) shots.push('WIDE_ENTRY');
-    shots.push('TRANSIT');
-    L.shots = shots;
-    // the slice of the approach route each shot covers (wide shots show the craft on the same route)
-    L.apStart = shots.includes('WIDE_PLANET') ? 0.25 : 0;
-    L.apEnd = shots.includes('WIDE_ENTRY') ? 0.78 : 1;
-    L.roll0 = range(-0.25, 0.25);
+  // builds what is missing; with onlyOne, at most one heavy piece per call (spreads the work over frames)
+  function ensureNext(onlyOne) {
+    const cur = legs[0];
+    if (!cur.tunnel) { cur.nextCourse = warpTo >= 0 ? warpTo : nextCourse(); attachTunnel(cur); if (onlyOne) return false; }
+    if (!legs[1]) { legs[1] = newLeg(cur.tunnel.endDir, 1 - cur.slot, cur.nextCourse); if (onlyOne) return false; }
+    return true;
   }
-  function setVortexPalette(style, col) {
-    const vu = vortexMat.uniforms; vu.uStyle.value = style;
-    if (style === 0) { vu.uC1.value.set('#6fb8ff'); vu.uC2.value.set('#5a3cff'); vu.uC3.value.set('#ffffff'); }
-    else if (style === 1) { vu.uC1.value.copy(hueShift(col, 0, 0.85, 0.5)); vu.uC2.value.set('#ff9a40'); vu.uC3.value.set('#fff0d0'); }
-    else { vu.uC1.value.copy(hueShift(col, 0.55, 0.85, 0.4)); vu.uC2.value.set('#ffb050'); vu.uC3.value.set('#cfe6ff'); }
+  ensureNext();
+  function advanceSegment() {
+    const cur = legs[0];
+    if (segKind === 'space') { if (!cur.tunnel || !legs[1]) ensureNext(); segKind = 'tunnel'; crossT = 0; return cur.tunnel; }
+    // out of the tunnel into the next leg: drop the old leg and its tunnel
+    disposeGroup(cur.grp); disposeGroup(cur.tunnel.grp);
+    legs.shift(); segKind = 'space'; crossT = 0;
+    if (warpTo >= 0 && legs[0].course === warpTo) warpTo = -1;
+    pendingNext = true;
+    return legs[0].space;
   }
-  const approachAt = (t, out) => bez(L.A1, L.Ac1, L.Ac2, L.Pp, clamp01(t), out);
-  const arriveAt = (t, out) => bez(L.A0, v4.copy(L.A0).lerp(L.A1, 0.45).addScaledVector(L.up, L.R * 0.25), v3.copy(L.A1).addScaledVector(L.arr, L.R * 0.8), L.A1, t, out);
-
-  // ================= director =================
-  let shotIdx = 0, shotT = 0, cutFlag = true, warpTo = -1;
-  let curCourse = nextCourse();
-  dressLocale(curCourse);
-  const shot = () => L.shots[shotIdx];
-  function nextShot() {
-    shotIdx++; shotT = 0; cutFlag = true;
-    if (shotIdx >= L.shots.length) { curCourse = nextCourse(); dressLocale(curCourse); shotIdx = 0; warpTo = -1; }
-  }
+  let pendingNext = false, crossT = 9;
+  const track = () => segKind === 'space' ? legs[0].space : legs[0].tunnel;
   function jump(i) {
     if (!SITES[i]) return;
-    forced = i; warpTo = i;
-    if (shot() === 'TRANSIT') { if (!running && ready) frame(0); return; } // the crossing already leads to the chosen course
-    // switch this round to a hyperjump and go straight to the last stretch of the approach
-    L.gt = GATES[0]; bh.visible = vmouth.visible = false; setVortexPalette(0, cols[i]);
-    L.shots = ['APPROACH', 'TRANSIT']; shotIdx = 0; shotT = 0; cutFlag = true;
-    L.apStart = 0.55; L.apEnd = 1; L.fast = true;
-    if (!running && ready) frame(0);
+    warpTo = i;
+    const cur = legs[0];
+    if (segKind === 'space' && legs[1] && legs[1].course !== i) {
+      // re-plan the next system for the chosen course (it is not visible yet)
+      disposeGroup(legs[1].grp); disposeGroup(cur.tunnel.grp); cur.tunnel = null; legs[1] = null;
+      cur.nextCourse = i; attachTunnel(cur); legs[1] = newLeg(cur.tunnel.endDir, 1 - cur.slot, i);
+    }
   }
-  function gotoShot(name, frac, gateName) {
-    for (let k = 0; k < 60 && (!L.shots.includes(name) || (gateName && L.gt.name !== gateName)); k++) { curCourse = nextCourse(); dressLocale(curCourse); }
-    shotIdx = Math.max(0, L.shots.indexOf(name)); shotT = (frac || 0) * DUR[shot()]; cutFlag = true;
-    if (!running) frame(0);
+  function gotoLabel(lab) {
+    for (let k = 0; k < 6; k++) {
+      const tr = track();
+      const j = tr.LAB.indexOf(lab);
+      if (j >= 0) { s = tr.S[j]; snap = true; if (!running && ready) frame(0); return true; }
+      s = tr.len; frame(0.001, true);
+    }
+    return false;
   }
 
   // ================= camera rig =================
-  const pos = new Vector3(), look = new Vector3(), prev = new Vector3(), vel = new Vector3(), fwd = new Vector3();
-  let fov = 60, roll = 0, speedFx = 0, Wd = 1, Hd = 1, wide = false, lookYaw = 0, lookPitch = 0, dragging = false, dragX = 0, dragY = 0;
+  const pos = new Vector3(), look = new Vector3(), prev = new Vector3(), vel = new Vector3(), fwd = new Vector3(), upv = new Vector3();
+  const m4 = new Matrix4(), qT = new Quaternion(), qC = new Quaternion(), qRoll = new Quaternion(), zAxis = new Vector3(0, 0, 1);
+  let fov = 60, speed = 120, roll = 0, speedFx = 0, snap = true, Wd = 1, Hd = 1, wide = false;
+  let lookYaw = 0, lookPitch = 0, dragging = false, dragX = 0, dragY = 0;
   canvas.addEventListener('pointerdown', e => { dragging = true; dragX = e.clientX; dragY = e.clientY; if (e.pointerType === 'mouse') canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', e => {
     if (!dragging) return;
@@ -542,6 +723,29 @@ function start() {
   const endDrag = () => { dragging = false; };
   canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
 
+  // ================= post processing (desktop only) =================
+  let composer = null, post = null;
+  if (!PHONE) {
+    composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { type: HalfFloatType }));
+    composer.addPass(new RenderPass(scene, camera));
+    composer.addPass(new UnrealBloomPass(new Vector2(256, 256), 0.6, 0.5, 0.62));
+    post = new ShaderPass({
+      uniforms: { tDiffuse: { value: null }, uSpeed: { value: 0 }, uCenter: { value: new Vector2(0.5, 0.5) } },
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+      fragmentShader: `uniform sampler2D tDiffuse; uniform float uSpeed; uniform vec2 uCenter; varying vec2 vUv;
+        void main(){ vec2 d = vUv - uCenter; float kz = uSpeed * 0.07;
+          float jit = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+          vec3 acc = vec3(0.0);
+          for (int i = 0; i < 12; i++) { float s = 1.0 - kz * (float(i) + jit) / 12.0;
+            acc.r += texture2D(tDiffuse, clamp(uCenter + d * (s - 0.005 * uSpeed), 0.001, 0.999)).r;
+            acc.g += texture2D(tDiffuse, clamp(uCenter + d * s, 0.001, 0.999)).g;
+            acc.b += texture2D(tDiffuse, clamp(uCenter + d * (s + 0.005 * uSpeed), 0.001, 0.999)).b; }
+          vec3 c = acc / 12.0; c *= smoothstep(1.35, 0.35, length((vUv - 0.5) * vec2(1.25, 1.0)));
+          c += (jit - 0.5) / 160.0;   // dither: hides banding in dark gradients
+          gl_FragColor = vec4(c, 1.0); }`
+    });
+    composer.addPass(post); composer.addPass(new OutputPass()); composer.addPass(new FXAAPass());
+  }
   function resize(w, h) {
     Wd = Math.max(1, Math.round(w)); Hd = Math.max(1, Math.round(h));
     wide = Wd / Hd > 1.15;
@@ -549,169 +753,123 @@ function start() {
     if (wide) camera.setViewOffset(Wd, Hd, -Wd * 0.15, 0, Wd, Hd); else camera.setViewOffset(Wd, Hd, 0, -Hd * 0.12, Wd, Hd);
     camera.updateProjectionMatrix();
     renderer.setSize(Wd, Hd, false);
-    vortexMat.uniforms.uAspect.value = Wd / Hd;
-    if (composer) { composer.setPixelRatio(dpr); composer.setSize(Wd, Hd); post.uniforms.uAspect.value = Wd / Hd; }
+    overlayMat.uniforms.uAspect.value = Wd / Hd; overlayMat.uniforms.uCenter.value.set(wide ? 0.65 : 0.5, wide ? 0.5 : 0.38);
+    if (composer) { composer.setPixelRatio(dpr); composer.setSize(Wd, Hd); post.uniforms.uCenter.value.set(wide ? 0.65 : 0.5, wide ? 0.5 : 0.38); }
     if (!running && ready) frame(0);
   }
 
   window.__scene = {
-    setMatch(ids) { matchIds = ids && ids.length ? ids : null; SITES.forEach((s, i) => { if (stripBtns[i]) stripBtns[i].classList.toggle('dim', !allowed(i)); }); if (!running && ready) frame(0); },
-    focus(id) { const i = SITES.findIndex(s => s.id === id); if (i >= 0) jump(i); },
-    jump, camera, goto: gotoShot,
+    setMatch(ids) { matchIds = ids && ids.length ? ids : null; SITES.forEach((x, i) => { if (stripBtns[i]) stripBtns[i].classList.toggle('dim', !allowed(i)); }); },
+    focus(id) { const i = SITES.findIndex(x => x.id === id); if (i >= 0) jump(i); },
+    jump, camera, goto: gotoLabel,
     advance(sec) { for (let k = 0; k < sec * 60; k++) frame(1 / 60, true); frame(0); },
-    info() { return { shot: shot(), t: +(shotT / DUR[shot()]).toFixed(2), course: curCourse, planet: L.pt.name, gate: L.gt.name, shots: L.shots.join('>') }; },
+    info() { const tr = track(), q = trackAt(tr, s); return { seg: segKind, lab: tr.LAB[q.lo], course: legs[0].course, planet: legs[0].pt.name, gate: legs[0].gt.name, s: Math.round(s), len: Math.round(tr.len) }; },
     pause() { if (!paused && pauseBtn) pauseBtn.click(); }, play() { if (paused && pauseBtn) pauseBtn.click(); }
   };
 
   // ================= frame =================
-  let t = 0, firstFrame = true, ro = 0, fps = 0, fpsAcc = 0, fpsN = 0, lastChip = '', lastActive = -1, cardOn = false, cine = false;
+  let t = 0, firstFrame = true, ro = 0, fps = 0, fpsAcc = 0, fpsN = 0, lastChip = '', lastActive = -1, cardOn = false;
   function frame(dt, noRender) {
-    t += dt; uTime.value = t;
-    shotT += dt;
-    let s = shot();
-    const durOf = n => DUR[n] * (L.fast && n === 'APPROACH' ? 0.55 : L.fast && n === 'TRANSIT' ? 0.5 : 1);
-    if (shotT >= durOf(s) && dt > 0 && !REDUCE) { nextShot(); s = shot(); }
-    const D = durOf(s), x = clamp01(shotT / D), R = L.R;
-    const cx = wide ? 0.65 : 0.5, cy = wide ? 0.5 : 0.38;
-    let vInt = 0, vRev = 0, vSpeed = 1, starLen = 0, fovT = 60, rollT = 0, shake = 0, letter = false, showCard = false, craftOn = false, warpFx = 0;
-    let vcx = cx, vcy = cy;
-    if (s === 'ARRIVE') {
-      // drop out of the jump: the vortex collapses, streaks shrink back to stars, hard braking toward the planet
-      const e = ease.out3(x);
-      arriveAt(e, pos);
-      arriveAt(Math.min(1, e + 0.04), v1);
-      look.copy(v1).lerp(v2.copy(L.lat).multiplyScalar(R * 0.55), clamp01(x * 1.6) * 0.75);
-      const k = clamp01(1 - shotT / 0.9);
-      vInt = k; vRev = 2.6 * k; vSpeed = 2.5;
-      starLen = 2400 * k * k + 30 * (1 - x);
-      fovT = MathUtils.lerp(96, 56, ease.out3(clamp01(shotT / 1.6)));
-      rollT = L.roll0 * (1 - e) + Math.sin(x * Math.PI) * 0.08;
-      shake = 0.012 * k; warpFx = k * 1.2 + 0.25 * (1 - x);
-      showCard = shotT > 1.0;
-    } else if (s === 'WIDE_PLANET') {
-      // telephoto wide shot: the planet huge, the craft's light streak sweeping across
-      approachAt(ease.in2(MathUtils.lerp(0, L.apStart, x)), v1);
-      pos.copy(L.W1).addScaledVector(L.arr, -R * 0.35 * x).addScaledVector(L.lat, R * 0.25 * x);
-      look.set(0, 0, 0).lerp(v1, 0.35);
-      fovT = PHONE ? 40 : 30; rollT = -0.04; letter = true; showCard = true; craftOn = true;
-    } else if (s === 'APPROACH') {
-      // first person: skim past the planet's limb and accelerate hard toward the gate
-      const hyper = L.gt.name === 'HYPERJUMP';
-      const tt = MathUtils.lerp(L.apStart, L.apEnd, hyper ? ease.in3(x) * 0.85 + x * 0.15 : ease.in2(x));
-      approachAt(tt, pos);
-      approachAt(tt + 0.03, v1);
-      look.copy(v1);
-      if (L.gt.object !== 'none') look.lerp(L.Pp, clamp01((tt - 0.4) * 1.4) * 0.6);
-      const sp = clamp01((tt - 0.2) / 0.8);
-      fovT = MathUtils.lerp(58, 92, ease.in2(sp));
-      v2.subVectors(v1, pos).normalize();
-      rollT = MathUtils.clamp(-v2.dot(L.lat) * 0.6, -0.5, 0.5) + Math.sin(t * 0.9) * 0.05;
-      shake = 0.004 + 0.01 * sp * sp; warpFx = sp * 0.9;
-      if (hyper && L.apEnd >= 1) {
-        // the jump itself: stars stretch into lines, the view snaps forward, the hyperspace tunnel bursts open
-        const j = clamp01((x - 0.55) / 0.45);
-        starLen = 3500 * Math.pow(j, 2.5); fovT += 18 * j; warpFx += j;
-        vInt = clamp01((x - 0.9) / 0.1); vRev = 3 * vInt; vSpeed = 3;
-      }
-      if (L.gt.object === 'blackhole' && L.apEnd >= 1) shake += 0.02 * clamp01((x - 0.8) / 0.2);
-      showCard = x < 0.25 && L.shots[0] === 'ARRIVE' && shotIdx > 0;
-    } else if (s === 'WIDE_ENTRY') {
-      // wide shot at the gate: the light streak dives in
-      approachAt(MathUtils.lerp(L.apEnd, 1, ease.in2(x)), v1);
-      pos.copy(L.W2).addScaledVector(L.toP, R * 0.25 * x);
-      look.copy(L.Pp).lerp(v1, 0.3 * (1 - x));
-      fovT = (PHONE ? 52 : 42) - 6 * x; letter = true; craftOn = x < 0.97;
-      shake = 0.003 * x;
-    } else {
-      // TRANSIT: the vortex grows from the centre, rolls and bends
-      pos.copy(L.Pp); look.copy(L.Pp).add(L.toP);
-      const r0 = clamp01(shotT / 0.55);
-      vInt = 1; vRev = 0.05 + 2.6 * ease.out3(r0); vSpeed = 1.8 + Math.sin(shotT * 1.3) * 0.4;
-      fovT = 100 + Math.sin(shotT * 2.1) * 6; rollT = shotT * 0.5 * (L.roll0 >= 0 ? 1 : -1);
-      shake = 0.012; warpFx = 1.25; starLen = 2600;
-      vcx = cx + Math.sin(shotT * 0.9) * 0.05; vcy = cy + Math.cos(shotT * 0.7) * 0.04;
-      if (shotT < 0.3 && L.gt.object === 'blackhole') vInt *= shotT / 0.3;   // through the horizon: dark first, then the wormhole opens
+    t += dt; uTime.value = t; crossT += dt;
+    if (pendingNext && crossT > 0.5) pendingNext = !ensureNext(true);
+    let tr = track();
+    const spdT = trackProp(tr, s, 'spd') * (warpTo >= 0 ? 3 : 1);
+    speed += (spdT - speed) * Math.min(1, dt * 1.6); if (snap) speed = spdT;
+    if (!REDUCE) s += speed * dt;
+    if (s >= tr.len) { s -= tr.len; tr = advanceSegment(); }
+    const leg = legs[0];
+    trackPoint(tr, s, pos);
+    const la = MathUtils.clamp(speed * 0.35, 18, 90);
+    trackPoint(tr, s + la, look);
+    // look-at blending toward planet / exit gate / gate frame / next gate
+    if (tr.kind === 'space') {
+      const wP = trackProp(tr, s, 'wP'), wB = trackProp(tr, s, 'wB'), wF = trackProp(tr, s, 'wF'), wG = trackProp(tr, s, 'wG');
+      if (wB > 0.001) look.lerp(leg.G0, wB);
+      if (wP > 0.001) look.lerp(leg.C, wP);
+      if (wF > 0.001) look.lerp(leg.gateObj.userData.frameFocus, wF);
+      if (wG > 0.001) look.lerp(leg.G1, wG);
     }
-    if (REDUCE) { vInt = 0; starLen = 0; shake = 0; warpFx = 0; }
-
-    // ---- camera ----
-    const cut = cutFlag; cutFlag = false;
-    if (cut || !dt) { fov = fovT; roll = rollT; } else { fov += (fovT - fov) * Math.min(1, dt * 3.5); roll += (rollT - roll) * Math.min(1, dt * 3); }
-    camera.position.copy(pos);
-    camera.up.copy(UP); camera.lookAt(look);
-    camera.rotateZ(roll);
+    // up vector: local vertical near the planet, world up elsewhere; spiralling roll inside the wormhole
+    let rollT = 0;
+    if (tr.kind === 'space') {
+      const rad = trackProp(tr, s, 'rad');
+      upv.copy(UP).lerp(v1.subVectors(pos, leg.C).normalize(), rad).normalize();
+      // bank into turns
+      trackPoint(tr, s + 25, v2); v3.subVectors(v2, look);
+      fwd.subVectors(look, pos).normalize();
+      const right = v1.crossVectors(fwd, upv).normalize();
+      const turn = new Vector3().subVectors(v2, pos).normalize().dot(right);
+      rollT = MathUtils.clamp(-turn * 0.9, -0.45, 0.45);
+    } else {
+      const u = MathUtils.clamp((s + 30) / tr.len2, 0, 1), fi = Math.round(u * (tr.frames.T.length - 1));
+      upv.copy(tr.frames.N[fi]);
+      rollT = s * 0.004 * tr.roll;
+    }
+    m4.lookAt(pos, look, upv); qT.setFromRotationMatrix(m4);
+    roll += (rollT - roll) * Math.min(1, dt * 2.5); if (snap) roll = rollT;
+    qRoll.setFromAxisAngle(zAxis, roll); qT.multiply(qRoll);
+    if (snap) qC.copy(qT); else if (dt) qC.slerp(qT, 1 - Math.exp(-dt * 3.2));
+    camera.position.copy(pos); camera.quaternion.copy(qC);
     if (!dragging) { const k = Math.pow(0.1, dt); lookYaw *= k; lookPitch *= k; }
+    const shake = REDUCE ? 0 : (tr.kind === 'tunnel' ? 0.006 : 0.0015 + 0.003 * clamp01((speed - 90) / 120));
     camera.rotateY(-lookYaw + (Math.sin(t * 17.3) + Math.sin(t * 9.1)) * shake);
     camera.rotateX(-lookPitch + (Math.sin(t * 13.7 + 1.1) + Math.sin(t * 6.3)) * shake);
+    const fovT = (PHONE ? 68 : 58) + clamp01((speed - 60) / 220) * 34 + (warpTo >= 0 ? 12 : 0);
+    fov += (fovT - fov) * Math.min(1, dt * 2.5); if (snap) fov = fovT;
     camera.fov = fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
-    if (cut || !dt) vel.set(0, 0, 0); else vel.subVectors(pos, prev).divideScalar(dt);
-    prev.copy(pos);
-    camera.getWorldDirection(fwd);
+    if (snap || !dt) vel.set(0, 0, 0); else vel.subVectors(pos, prev).divideScalar(dt);
+    if (vel.length() > 2000) vel.set(0, 0, 0); // teleport through a membrane
+    prev.copy(pos); camera.getWorldDirection(fwd);
+    snap = false;
 
-    // ---- world ----
-    const showWorld = s !== 'TRANSIT';
-    world.visible = gate.visible = showWorld;
-    planet.rotation.y += dt * 0.01; ringMesh.rotation.z += dt * 0.004; satPts.rotation.y += dt * 0.05;
-    if (vmouth.visible) vmouth.quaternion.copy(camera.quaternion);
+    // the terrain patch and cloud decks only exist near the surface (from afar they would show as a patch)
+    if (tr.kind === 'space') { const altNow = pos.distanceTo(leg.C) - leg.R, low = altNow < 210; leg.terrain.visible = low; leg.clouds.forEach(c => { c.visible = low; }); }
+    // environment follows the camera
     sky.position.copy(camera.position);
-    sunGlow.position.copy(camera.position).addScaledVector(L.sun, 12000); sunCore.position.copy(sunGlow.position);
-    sunGlow.visible = sunCore.visible = showWorld;
-    for (const m of [starPts, starLines, dust]) m.uniforms.uCam.value.copy(camera.position);
-    starLines.uniforms.uDir.value.copy(fwd); starLines.uniforms.uLen.value = starLen;
+    sunLight.position.copy(camera.position).addScaledVector(leg.sun, 1000); sunLight.target.position.copy(camera.position);
+    sunGlow.position.copy(camera.position).addScaledVector(leg.sun, 15000); sunCore.position.copy(sunGlow.position);
+    const inTunnel = tr.kind === 'tunnel';
+    sunGlow.visible = sunCore.visible = !inTunnel;
+    starPts.uniforms.uCam.value.copy(camera.position); starPts.uniforms.uA.value = inTunnel ? 0 : 1;
+    dust.uniforms.uCam.value.copy(camera.position);
     const vlen = vel.length();
     dust.uniforms.uDir.value.copy(vlen > 1 ? v1.copy(vel).normalize() : fwd);
-    dust.uniforms.uLen.value = MathUtils.clamp(vlen * 0.05, 0, 160) + starLen * 0.03;
-    craft.visible = trail.visible = craftOn;
-    if (craftOn) {
-      const tt = s === 'WIDE_PLANET' ? ease.in2(MathUtils.lerp(0, L.apStart, x)) : MathUtils.lerp(L.apEnd, 1, ease.in2(x));
-      approachAt(tt, v1); craft.position.copy(v1); craft.scale.setScalar(R * 0.08);
-      const arr = trailGeo.attributes.position.array;
-      for (let i = 0; i < TRAIL; i++) { approachAt(tt - i * 0.006, v2); arr[i * 3] = v2.x; arr[i * 3 + 1] = v2.y; arr[i * 3 + 2] = v2.z; }
-      trailGeo.attributes.position.needsUpdate = true;
-    }
-    const vu = vortexMat.uniforms;
-    vu.uInt.value = vInt; vu.uReveal.value = vRev; vu.uSpeed.value = vSpeed; vu.uCenter.value.set(vcx, vcy);
-    vu.uRoll.value = s === 'TRANSIT' ? -roll * 0.6 : 0;
-    vortex.visible = vInt > 0.001;
-    const dim = allowed(L.ci) ? 1 : 0.35;
-    planetMat.uniforms.uDim.value = dim; atmo.material.uniforms.uDim.value = dim; ringMesh.material.uniforms.uDim.value = dim;
-    if (post) {
-      speedFx += (warpFx - speedFx) * Math.min(1, (dt || 1) * 4);
-      post.uniforms.uSpeed.value = speedFx;
-      post.uniforms.uCenter.value.set(vcx, vcy);
-      post.uniforms.uBHr.value = 0;
-      if (bh.visible && showWorld) {
-        v1.copy(L.Pp).project(camera);
-        const dist = camera.position.distanceTo(L.Pp);
-        if (v1.z < 1) { post.uniforms.uBH.value.set(v1.x * 0.5 + 0.5, v1.y * 0.5 + 0.5); post.uniforms.uBHr.value = Math.min(L.gR / dist / Math.tan(fov * Math.PI / 360) * 0.5, 0.22); }
-      }
-    }
+    dust.uniforms.uLen.value = MathUtils.clamp(vlen * 0.06, 0, 120);
+    const skyU = sky.material.uniforms; skyU.uA.value.copy(hueShift(leg.col, 0.1, 0.6, 0.33)); skyU.uB.value.copy(hueShift(leg.col, 0.45, 0.6, 0.42));
+    // membrane crossing glow: rises as we reach the end of a track and fades after the start of the next
+    const toEnd = (tr.len - s) / Math.max(speed, 1), cross = Math.max(clamp01(1 - toEnd / 0.3), clamp01(1 - crossT / 0.45));
+    overlayMat.uniforms.uInt.value = REDUCE ? 0 : cross * 0.55;
+    overlayQuad.visible = cross > 0.01;
+    const oc = inTunnel ? tr : leg.tunnel;
+    if (oc) { overlayMat.uniforms.uC1.value.copy(oc.c1); overlayMat.uniforms.uC2.value.copy(oc.c2); }
+    if (post) { speedFx += (clamp01((speed - 90) / 260) * 1.2 + cross * 0.6 - speedFx) * Math.min(1, (dt || 1) * 4); post.uniforms.uSpeed.value = REDUCE ? 0 : speedFx; }
 
-    // ---- HUD ----
-    if (cine !== letter) { cine = letter; hero.classList.toggle('cine', letter); }
+    // HUD
+    const q = trackAt(tr, s), lab = tr.LAB[q.lo];
+    const showCard = tr.kind === 'space' && ['REVEAL', 'RING', 'ENTRY', 'LOW'].includes(lab);
     if (cardOn !== showCard) { cardOn = showCard; card.classList.toggle('on', showCard); }
     if ((ro += dt) > 0.1 || !dt) {
       ro = 0;
-      const ci = L.ci, site = SITES[ci];
-      if (site && card.dataset.ci !== String(ci) + L.pt.name) {
-        card.dataset.ci = String(ci) + L.pt.name; card.style.setProperty('--c', COLORS[ci % COLORS.length]);
-        card.querySelector('.k').textContent = 'DESTINATION · ' + String(ci + 1).padStart(2, '0') + ' · ' + L.pt.name;
-        card.querySelector('b').textContent = site.title;
-        card.querySelector('em').textContent = (site.chapters.length ? site.chapters.length + ' 页 · ' : '') + '点击查看课程';
-        card.onclick = () => pickCourse(ci);
+      const ci = inTunnel ? leg.nextCourse : leg.course, site = SITES[ci];
+      if (site && card.dataset.ci !== String(leg.k)) {
+        card.dataset.ci = String(leg.k); card.style.setProperty('--c', COLORS[leg.course % COLORS.length]);
+        const st = SITES[leg.course];
+        card.querySelector('.k').textContent = 'DESTINATION · ' + String(leg.course + 1).padStart(2, '0') + ' · ' + leg.pt.name;
+        card.querySelector('b').textContent = st.title;
+        card.querySelector('em').textContent = (st.chapters.length ? st.chapters.length + ' 页 · ' : '') + '点击查看课程';
+        card.onclick = () => pickCourse(leg.course);
       }
-      const label = s === 'TRANSIT' ? '⟫ ' + L.gt.name + ' · 穿越中' : warpTo >= 0 ? '⟫ WARP JUMP · 跃迁中' : (s === 'APPROACH' || s === 'WIDE_ENTRY') ? '▸ ' + L.gt.name + ' · 接近入口' : '▣ ARRIVED · 已抵达';
-      const nextCi = s === 'TRANSIT' ? (forced >= 0 ? forced : ci) : ci;
-      const ct = label + nextCi;
-      if (chip && ct !== lastChip) {
-        lastChip = ct; chip.hidden = false; chip.style.setProperty('--c', COLORS[nextCi % COLORS.length]);
+      const label = warpTo >= 0 ? '⟫ WARP · 加速前往' : (lab === 'GATE' && leg.gt.kind !== 'ring') ? LABELS.HOLE : (LABELS[lab] || '');
+      const ct = label + ci;
+      if (chip && site && ct !== lastChip) {
+        lastChip = ct; chip.hidden = false; chip.style.setProperty('--c', COLORS[ci % COLORS.length]);
         chip.innerHTML = '<span class="k"></span><b></b>';
         chip.querySelector('.k').textContent = label;
-        chip.querySelector('b').textContent = s === 'TRANSIT' ? '前往下一门课程' : String(ci + 1).padStart(2, '0') + '  ' + (site ? site.title : '');
+        chip.querySelector('b').textContent = (inTunnel || ['GATE', 'HOLE'].includes(lab) ? '下一站 ' : '') + String(ci + 1).padStart(2, '0') + '  ' + site.title;
         chip.onclick = () => pickCourse(ci);
       }
-      if (lastActive !== ci) { if (stripBtns[lastActive]) stripBtns[lastActive].classList.remove('on'); if (stripBtns[ci]) stripBtns[ci].classList.add('on'); lastActive = ci; }
-      if (readout) readout.textContent = 'CAM ' + String(shotIdx + 1).padStart(2, '0') + ' · ' + s.replace('_', ' ') + '  FOV ' + Math.round(fov) + '°  FPS ' + fps;
+      if (lastActive !== leg.course) { if (stripBtns[lastActive]) stripBtns[lastActive].classList.remove('on'); if (stripBtns[leg.course]) stripBtns[leg.course].classList.add('on'); lastActive = leg.course; }
+      if (readout) readout.textContent = 'SPD ' + String(Math.round(speed * 10)).padStart(4, '0') + ' km/s  ALT ' + (tr.kind === 'space' ? String(Math.max(0, Math.round(pos.distanceTo(leg.C) - leg.R))).padStart(4, '0') : '----') + '  FPS ' + fps;
     }
     if (noRender) return;
     if (composer) composer.render(); else renderer.render(scene, camera);
@@ -728,35 +886,40 @@ function start() {
     fpsAcc += dt; fpsN++; if (fpsAcc > 0.5) { fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
     if (frames < 90) {
       frames++; const ms = now - last; last = now; if (frames > 10) slowSum += ms;
-      // slow device: drop post-processing first, then pixel ratio
-      if (frames === 90 && slowSum / 80 > 30) {
-        if (composer) { composer = null; post = null; }
-        dpr = 1; renderer.setPixelRatio(1); renderer.setSize(Wd, Hd, false);
-      }
+      if (frames === 90 && slowSum / 80 > 30) { if (composer) { composer = null; post = null; } dpr = 1; renderer.setPixelRatio(1); renderer.setSize(Wd, Hd, false); }
     }
     frame(dt);
   }
   function play() { if (running || REDUCE || paused || !ready) return; running = true; timer.reset(); last = performance.now(); raf = requestAnimationFrame(loop); }
   function stop() { running = false; cancelAnimationFrame(raf); }
-  if (REDUCE) { shotIdx = 0; shotT = DUR.ARRIVE * 0.75; }
+  if (REDUCE) { const j = legs[0].space.LAB.indexOf('REVEAL'); s = j >= 0 ? legs[0].space.S[j] : 0; }
   new IntersectionObserver(es => { visible = es[0].isIntersecting; visible && !document.hidden ? play() : stop(); }).observe(hero);
   document.addEventListener('visibilitychange', () => { visible && !document.hidden ? play() : stop(); });
   new ResizeObserver(es => { const c = es[0].contentRect; resize(c.width, c.height); }).observe(hero);
-  // compile every shader up front (in parallel where the browser supports it) so neither the first frame
-  // nor the first black hole / vortex stalls the page; everything is made visible just for the compile
-  const tmpShow = [world, gate, bh, vmouth, ringMesh, craft, trail, vortex, sunGlow, sunCore, ...moons].map(o => [o, o.visible]);
-  tmpShow.forEach(([o]) => { o.visible = true; });
-  const begin = () => {
-    tmpShow.forEach(([o, vis]) => { o.visible = vis; });
-    ready = true; frame(0);
-    if (visible && !document.hidden) play();
-  };
-  // with post-processing the scene renders into a half-float target, which needs different shader variants than the canvas
+  // compile every shader up front (for the composer's half-float target when post-processing is on);
+  // a throwaway group holds one object per material kind so later legs never compile anything mid-flight
+  overlayQuad.visible = true;
+  const warmGrp = new Group(); scene.add(warmGrp);
+  {
+    const tg = new BufferGeometry(); tg.setAttribute('position', new BufferAttribute(new Float32Array(9), 3)); tg.setAttribute('aEdge', new BufferAttribute(new Float32Array(3), 1));
+    tg.setAttribute('aPh', new BufferAttribute(new Float32Array(3), 1)); tg.setAttribute('color', new BufferAttribute(new Float32Array(9), 3));
+    const box = new BoxGeometry(1, 1, 1), sph = new SphereGeometry(1, 8, 6);
+    [planetBase, atmoBase, ringBase, membraneBase, hullBase, diskBase, wallBase, swirlBase].forEach(m => warmGrp.add(new Mesh(box, m)));
+    [terrainBase, cloudBase].forEach(m => warmGrp.add(new Mesh(tg, m)));
+    warmGrp.add(new Points(tg, lightBase)); warmGrp.add(new LineSegments(tg, streakMat));
+    const r1 = new InstancedMesh(new IcosahedronGeometry(1, 0), rockMat, 1); r1.setMatrixAt(0, new Matrix4()); r1.setColorAt(0, new Color()); warmGrp.add(r1);
+    const b1 = new InstancedMesh(box, blockMat, 1); b1.setMatrixAt(0, new Matrix4()); warmGrp.add(b1);
+    warmGrp.add(new Mesh(sph, new MeshBasicMaterial({ color: 0x000000, side: DoubleSide })));
+    warmGrp.add(new Mesh(sph, new MeshBasicMaterial({ color: 0xffffff, transparent: true, blending: AdditiveBlending, depthWrite: false })));
+    warmGrp.add(new Sprite(new SpriteMaterial({ map: RING, transparent: true, blending: AdditiveBlending, depthWrite: false })));
+    warmGrp.position.copy(camera.position).add(new Vector3(0, 0, -50));
+    warmGrp.traverse(o => { o.frustumCulled = false; });
+  }
+  const begin = () => { scene.remove(warmGrp); ready = true; frame(0); if (visible && !document.hidden) play(); };
   if (composer) renderer.setRenderTarget(composer.renderTarget1);
   const compiles = [renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve()];
   if (composer) renderer.setRenderTarget(null);
   if (composer && renderer.compileAsync) {
-    // post-processing materials are not in the scene; put them on throwaway quads and compile those too
     const warm = new Scene(), quad = new PlaneGeometry(2, 2), seen = new Set();
     const addMat = m => { if (m && m.isMaterial && !seen.has(m)) { seen.add(m); const q = new Mesh(quad, m); q.frustumCulled = false; warm.add(q); } };
     composer.passes.forEach(ps => Object.values(ps).forEach(v => { if (Array.isArray(v)) v.forEach(addMat); else addMat(v); if (v && v.material) addMat(v.material); }));
