@@ -99,9 +99,26 @@ a{color:var(--cyan)}
 .stations button:hover,.stations button:focus-visible{color:#fff;border-color:var(--c);outline:none}
 .stations button.on{color:#fff;border-color:var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 40%,transparent),inset 0 -2px 0 var(--c)}
 .stations button.dim{opacity:.35}
-#pause{position:absolute;z-index:6;left:max(24px,6vw);bottom:92px;font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;color:var(--ink2);cursor:pointer;
+.flyctl{position:absolute;z-index:6;left:max(24px,6vw);bottom:60px;display:flex;gap:8px}
+.hud .r2{display:none}
+.hero.map-on .hero-text{opacity:.14;transition:opacity .5s}
+.hero-text{transition:opacity .5s}
+#pause,#mapBtn{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;color:var(--ink2);cursor:pointer;
   padding:6px 12px;background:rgba(4,8,18,.8);border:1px solid var(--line);border-radius:3px}
-#pause:hover,#pause.on{color:#fff;border-color:var(--cyan)}
+#pause:hover,#pause.on,#mapBtn:hover,#mapBtn.on{color:#fff;border-color:var(--cyan)}
+#mapBtn.on{box-shadow:0 0 14px rgba(56,232,255,.35)}
+/* star map labels (positioned by the scene) */
+.mlabel{position:absolute;left:0;top:0;display:none;flex-direction:column;align-items:flex-start;gap:1px;padding:5px 10px 6px 11px;font:inherit;text-align:left;white-space:nowrap;
+  color:var(--ink2);background:rgba(4,8,18,.74);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-left:2px solid var(--c);border-radius:2px;cursor:pointer;pointer-events:auto;
+  transition:box-shadow .2s,opacity .3s}
+.hero.map-on .mlabel{display:flex}
+.mlabel i{font-style:normal;font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;color:var(--c)}
+.mlabel b{font-size:14px;line-height:1.35;color:#fff;letter-spacing:.03em}
+.mlabel em{font-style:normal;font-family:var(--f-mono);font-size:10px;color:var(--muted);letter-spacing:.06em}
+.mlabel:hover,.mlabel:focus-visible{outline:none;box-shadow:0 0 20px color-mix(in srgb,var(--c) 50%,transparent)}
+.mlabel:hover em{color:var(--c)}
+.mlabel.here{box-shadow:0 0 0 1px var(--c),0 0 18px color-mix(in srgb,var(--c) 40%,transparent)}
+.mlabel.dim{opacity:.3}
 .shade{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(5,7,13,.92) 0%,rgba(5,7,13,.7) 28%,rgba(5,7,13,0) 52%)}
 .hero-text{position:absolute;z-index:5;left:max(24px,6vw);top:50%;transform:translateY(-46%);width:min(560px,44vw);pointer-events:none}
 .hero-text a,.hero-text button{pointer-events:auto}
@@ -253,7 +270,11 @@ footer a:hover{color:var(--cyan)}
   .stations{left:12px;right:12px;bottom:50px;max-width:none;flex-wrap:nowrap;justify-content:flex-start;gap:5px}
   .stations button{padding:4px 8px;flex:1 1 0;justify-content:center}
   .stations button b,.stations button.on b{display:none}
-  #pause{left:12px;bottom:96px;font-size:11px;padding:5px 9px}
+  .flyctl{left:12px;bottom:96px;gap:6px}
+  #pause,#mapBtn{font-size:11px;padding:5px 9px}
+  .mlabel{padding:4px 8px}
+  .mlabel b{font-size:12px}
+  .mlabel em{display:none}
   .reticle .rl b{font-size:13px}
   .dest{right:12px;bottom:152px;max-width:calc(100% - 24px)}
   .dest .k{font-size:9.5px;letter-spacing:.14em}
@@ -288,16 +309,16 @@ footer a:hover{color:var(--cyan)}
   <div id="labels" aria-label="课程星图"></div>
   <div class="hud" aria-hidden="true">
     <span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>
-    <div class="r2">DRAG 环顾四周 · 站点按钮跃迁到课程</div>
+    <div class="r2">DRAG 环顾四周 · 星图里点选星系跃迁</div>
     <div class="r3" id="readout">AZ 000.0°</div>
   </div>
   <button id="chip" class="chip" type="button" hidden></button>
   <div id="stations" class="stations" role="group" aria-label="课程站点：飞到指定课程" hidden></div>
-  <button id="pause" type="button" hidden>❚❚ 暂停飞行</button>
+  <div class="flyctl" title="拖动画面环顾四周；星图里点选星系即可跃迁"><button id="pause" type="button" hidden>❚❚ 暂停飞行</button><button id="mapBtn" type="button" hidden>◎ 星图</button></div>
   <div class="hero-text">
     <div class="kicker">SELF-STUDY LECTURE NOTES</div>
     <h1 class="glitch" data-text="讲义索引">讲义索引</h1>
-    <p class="lead">发布在 GitHub Pages 上的全部自学讲义。镜头一镜到底，按固定航线依次飞过每门课程的星系，穿过星环、小行星带与空间站，再冲进漩涡、黑洞或超空间前往下一站；点标题卡或底部站点直达课程，点章节名打开对应页面。</p>
+    <p class="lead">发布在 GitHub Pages 上的全部自学讲义。镜头一镜到底，按固定航线依次飞过每门课程的星系，穿过星环、小行星带与空间站，再冲进漩涡、黑洞或超空间前往下一站；点「星图」可以在银河全景里挑一个星系直接跃迁过去；点标题卡或底部站点直达课程，点章节名打开对应页面。</p>
     <div class="stats" id="stats"></div>
     <a class="cta" href="#catalog">进入课程目录 <span class="arr">↓</span></a>
     <span class="hint">按 / 键筛选 · 回车打开第一个结果</span>
@@ -319,7 +340,7 @@ footer a:hover{color:var(--cyan)}
   SOURCE <a href="https://github.com/AllecShi/AllecShi.github.io">AllecShi/AllecShi.github.io</a> · 3D: three.js · FONTS: Orbitron, JetBrains Mono (OFL)
 </footer>
 
-<script src="sites.js?v=2026-12-03.4"></script>
+<script src="sites.js?v=2026-12-03.5"></script>
 <script>
 var SITE_COLORS = ['#38e8ff', '#ff4fd8', '#9dff5c', '#ffb648', '#a78bff', '#ff6b6b', '#4dffd2', '#5c9dff'];
 (function(){
@@ -468,7 +489,7 @@ var SITE_COLORS = ['#38e8ff', '#ff4fd8', '#9dff5c', '#ffb648', '#a78bff', '#ff6b
 
   // load the 3D scene after first paint so it never blocks the catalog
   function loadScene(){
-    var s = document.createElement('script'); s.src = 'assets/scene.js?v=2026-12-03.4'; s.async = true; document.body.appendChild(s);
+    var s = document.createElement('script'); s.src = 'assets/scene.js?v=2026-12-03.5'; s.async = true; document.body.appendChild(s);
   }
   if (document.readyState === 'complete') setTimeout(loadScene, 0); else window.addEventListener('load', function(){ setTimeout(loadScene, 0); });
 })();

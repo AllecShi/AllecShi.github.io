@@ -11,7 +11,7 @@ import {
   CircleGeometry, BoxGeometry, IcosahedronGeometry, TubeGeometry, CatmullRomCurve3, LineSegments, ShaderMaterial,
   BufferGeometry, BufferAttribute, Points, Color, Vector3, Vector2, Matrix4, Quaternion, Euler, Object3D,
   AdditiveBlending, Sprite, SpriteMaterial, CanvasTexture, Timer, WebGLRenderTarget, HalfFloatType,
-  BackSide, DoubleSide, MathUtils, MeshBasicMaterial, MeshLambertMaterial, InstancedMesh, DirectionalLight, AmbientLight
+  BackSide, DoubleSide, MathUtils, MeshBasicMaterial, MeshLambertMaterial, InstancedMesh, DirectionalLight, AmbientLight, Line, LineBasicMaterial
 } from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -30,6 +30,7 @@ const readout = document.getElementById('readout');
 const chip = document.getElementById('chip');
 const strip = document.getElementById('stations');
 const pauseBtn = document.getElementById('pause');
+const mapBtn = document.getElementById('mapBtn');
 
 const PHONE = matchMedia('(max-width: 899px), (pointer: coarse)').matches;
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -64,7 +65,7 @@ const PLANETS = [
   { name: 'CANYON WORLD', type: 3, ring: 0.5, alt: 7.5 }
 ];
 const LABELS = {
-  EMERGE: '◂ ARRIVAL · 跃出超空间', JUMP: '⟫ JUMP · 加速跃迁', WARP: '⟫ HYPERSPACE · 超空间航行', LIMB: '◐ PLANET · 掠过行星边缘', ORBIT: '◑ ORBIT · 绕行星飞行', ASTEROIDS: '◆ ASTEROIDS · 穿越小行星带', MOON: '● MOON · 卫星弹弓', NEBULA: '☁ NEBULA · 穿越星云', STATION: '▤ STATION · 穿越空间站', VORTEX: '◎ VORTEX · 冲向漩涡',
+  MAP: '◎ STAR MAP · 星图', EMERGE: '◂ ARRIVAL · 跃出超空间', JUMP: '⟫ JUMP · 加速跃迁', WARP: '⟫ HYPERSPACE · 超空间航行', LIMB: '◐ PLANET · 掠过行星边缘', ORBIT: '◑ ORBIT · 绕行星飞行', ASTEROIDS: '◆ ASTEROIDS · 穿越小行星带', MOON: '● MOON · 卫星弹弓', NEBULA: '☁ NEBULA · 穿越星云', STATION: '▤ STATION · 穿越空间站', VORTEX: '◎ VORTEX · 冲向漩涡',
   EXIT: '◂ EXIT GATE · 冲出星门', LOOKBACK: '◂ EXIT GATE · 回望星门', REVEAL: '▣ DESTINATION · 目的地',
   RING: '◇ RING PASS · 穿越星环', ENTRY: '▾ ATMOSPHERE · 进入大气层', LOW: '▸ LOW ALTITUDE · 低空掠过',
   CLIMB: '▴ CLIMB · 爬升离开', GATE: '◎ STAR GATE · 接近星门', HOLE: '◎ BLACK HOLE · 掠过吸积盘', WORM: '⟫ WORMHOLE · 虫洞穿越中'
@@ -826,7 +827,7 @@ function start() {
   // segKind 'space' = flying legs[0]; 'warp' = fully inside the hyperspace overlay, where the camera is moved to legs[1].
   const SLOT = [new Vector3(0, 0, 0), new Vector3(90000, 0, 0)];
   const WARP_DUR = 2.4, FORCE_DUR = 1.3, EXIT_DUR = 1.7;
-  let legs = [], segKind = 'space', s = 0, legT = 0, warpT = 0, forceT = -1, warpTo = -1, pendingNext = false;
+  let legs = [], segKind = 'space', s = 0, legT = 0, warpT = 0, forceT = -1, forceTo = 'leg', warpTo = -1, pendingNext = false;
   function newLeg(n0, slot, course) { const L = buildLeg(n0, SLOT[slot], course); L.slot = slot; return L; }
   legs = [newLeg(new Vector3(range(-1, 1), range(-0.15, 0.15), range(-1, 1)).normalize(), 0, nextCourse())];
   function ensureNext() { if (!legs[1]) legs[1] = newLeg(legs[0].endDir, 1 - legs[0].slot, warpTo >= 0 ? (lastCourse = warpTo) : nextCourse()); }
@@ -835,6 +836,7 @@ function start() {
     disposeGroup(legs[0].grp); legs.shift();
     segKind = 'space'; s = 0; legT = 0; snap = true; pendingNext = true;
     if (warpTo === legs[0].course) warpTo = -1;
+    if (mapAfterWarp) { mapAfterWarp = false; forceTo = 'map'; forceT = 0; }
   }
   // a station button: re-plan the next system for that course and jump to hyperspace right away
   function jump(i) {
@@ -842,9 +844,12 @@ function start() {
     warpTo = i;
     if (legs[1] && legs[1].course !== i) { disposeGroup(legs[1].grp); legs[1] = null; }
     if (!legs[1]) { lastCourse = i; legs[1] = newLeg(legs[0].endDir, 1 - legs[0].slot, i); }
-    if (segKind === 'space' && forceT < 0) forceT = 0;
+    if (segKind === 'map') { closeMap(); return; }
+    if (segKind === 'space') { forceTo = 'leg'; if (forceT < 0) forceT = 0; }
+    mapAfterWarp = false;
   }
   function gotoLabel(lab) {
+    if (lab === 'MAP') { if (segKind !== 'map') enterMap(); mapT = 3; if (!running && ready) frame(0); return true; }
     for (let n = 0; n < 8; n++) {
       if (segKind === 'space') {
         const tr = legs[0].space, j = lab === 'WARP' ? -1 : tr.LAB.indexOf(lab);
@@ -857,6 +862,87 @@ function start() {
     return false;
   }
 
+  // ================= star map: every course is a star system on a holographic spiral galaxy =================
+  // opened with the 星图 button (through hyperspace); click a system (label, station button) to jump there; idle → cruise on
+  const MAPC = new Vector3(0, 0, -260000);
+  let mapGrp = null, mapShip = null, mapAz = 0.6, mapEl = 0.62, mapT = 0, mapLeave = -1, mapIdle = 0, mapAfterWarp = false;
+  const mapNodes = [];
+  const mapPos = i => { const arm = i % 2, rr = 950 + ((i * 360) % 2100), th = arm * Math.PI + 2.1 * Math.log(rr / 300) + 0.35; return new Vector3(Math.cos(th) * rr, 0, Math.sin(th) * rr); };
+  const galMat = new ShaderMaterial({
+    vertexColors: true, uniforms: { uPR: { value: dpr } }, transparent: true, depthWrite: false, blending: AdditiveBlending,
+    vertexShader: `attribute float aS; uniform float uPR; varying vec3 vC; void main(){ vC = color; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = uPR * aS * clamp(9000.0 / -mv.z, 0.8, 6.0); }`,
+    fragmentShader: `varying vec3 vC; void main(){ float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vC * smoothstep(0.5, 0.0, d) * 0.85, 1.0); }`
+  });
+  const gridMat = new LineBasicMaterial({ color: '#38e8ff', transparent: true, opacity: 0.13, blending: AdditiveBlending, depthWrite: false });
+  const routeMat = new ShaderMaterial({
+    uniforms: { uTime }, transparent: true, depthWrite: false, blending: AdditiveBlending,
+    vertexShader: `attribute float aU; varying float vU; void main(){ vU = aU; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform float uTime; varying float vU; void main(){ float d = fract(vU * 36.0 - uTime * 0.5); gl_FragColor = vec4(vec3(0.22, 0.9, 1.0) * (0.18 + 0.8 * smoothstep(0.0, 0.08, d) * smoothstep(0.55, 0.1, d)), 1.0); }`
+  });
+  const beamMat = new LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.45, blending: AdditiveBlending, depthWrite: false });
+  function buildMap() {
+    mapGrp = new Group(); mapGrp.position.copy(MAPC); scene.add(mapGrp);
+    const n = PHONE ? 7000 : 20000, P = new Float32Array(n * 3), C = new Float32Array(n * 3), S = new Float32Array(n);
+    const core = new Color('#ffd9a8'), armC = new Color('#8fb8ff'), hii = new Color('#ff7cc8'), c = new Color();
+    for (let i = 0; i < n; i++) {
+      let x, y, z;
+      if (rnd() < 0.22) { const r = Math.abs(gauss()) * 420, a = range(0, TAU); x = Math.cos(a) * r; z = Math.sin(a) * r; y = gauss() * 150 * Math.exp(-r / 600); c.copy(core).lerp(armC, Math.min(1, r / 1400)); }
+      else {
+        const tt = Math.pow(rnd(), 0.75), r = 300 + tt * 3000, th = (rnd() < 0.5 ? 0 : Math.PI) + 2.1 * Math.log(r / 300) + gauss() * 0.22, sc = 40 + r * 0.06;
+        x = Math.cos(th) * r + gauss() * sc; z = Math.sin(th) * r + gauss() * sc; y = gauss() * (55 - tt * 30);
+        c.copy(core).lerp(armC, Math.min(1, tt * 1.6)); if (rnd() < 0.04) c.copy(hii);
+      }
+      P.set([x, y, z], i * 3); C.set([c.r, c.g, c.b], i * 3); S[i] = 0.6 + Math.pow(rnd(), 6) * 3.5;
+    }
+    const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(P, 3)); g.setAttribute('color', new BufferAttribute(C, 3)); g.setAttribute('aS', new BufferAttribute(S, 1));
+    const gal = new Points(g, galMat); gal.frustumCulled = false; mapGrp.add(gal);
+    // holographic polar grid with a ticked outer ring
+    const L = [];
+    [1000, 2000, 3000].forEach(r => { for (let i = 0; i < 128; i++) { const a0 = i / 128 * TAU, a1 = (i + 1) / 128 * TAU; L.push(Math.cos(a0) * r, 0, Math.sin(a0) * r, Math.cos(a1) * r, 0, Math.sin(a1) * r); } });
+    for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; L.push(Math.cos(a) * 300, 0, Math.sin(a) * 300, Math.cos(a) * 3300, 0, Math.sin(a) * 3300); }
+    for (let i = 0; i < 120; i++) { const a = i / 120 * TAU, r0 = i % 10 ? 3300 : 3220; L.push(Math.cos(a) * r0, 0, Math.sin(a) * r0, Math.cos(a) * 3360, 0, Math.sin(a) * 3360); }
+    const gg = new BufferGeometry(); gg.setAttribute('position', new BufferAttribute(new Float32Array(L), 3));
+    mapGrp.add(new LineSegments(gg, gridMat));
+    // the cruise route through the courses in order, with light flowing along it
+    if (SITES.length > 1) {
+      const pts = SITES.map((x, i) => mapPos(i).setY(6)), curve = new CatmullRomCurve3(pts, true, 'centripetal'), sp = curve.getSpacedPoints(600);
+      const rg = new BufferGeometry().setFromPoints(sp); rg.setAttribute('aU', new BufferAttribute(new Float32Array(sp.map((q, i) => i / 600)), 1));
+      mapGrp.add(new Line(rg, routeMat));
+    }
+    SITES.forEach((st, i) => {
+      const col = new Color(COLORS[i % COLORS.length]), node = new Group(); node.position.copy(mapPos(i)); mapGrp.add(node);
+      const glow = new Sprite(new SpriteMaterial({ map: GLOW, color: col, transparent: true, blending: AdditiveBlending, depthWrite: false })); glow.scale.setScalar(300); node.add(glow);
+      const ring = new Sprite(new SpriteMaterial({ map: RING, color: col, transparent: true, blending: AdditiveBlending, depthWrite: false, opacity: 0.8 })); ring.scale.setScalar(380); node.add(ring);
+      const bg = new BufferGeometry(); bg.setAttribute('position', new BufferAttribute(new Float32Array([0, 0, 0, 0, 340, 0]), 3)); node.add(new LineSegments(bg, beamMat));
+      const lab = document.createElement('button');
+      lab.type = 'button'; lab.className = 'mlabel'; lab.style.setProperty('--c', COLORS[i % COLORS.length]);
+      lab.innerHTML = '<i></i><b></b><em></em>';
+      lab.querySelector('i').textContent = String(i + 1).padStart(2, '0') + ' · ' + PLANETS[SCRIPTS[i % SCRIPTS.length].pt].name;
+      lab.querySelector('b').textContent = st.title;
+      lab.querySelector('em').textContent = (st.chapters.length ? st.chapters.length + ' 页 · ' : '') + '跃迁前往';
+      lab.title = '跃迁到：' + st.title;
+      lab.addEventListener('click', () => { mapIdle = 0; jump(i); });
+      overlay.appendChild(lab);
+      mapNodes.push({ node, glow, lab, top: new Vector3(0, 340, 0), dim: false });
+    });
+    mapShip = new Sprite(new SpriteMaterial({ map: RING, color: '#ffffff', transparent: true, blending: AdditiveBlending, depthWrite: false })); mapGrp.add(mapShip);
+    applyMatch();
+  }
+  function applyMatch() { mapNodes.forEach((m, i) => { const on = allowed(i); m.lab.classList.toggle('dim', !on); m.glow.material.opacity = on ? 1 : 0.25; }); }
+  function enterMap() {
+    if (!mapGrp) buildMap();
+    segKind = 'map'; mapT = 0; mapLeave = -1; mapIdle = 0; forceT = -1; snap = true;
+    hero.classList.add('map-on'); if (mapBtn) { mapBtn.textContent = '✕ 返回巡航'; mapBtn.classList.add('on'); }
+  }
+  function closeMap() { if (segKind === 'map' && mapLeave < 0) mapLeave = 0; }
+  function openMap() {
+    if (segKind === 'map') { closeMap(); return; }
+    if (paused && pauseBtn) pauseBtn.click();
+    if (segKind === 'space') { forceTo = 'map'; if (forceT < 0) forceT = 0; } else mapAfterWarp = true;
+  }
+  if (mapBtn && !REDUCE) { mapBtn.hidden = false; mapBtn.addEventListener('click', openMap); }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && segKind === 'map' && !(document.activeElement && document.activeElement.tagName === 'INPUT')) closeMap(); });
+
   // ================= camera rig =================
   const pos = new Vector3(), look = new Vector3(), prev = new Vector3(), vel = new Vector3(), fwd = new Vector3(), upv = new Vector3();
   const m4 = new Matrix4(), qT = new Quaternion(), qC = new Quaternion(), qRoll = new Quaternion(), zAxis = new Vector3(0, 0, 1);
@@ -865,6 +951,7 @@ function start() {
   canvas.addEventListener('pointerdown', e => { dragging = true; dragX = e.clientX; dragY = e.clientY; if (e.pointerType === 'mouse') canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', e => {
     if (!dragging) return;
+    if (segKind === 'map') { mapAz += (e.clientX - dragX) * 0.005; mapEl = MathUtils.clamp(mapEl + (e.clientY - dragY) * 0.004, 0.18, 1.3); mapIdle = 0; dragX = e.clientX; dragY = e.clientY; return; }
     lookYaw = MathUtils.clamp(lookYaw + (e.clientX - dragX) * 0.004, -1.0, 1.0); lookPitch = MathUtils.clamp(lookPitch + (e.clientY - dragY) * 0.003, -0.6, 0.6);
     dragX = e.clientX; dragY = e.clientY;
   });
@@ -909,7 +996,8 @@ function start() {
   }
 
   window.__scene = {
-    setMatch(ids) { matchIds = ids && ids.length ? ids : null; SITES.forEach((x, i) => { if (stripBtns[i]) stripBtns[i].classList.toggle('dim', !allowed(i)); }); },
+    setMatch(ids) { matchIds = ids && ids.length ? ids : null; SITES.forEach((x, i) => { if (stripBtns[i]) stripBtns[i].classList.toggle('dim', !allowed(i)); }); if (mapGrp) applyMatch(); },
+    openMap,
     focus(id) { const i = SITES.findIndex(x => x.id === id); if (i >= 0) jump(i); },
     jump, camera, goto: gotoLabel,
     advance(sec) { for (let k = 0; k < sec * 60; k++) frame(1 / 60, true); frame(0); },
@@ -922,6 +1010,11 @@ function start() {
   function frame(dt, noRender) {
     t += dt; uTime.value = t;
     if (segKind === 'warp') { warpT += dt; if (warpT >= WARP_DUR && legs[1]) exitWarp(); }
+    if (segKind === 'map') {
+      mapT += dt; mapIdle += dt; if (mapLeave >= 0) mapLeave += dt;
+      if (mapIdle > 45) closeMap();
+      if (mapLeave >= 0.7) { hero.classList.remove('map-on'); if (mapBtn) { mapBtn.textContent = '◎ 星图'; mapBtn.classList.remove('on'); } enterWarp(); }
+    }
     const leg = legs[0], tr = leg.space;
     // kIn: closing into hyperspace near the end of a leg (or after a station click); kOut: opening out of it at the start
     let kIn = 0, kOut = 0;
@@ -938,14 +1031,21 @@ function start() {
       if (forceT >= 0) kIn = Math.max(kIn, clamp01(forceT / FORCE_DUR));
       kOut = 1 - smoothstep01(legT, 0, EXIT_DUR);
       if (kIn > 0.001) wTwist = leg.twist;
-      if (s >= tr.len || forceT >= FORCE_DUR) { s = Math.min(s, tr.len); enterWarp(); }
-    } else speed += (720 - speed) * Math.min(1, dt * 2);
-    const inWarp = segKind === 'warp';
-    const k = REDUCE ? 0 : inWarp ? 1 : Math.max(smoothstep01(kIn, 0, 1), kOut);
+      if (s >= tr.len || forceT >= FORCE_DUR) { s = Math.min(s, tr.len); if (forceT >= FORCE_DUR && forceTo === 'map') enterMap(); else enterWarp(); }
+    } else if (segKind === 'warp') speed += (720 - speed) * Math.min(1, dt * 2);
+    else speed += (0 - speed) * Math.min(1, dt * 3);
+    const inWarp = segKind === 'warp', inMap = segKind === 'map';
+    const k = REDUCE ? 0 : inWarp ? 1 : inMap ? Math.max(1 - smoothstep01(mapT, 0, 0.9), clamp01(mapLeave / 0.7)) : Math.max(smoothstep01(kIn, 0, 1), kOut);
+    if (mapGrp) mapGrp.visible = inMap;
 
     // camera pose along the track (held still while hyperspace covers the view)
     let rollT = 0;
-    if (!inWarp) {
+    if (inMap) {
+      if (!dragging) mapAz += dt * 0.03;
+      mapGrp.rotation.y += dt * 0.008;
+      pos.set(Math.cos(mapAz) * Math.cos(mapEl), Math.sin(mapEl), Math.sin(mapAz) * Math.cos(mapEl)).multiplyScalar(PHONE ? 9200 : 6000).add(MAPC);
+      look.copy(MAPC); upv.copy(UP);
+    } else if (!inWarp) {
       trackPoint(tr, s, pos);
       const la = MathUtils.clamp(speed * 0.35, 18, 90);
       trackPoint(tr, s + la, look);
@@ -966,10 +1066,10 @@ function start() {
     if (snap) qC.copy(qT); else if (dt) qC.slerp(qT, 1 - Math.exp(-dt * 3.2));
     camera.position.copy(pos); camera.quaternion.copy(qC);
     if (!dragging) { const kk = Math.pow(0.1, dt); lookYaw *= kk; lookPitch *= kk; }
-    const shake = REDUCE ? 0 : (inWarp ? 0.004 : 0.0015 + 0.003 * clamp01((speed - 90) / 160));
+    const shake = REDUCE || inMap ? 0 : (inWarp ? 0.004 : 0.0015 + 0.003 * clamp01((speed - 90) / 160));
     camera.rotateY(-lookYaw + (Math.sin(t * 17.3) + Math.sin(t * 9.1)) * shake);
     camera.rotateX(-lookPitch + (Math.sin(t * 13.7 + 1.1) + Math.sin(t * 6.3)) * shake);
-    const fovT = (PHONE ? 68 : 58) + clamp01((speed - 80) / 420) * 30 + k * 10;
+    const fovT = inMap ? (PHONE ? 62 : 50) : (PHONE ? 68 : 58) + clamp01((speed - 80) / 420) * 30 + k * 10;
     fov += (fovT - fov) * Math.min(1, dt * 2.5); if (snap) fov = fovT;
     camera.fov = fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     if (snap || !dt) vel.set(0, 0, 0); else vel.subVectors(pos, prev).divideScalar(dt);
@@ -978,14 +1078,14 @@ function start() {
     snap = false;
 
     // the terrain patch and cloud decks only exist near the surface (from afar they would show as a patch)
-    if (leg.terrain) { const low = !inWarp && pos.distanceTo(leg.C) - leg.R < 210; leg.terrain.visible = low; leg.clouds.forEach(c => { c.visible = low; }); }
+    if (leg.terrain) { const low = !inWarp && !inMap && pos.distanceTo(leg.C) - leg.R < 210; leg.terrain.visible = low; leg.clouds.forEach(c => { c.visible = low; }); }
     if (leg.spinners) for (const [m, w] of leg.spinners) m.rotateZ(w * dt);
     for (const vm of leg.vols) vm.worldToLocal(vm.material.uniforms.uCamL.value.copy(camera.position));
     // environment follows the camera
     sky.position.copy(camera.position);
     sunLight.position.copy(camera.position).addScaledVector(leg.sun, 1000); sunLight.target.position.copy(camera.position);
     sunGlow.position.copy(camera.position).addScaledVector(leg.sun, 15000); sunCore.position.copy(sunGlow.position);
-    sunGlow.visible = sunCore.visible = k < 0.98;
+    sunGlow.visible = sunCore.visible = k < 0.98 && !inMap;
     starPts.uniforms.uCam.value.copy(camera.position); starPts.uniforms.uA.value = 1 - k;
     dust.uniforms.uCam.value.copy(camera.position);
     const vlen = vel.length();
@@ -1007,7 +1107,7 @@ function start() {
     blackU.value = inWarp && leg.entry === 'HOLE' ? clamp01(1 - warpT / 0.9) : 0; blackQuad.visible = blackU.value > 0.01;
     // lens flare: only while the sun is in view and not hidden behind the planet
     let fl = 0;
-    if (k < 0.99 && fwd.dot(leg.sun) > 0.1) {
+    if (k < 0.99 && !inMap && fwd.dot(leg.sun) > 0.1) {
       v1.copy(camera.position).addScaledVector(leg.sun, 10000).project(camera);
       const edge = Math.max(Math.abs(v1.x), Math.abs(v1.y));
       if (edge < 1.3) {
@@ -1020,8 +1120,8 @@ function start() {
     if (post) { speedFx += (clamp01((speed - 120) / 500) * 0.9 + (inWarp ? 0.2 : 0) - speedFx) * Math.min(1, (dt || 1) * 4); post.uniforms.uSpeed.value = REDUCE ? 0 : speedFx; post.uniforms.uT.value = t; }
 
     // HUD
-    const q = trackAt(tr, s), lab = inWarp ? 'WARP' : tr.LAB[q.lo];
-    const showCard = !inWarp && k < 0.25 && ['LIMB', 'RING', 'ENTRY', 'LOW', 'ORBIT'].includes(lab);
+    const q = trackAt(tr, s), lab = inWarp ? 'WARP' : inMap ? 'MAP' : tr.LAB[q.lo];
+    const showCard = !inWarp && !inMap && k < 0.25 && ['LIMB', 'RING', 'ENTRY', 'LOW', 'ORBIT'].includes(lab);
     if (cardOn !== showCard) { cardOn = showCard; card.classList.toggle('on', showCard); }
     if ((ro += dt) > 0.1 || !dt) {
       ro = 0;
@@ -1037,7 +1137,10 @@ function start() {
       }
       const label = warpTo >= 0 && !inWarp ? '⟫ JUMP · 跃迁前往' : (LABELS[lab] || '');
       const ct = label + ci;
-      if (chip && site && ct !== lastChip) {
+      if (inMap && chip && lastChip !== 'MAP') {
+        lastChip = 'MAP'; chip.hidden = false; chip.style.setProperty('--c', '#38e8ff');
+        chip.innerHTML = '<span class="k"></span><b></b>'; chip.querySelector('.k').textContent = LABELS.MAP; chip.querySelector('b').textContent = '点选星系跃迁 · 拖动旋转'; chip.onclick = null;
+      } else if (!inMap && chip && site && ct !== lastChip) {
         lastChip = ct; chip.hidden = false; chip.style.setProperty('--c', COLORS[ci % COLORS.length]);
         chip.innerHTML = '<span class="k"></span><b></b>';
         chip.querySelector('.k').textContent = label;
@@ -1045,9 +1148,22 @@ function start() {
         chip.onclick = () => pickCourse(ci);
       }
       if (lastActive !== leg.course) { if (stripBtns[lastActive]) stripBtns[lastActive].classList.remove('on'); if (stripBtns[leg.course]) stripBtns[leg.course].classList.add('on'); lastActive = leg.course; }
-      if (readout) readout.textContent = 'SPD ' + String(Math.round(speed * 10)).padStart(4, '0') + ' km/s  ALT ' + (!inWarp ? String(Math.max(0, Math.round(pos.distanceTo(leg.C) - leg.R))).padStart(4, '0') : '----') + '  FPS ' + fps;
+      if (readout) readout.textContent = 'SPD ' + String(Math.round(speed * 10)).padStart(4, '0') + ' km/s  ALT ' + (!inWarp && !inMap ? String(Math.max(0, Math.round(pos.distanceTo(leg.C) - leg.R))).padStart(4, '0') : '----') + '  FPS ' + fps;
     }
     if (noRender) return;
+    // star map labels follow their systems on screen
+    if (inMap) {
+      mapGrp.updateMatrixWorld();
+      const here = mapNodes[leg.course];
+      if (here) { mapShip.position.copy(here.node.position); mapShip.scale.setScalar(520 + 90 * Math.sin(t * 3)); mapShip.material.opacity = 0.5 + 0.3 * Math.sin(t * 3); }
+      mapNodes.forEach((m, i) => {
+        v1.copy(m.top).applyMatrix4(m.node.matrixWorld).project(camera);
+        const vis = v1.z < 1 && Math.abs(v1.x) < 1.05 && Math.abs(v1.y) < 1.05 && k < 0.6;
+        m.lab.style.visibility = vis ? 'visible' : 'hidden';
+        if (vis) m.lab.style.transform = 'translate(' + ((v1.x * 0.5 + 0.5) * Wd).toFixed(1) + 'px,' + ((0.5 - v1.y * 0.5) * Hd).toFixed(1) + 'px) translate(-50%,-100%)';
+        m.lab.classList.toggle('here', i === leg.course);
+      });
+    }
     if (composer) composer.render(); else renderer.render(scene, camera);
     if (firstFrame) { firstFrame = false; window.__sceneOK = true; document.documentElement.classList.add('gl-on'); }
   }
@@ -1058,7 +1174,7 @@ function start() {
   function loop(now) {
     raf = requestAnimationFrame(loop);
     timer.update(now);
-    const dt = Math.min(timer.getDelta(), 0.05);
+    const dt = MathUtils.clamp(timer.getDelta(), 0, 0.05); // the first delta after timer.reset() can be negative
     fpsAcc += dt; fpsN++; if (fpsAcc > 0.5) { fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
     if (frames < 90) {
       frames++; const ms = now - last; last = now; if (frames > 10) slowSum += ms;
@@ -1081,7 +1197,7 @@ function start() {
     tg.setAttribute('aPh', new BufferAttribute(new Float32Array(3), 1)); tg.setAttribute('color', new BufferAttribute(new Float32Array(9), 3));
     const box = new BoxGeometry(1, 1, 1), sph = new SphereGeometry(1, 8, 6);
     [planetBase, atmoBase, ringBase, hullBase, diskBase, volBase, nebBase].forEach(m => warmGrp.add(new Mesh(box, m)));
-    warmGrp.add(new Points(tg, inflowBase)); warmGrp.add(new Sprite(new SpriteMaterial({ map: GLOW, transparent: true, blending: AdditiveBlending, depthWrite: false })));
+    warmGrp.add(new Points(tg, inflowBase)); warmGrp.add(new Points(tg, galMat)); warmGrp.add(new LineSegments(tg, gridMat)); warmGrp.add(new Line(tg, routeMat)); warmGrp.add(new LineSegments(tg, beamMat)); warmGrp.add(new Sprite(new SpriteMaterial({ map: GLOW, transparent: true, blending: AdditiveBlending, depthWrite: false })));
     [terrainBase, cloudBase].forEach(m => warmGrp.add(new Mesh(tg, m)));
     const r1 = new InstancedMesh(ROCK_GEOS[0], rockMat, 1); r1.setMatrixAt(0, new Matrix4()); r1.setColorAt(0, new Color()); warmGrp.add(r1);
     warmGrp.add(new Mesh(sph, new MeshBasicMaterial({ color: 0x000000, side: DoubleSide })));
