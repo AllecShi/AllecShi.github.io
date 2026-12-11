@@ -4,6 +4,24 @@
 
 发布在 GitHub Pages 上的全部自学讲义。点章节名直接进入对应页面。
 
+## [大学英语六级 · 写作与翻译](https://allecshi.github.io/cet6/)
+
+自学讲义 · 从四级水平到 600+　·　[GitHub 仓库](https://github.com/AllecShi/cet6)
+
+句子基本功、写作三段式与 80 个提分句式、15 个话题的词汇搭配；2019–2026 全部 52 道作文题提纲与双版本范文，52 篇翻译的难点拆解与参考译文。
+
+| 章节 | 页面 |
+|---|---|
+| 第 1 章 | [分数构成与提分路线](https://allecshi.github.io/cet6/ch1.html) |
+| 第 2 章 | [句子基本功](https://allecshi.github.io/cet6/ch2.html) |
+| 第 3 章 | [写作：题型与结构](https://allecshi.github.io/cet6/ch3.html) |
+| 第 4 章 | [写作：常用词句与搭配](https://allecshi.github.io/cet6/ch4.html) |
+| 第 5 章 | [写作：历年真题精讲](https://allecshi.github.io/cet6/ch5.html) |
+| 第 6 章 | [翻译：七个核心技巧](https://allecshi.github.io/cet6/ch6.html) |
+| 第 7 章 | [翻译：主题词汇与句型](https://allecshi.github.io/cet6/ch7.html) |
+| 第 8 章 | [翻译：历年真题精讲](https://allecshi.github.io/cet6/ch8.html) |
+| 第 9 章 | [易错点与考前清单](https://allecshi.github.io/cet6/ch9.html) |
+
 ## [复变函数与积分变换](https://allecshi.github.io/complex/)
 
 图解自学讲义 · HUST 课件　·　[GitHub 仓库](https://github.com/AllecShi/complex)
