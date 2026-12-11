@@ -4,11 +4,11 @@
 
 发布在 GitHub Pages 上的全部自学讲义。点章节名直接进入对应页面。
 
-## [大学英语六级 · 写作与翻译](https://allecshi.github.io/cet6/)
+## [大学英语六级 · 全题型](https://allecshi.github.io/cet6/)
 
 自学讲义 · 从四级水平到 600+　·　[GitHub 仓库](https://github.com/AllecShi/cet6)
 
-句子基本功、写作三段式与 80 个提分句式、15 个话题的词汇搭配；2019–2026 全部 52 道作文题提纲与双版本范文，52 篇翻译的难点拆解与参考译文。
+写作、翻译、听力、阅读四部分：80 个提分句式与 15 个话题搭配，52 道作文题提纲与双版本范文，52 篇翻译参考译文；听力信号词与干扰项、精听训练，阅读三种题型解法、长难句与真题同义替换。
 
 | 章节 | 页面 |
 |---|---|
@@ -20,7 +20,11 @@
 | 第 6 章 | [翻译：七个核心技巧](https://allecshi.github.io/cet6/ch6.html) |
 | 第 7 章 | [翻译：主题词汇与句型](https://allecshi.github.io/cet6/ch7.html) |
 | 第 8 章 | [翻译：历年真题精讲](https://allecshi.github.io/cet6/ch8.html) |
-| 第 9 章 | [易错点与考前清单](https://allecshi.github.io/cet6/ch9.html) |
+| 第 9 章 | [听力：题型与解题技巧](https://allecshi.github.io/cet6/ch9.html) |
+| 第 10 章 | [听力：精听训练与高频词](https://allecshi.github.io/cet6/ch10.html) |
+| 第 11 章 | [阅读：三种题型的解法](https://allecshi.github.io/cet6/ch11.html) |
+| 第 12 章 | [阅读：长难句与同义替换](https://allecshi.github.io/cet6/ch12.html) |
+| 第 13 章 | [易错点与考前清单](https://allecshi.github.io/cet6/ch13.html) |
 
 ## [复变函数与积分变换](https://allecshi.github.io/complex/)
 

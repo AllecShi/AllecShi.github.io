@@ -3,11 +3,11 @@
 var SITES = [
   {
     id: 'cet6',
-    title: '大学英语六级 · 写作与翻译',
+    title: '大学英语六级 · 全题型',
     sub: '自学讲义 · 从四级水平到 600+',
     url: 'https://allecshi.github.io/cet6/',
     repo: 'https://github.com/AllecShi/cet6',
-    desc: '句子基本功、写作三段式与 80 个提分句式、15 个话题的词汇搭配；2019–2026 全部 52 道作文题提纲与双版本范文，52 篇翻译的难点拆解与参考译文。',
+    desc: '写作、翻译、听力、阅读四部分：80 个提分句式与 15 个话题搭配，52 道作文题提纲与双版本范文，52 篇翻译参考译文；听力信号词与干扰项、精听训练，阅读三种题型解法、长难句与真题同义替换。',
     chapters: [
       {label: '第 1 章', title: '分数构成与提分路线', file: 'ch1.html'},
       {label: '第 2 章', title: '句子基本功',         file: 'ch2.html'},
@@ -17,7 +17,11 @@ var SITES = [
       {label: '第 6 章', title: '翻译：七个核心技巧', file: 'ch6.html'},
       {label: '第 7 章', title: '翻译：主题词汇与句型', file: 'ch7.html'},
       {label: '第 8 章', title: '翻译：历年真题精讲', file: 'ch8.html'},
-      {label: '第 9 章', title: '易错点与考前清单',   file: 'ch9.html'}
+      {label: '第 9 章', title: '听力：题型与解题技巧', file: 'ch9.html'},
+      {label: '第 10 章', title: '听力：精听训练与高频词', file: 'ch10.html'},
+      {label: '第 11 章', title: '阅读：三种题型的解法', file: 'ch11.html'},
+      {label: '第 12 章', title: '阅读：长难句与同义替换', file: 'ch12.html'},
+      {label: '第 13 章', title: '易错点与考前清单', file: 'ch13.html'}
     ]
   },
   {
