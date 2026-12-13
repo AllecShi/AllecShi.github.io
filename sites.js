@@ -97,15 +97,6 @@ var SITES = [
     ]
   },
   {
-    id: 'svd-lecture',
-    title: 'SVD 交互讲义',
-    sub: '数据科学通识导论',
-    url: 'https://allecshi.github.io/svd-lecture/',
-    repo: 'https://github.com/AllecShi/svd-lecture',
-    desc: '奇异值分解的定义、几何意义、2×3 手算、图像低秩近似和句向量语义分类，共六节、五个可动手的实验。',
-    chapters: []
-  },
-  {
     id: 'isar-notes',
     title: 'ISAR 目标识别讲义',
     sub: '科研入门 · 太赫兹 / 雷达 / 深度学习',

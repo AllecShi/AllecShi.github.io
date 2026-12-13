@@ -94,12 +94,6 @@
 | 3-1 | [人民群众、个人与政党领袖](https://allecshi.github.io/marxism-notes/3-1.html) |
 | 综合 | [综合练习与本章小结](https://allecshi.github.io/marxism-notes/review.html) |
 
-## [SVD 交互讲义](https://allecshi.github.io/svd-lecture/)
-
-数据科学通识导论　·　[GitHub 仓库](https://github.com/AllecShi/svd-lecture)
-
-奇异值分解的定义、几何意义、2×3 手算、图像低秩近似和句向量语义分类，共六节、五个可动手的实验。
-
 ## [ISAR 目标识别讲义](https://allecshi.github.io/isar-notes/)
 
 科研入门 · 太赫兹 / 雷达 / 深度学习　·　[GitHub 仓库](https://github.com/AllecShi/isar-notes)
