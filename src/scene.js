@@ -1,15 +1,13 @@
-// 首页 3D 场景：一镜到底的星际旅程，按固定航线依次飞过每门课程的星系。
-// 每个星系由 SCRIPTS 里的脚本决定：跃出超空间后减速 → 行星段（星环 / 低空掠地 / 掠过边缘 / 绕飞）与附加段（小行星带 / 卫星 / 星云 / 空间站）
-// → 加速离开：冲进漩涡（体积光线步进的漩涡漏斗）、直线跃迁或穿过黑洞 → 超空间（屏幕空间隧道，完全遮住画面时才切换到下一个星系）。
-// 新课程自动接在航线末尾，循环套用 SCRIPTS（颜色和随机种子各不相同）。要加花样：在 BEATS 里加段落函数，再写进 SCRIPTS。
-// 构建：npm run build → assets/scene.js（IIFE，本地 file:// 也能运行）。
-// 与页面的接口：读取 window.SITES / window.SITE_COLORS；派发 window 事件 'scene:pick' {detail:{id}}；
-// window.__scene = { setMatch(ids|null), focus(id), jump(i), goto(label), advance(sec), info(), camera, pause(), play() }
-// 注意：不要给 EffectComposer 用 samples>0 的渲染目标，真机 D3D11 显卡上会整屏空白（2026-12-02）。
+import { createPassage } from './passage.js';
+import { habitat } from './station.js';
+import { makeAudio } from './audio.js';
+// Three.js 课程航线。npm run build 生成可用 file:// 打开的静态包。
+// 保持后处理的半浮点目标不启用 MSAA，兼容 D3D11。
+import { TAIL, field, gas, atmosphere, rings, sky as background, lens, detail } from './space.js';
 import {
-  WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, SphereGeometry, PlaneGeometry, RingGeometry, TorusGeometry,
-  CircleGeometry, BoxGeometry, IcosahedronGeometry, TubeGeometry, CatmullRomCurve3, LineSegments, ShaderMaterial,
-  BufferGeometry, BufferAttribute, Points, Color, Vector3, Vector2, Matrix4, Quaternion, Euler, Object3D,
+  WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, SphereGeometry, PlaneGeometry, RingGeometry,
+  BoxGeometry, IcosahedronGeometry, CatmullRomCurve3, LineSegments, ShaderMaterial,
+  BufferGeometry, BufferAttribute, Points, Color, Vector3, Vector2, Matrix4, Quaternion, Object3D,
   AdditiveBlending, Sprite, SpriteMaterial, CanvasTexture, Timer, WebGLRenderTarget, HalfFloatType,
   BackSide, DoubleSide, MathUtils, MeshBasicMaterial, MeshLambertMaterial, InstancedMesh, DirectionalLight, AmbientLight, Line, LineBasicMaterial
 } from 'three';
@@ -34,10 +32,6 @@ const mapBtn = document.getElementById('mapBtn');
 
 const PHONE = matchMedia('(max-width: 899px), (pointer: coarse)').matches;
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const TAIL = `
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-`;
 const NOISE = `
   float h3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
   float h1(float n){ return fract(sin(n) * 43758.5453); }
@@ -50,7 +44,7 @@ const OCT = { OCT: PHONE ? 3 : 4 };
 const TAU = Math.PI * 2, UP = new Vector3(0, 1, 0);
 
 // ---------- randomness ----------
-let seed = (Date.now() ^ 0x9e3779b9) >>> 0;
+let seed = 0x9e3779b9;
 const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 const pick = arr => arr[(rnd() * arr.length) | 0];
 const range = (a, b) => a + (b - a) * rnd();
@@ -62,14 +56,15 @@ const PLANETS = [
   { name: 'GAS GIANT', type: 0, ring: 0.7, alt: 7 },
   { name: 'ICE WORLD', type: 1, ring: 0.5, alt: 5.5 },
   { name: 'CITY WORLD', type: 2, ring: 0.4, alt: 9.5 },
-  { name: 'CANYON WORLD', type: 3, ring: 0.5, alt: 7.5 }
+  { name: 'CANYON WORLD', type: 3, ring: 0.5, alt: 9.2 }
 ];
 const LABELS = {
-  MAP: '◎ STAR MAP · 星图', EMERGE: '◂ ARRIVAL · 跃出超空间', JUMP: '⟫ JUMP · 加速跃迁', WARP: '⟫ HYPERSPACE · 超空间航行', LIMB: '◐ PLANET · 掠过行星边缘', ORBIT: '◑ ORBIT · 绕行星飞行', ASTEROIDS: '◆ ASTEROIDS · 穿越小行星带', MOON: '● MOON · 卫星弹弓', NEBULA: '☁ NEBULA · 穿越星云', STATION: '▤ STATION · 穿越空间站', VORTEX: '◎ VORTEX · 冲向漩涡',
-  EXIT: '◂ EXIT GATE · 冲出星门', LOOKBACK: '◂ EXIT GATE · 回望星门', REVEAL: '▣ DESTINATION · 目的地',
-  RING: '◇ RING PASS · 穿越星环', ENTRY: '▾ ATMOSPHERE · 进入大气层', LOW: '▸ LOW ALTITUDE · 低空掠过',
-  CLIMB: '▴ CLIMB · 爬升离开', GATE: '◎ STAR GATE · 接近星门', HOLE: '◎ BLACK HOLE · 掠过吸积盘', WORM: '⟫ WORMHOLE · 虫洞穿越中'
+  MAP:'课程星图', EMERGE:'抵达星系', JUMP:'加速跃迁', WARP:'超空间航行', LIMB:'掠过行星',
+  ORBIT:'环绕行星', ASTEROIDS:'小行星带', MOON:'掠过卫星', NEBULA:'穿越星云', STATION:'空间站',
+  VORTEX:'接近虫洞', RING:'星环巡航', ENTRY:'进入大气层', LOW:'低空飞行', CLIMB:'爬升', HOLE:'黑洞视界'
 };
+const SHORT = {cet6:'英语六级',complex:'复变函数',physics:'大学物理',analog:'模拟电子',
+  'marxism-notes':'马原', 'svd-lecture':'SVD', 'isar-notes':'ISAR'};
 
 function canvasTex(draw, size = 128) {
   const c = document.createElement('canvas'); c.width = c.height = size;
@@ -87,28 +82,50 @@ const ringTex = () => canvasTex((g, s) => {
 }, 256);
 
 // ================= shaders =================
-const PLANET_FS = `uniform float uTime; uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uC3; uniform vec3 uSun; uniform float uType; uniform float uSeed; uniform float uDim;
+const PLANET_FS = `${detail} uniform vec3 uAxis; uniform float uRing; uniform float uTime; uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uC3; uniform vec3 uSun; uniform float uType; uniform float uSeed; uniform float uDim;
   varying vec3 vN; varying vec3 vO; varying vec3 vV; ${NOISE}
   void main(){
     vec3 o = normalize(vO), N = normalize(vN);
     float lit = dot(N, uSun), day = smoothstep(-0.12, 0.35, lit);
     vec3 surf; vec3 night = vec3(0.0);
     if (uType < 0.5) {
-      float t = fbm(vec3(o.x * 2.0, o.y * 9.0, o.z * 2.0) + uSeed);
-      surf = mix(mix(uC1, uC2, 0.5 + 0.5 * sin(o.y * 22.0 + t * 6.0)), uC3, smoothstep(0.55, 0.8, t)) * (0.6 + 0.5 * t);
+      ${gas}
     } else if (uType < 1.5) {
-      float n = fbm(o * 5.0 + uSeed), cr = 1.0 - smoothstep(0.0, 0.03, abs(n - 0.5));
-      surf = mix(vec3(0.5, 0.58, 0.66), uC1, 0.3) * (0.55 + 0.45 * fbm(o * 14.0 + uSeed)) + uC2 * cr * 0.4; night = uC2 * cr * 0.6;
+      vec3 ice=o*1.08+uSeed*.08;
+      float mass=cloud(ice);
+      float ridge=cloud(ice*4.+mass*.48);
+      float fractures=1.-smoothstep(.002,.023,abs(ridge+.18*mass-.62));
+      vec3 snow=mix(vec3(.046,.113,.19),vec3(.85,.95,1.),smoothstep(.18,.74,mass+.18*(ridge-.5)));
+      surf=snow*(.52+.5*ridge+.24*cloud(ice*21.))*(1.-.44*fractures);
+      night=vec3(.002,.012,.019)*fractures;
     } else if (uType < 2.5) {
-      float city = step(0.8, vn(o * 90.0 + uSeed)) * step(0.4, fbm(o * 5.0 + uSeed));
-      surf = vec3(0.07, 0.075, 0.09) + uC1 * 0.12 * fbm(o * 8.0 + uSeed); night = uC2 * city * 1.3;
+      vec3 pt=o+uSeed*.01;
+      float mass=cloud(pt*1.12), ridges=cloud(pt*4.1);
+      float land=smoothstep(.445,.47,mass+ridges*.15);
+      float urban=cloud(pt*13.)*.72+.28*cloud(pt*47.);
+      float city=smoothstep(.61,.81,urban)*land;
+      float clouds=smoothstep(.53,.82,cloud(o*2.1+ridges*.34)+.12*cloud(o*7.));
+      surf=mix(vec3(.014,.067,.14),vec3(.25,.24,.17)*ridges,land);
+      surf=mix(surf,vec3(.87,.9,.94),clouds);
+      night=vec3(1.,.50,.126)*city*(.24+1.24*vn(o*460.))*(1.-clouds);
     } else {
-      float r = 1.0 - abs(fbm(o * 6.0 + uSeed) * 2.0 - 1.0);
-      surf = mix(uC3 * 0.5, mix(vec3(0.62, 0.32, 0.18), uC1, 0.25), pow(r, 2.0)) * (0.7 + 0.4 * fbm(o * 20.0 + uSeed));
+      float hills=cloud(o*1.4+uSeed*.025);
+      float ridges=cloud(o*4.7+hills*.4), grit=cloud(o*19.);
+      float crack=abs(ridges+.28*hills-.68);
+      surf=mix(vec3(.093,.035,.02),vec3(.73,.36,.168),smoothstep(.04,.72,hills+.49*crack));
+      surf*=.29+.95*grit+.15*ridges;
+      surf*=.48+.52*smoothstep(.0,.055,crack);
     }
-    vec3 col = surf * (0.045 + 0.85 * day) + night * (1.0 - day);
-    col += vec3(1.0, 0.45, 0.2) * smoothstep(0.0, 0.18, lit) * smoothstep(0.38, 0.12, lit) * 0.18;
-    col += uC1 * pow(1.0 - max(dot(N, vV), 0.0), 3.0) * (0.1 + 0.9 * smoothstep(-0.3, 0.4, lit)) * 0.35;
+    float ndv=clamp(dot(N,normalize(vV)),0.,1.);
+    float ds=dot(uAxis,uSun);
+    float dist=-dot(N,uAxis)/(abs(ds)<.001?.001:ds);
+    float tau=density(length(N+uSun*dist));
+    float shadow=(dist>0. && uRing>0.)?exp(-1.9*tau/(abs(ds)+.16)):1.;
+    float direct=pow(max(0.,lit+.12)/1.12,1.21);
+    vec3 col=surf*(.007+direct*shadow*1.24)+night*(1.-day);
+    col+=vec3(.009,.017,.032)*(.45+.55*dot(uAxis,N));
+    float rim=pow(1.-ndv,3.5);
+    col+=mix(vec3(.028,.062,.112),vec3(.88,.73,.52),day)*rim*(.37+direct*.68)*shadow;
     gl_FragColor = vec4(col * (0.3 + 0.7 * uDim), 1.0); ${TAIL} }`;
 const PLANET_VS = `varying vec3 vN; varying vec3 vO; varying vec3 vV;
   void main(){ vO = position; vec4 w = modelMatrix * vec4(position,1.0); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz);
@@ -138,7 +155,7 @@ const TERRAIN_VS = `attribute float aEdge; varying float vEd; varying vec3 vD; v
     vec4 w = modelMatrix * vec4(p0, 1.0); vWp = w.xyz;
     vec4 mv = viewMatrix * w; vDepth = -mv.z; gl_Position = projectionMatrix * mv;
   }`;
-const TERRAIN_FS = `uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uC3; uniform vec3 uSun; uniform vec3 uFog;
+const TERRAIN_FS = `${detail} uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uC3; uniform vec3 uSun; uniform vec3 uFog;
   varying float vEd; varying vec3 vD; varying float vH; varying vec3 vNw; varying float vDepth; varying vec3 vWp; ${NOISE} ${TERRAIN_HEIGHT}
   void main(){
     vec3 N = normalize(vNw); float lit = max(dot(N, uSun), 0.0), day = smoothstep(-0.1, 0.3, dot(normalize(vD), uSun));
@@ -150,10 +167,23 @@ const TERRAIN_FS = `uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uC3; unifor
       float win = step(0.5, fract(vH * 2.2)) * step(0.55, fract(dot(q, vec3(0.9, 0.3, 0.6)) * 1.3)) * smoothstep(0.8, 1.5, vH);
       float street = 1.0 - smoothstep(0.0, 0.06, min(abs(fract(q.x * 0.28) - 0.5), abs(fract(q.z * 0.28) - 0.5)));
       em = uC2 * win * 0.9 + uC1 * street * step(vH, 0.5) * 0.8;
-    } else { col = mix(uC3 * 0.45, vec3(0.75, 0.42, 0.22), smoothstep(0.0, 4.5, vH)) * (0.75 + 0.25 * sin(vH * 7.0)); }
+    } else {
+      float strata=cloud(q*.046);
+      float sandstone=cloud(q*.27+strata*.24);
+      float grit=cloud(q*1.3);
+      float detailHeight=.79*strata+.28*sandstone+.083*grit;
+      vec3 dx=dFdx(vWp),dy=dFdy(vWp);
+      vec3 a=cross(dy,N),b=cross(N,dx);
+      float det=dot(dx,a);
+      vec3 slope=a*dFdx(detailHeight)+b*dFdy(detailHeight);
+      vec3 normal=normalize(max(.000001,abs(det))*N-sign(det)*slope*.95);
+      lit=max(dot(normal,uSun),0.)*smoothstep(-.16,.63,dot(N,uSun));
+      float deposit=clamp(.17+vH*.09+.66*(strata-.5)+.21*sandstone,0.,1.);
+      col=mix(vec3(.093,.034,.019),vec3(.73,.34,.134),deposit)*(.33+.75*sandstone+.43*grit);
+    }
     vec3 c = col * (0.07 + 0.85 * lit * day) + em * (0.35 + 0.65 * (1.0 - day));
-    float f = 1.0 - exp(-vDepth * 0.0045);
-    c = mix(c, uFog * (0.25 + 0.75 * day), f * 0.6);
+    float f = 1.0 - exp(-vDepth * 0.013);
+    c = mix(c, uFog * (0.25 + 0.75 * day), f * 0.84);
     // fade out at the patch edge and with distance so the planet sphere underneath takes over seamlessly
     float a = smoothstep(0.0, 0.6, vEd) * (1.0 - smoothstep(160.0, 320.0, vDepth));
     gl_FragColor = vec4(c, a); ${TAIL} }`;
@@ -161,7 +191,7 @@ const TERRAIN_FS = `uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uC3; unifor
 const CLOUD_FS = `uniform vec3 uTint; uniform vec3 uSun; uniform float uR; uniform float uTime; uniform float uSeed; varying vec3 vD; varying float vEdge; ${NOISE}
   void main(){ vec3 q = vD * uR + uSeed;
     float n = fbm(q * 0.012 + vec3(uTime * 0.01, 0.0, 0.0) + fbm(q * 0.03) * 0.6);
-    float a = smoothstep(0.48, 0.78, n) * vEdge * 0.8;
+    float a = smoothstep(0.49, 0.79, n) * vEdge * 0.34;
     float lit = smoothstep(-0.2, 0.5, dot(normalize(vD), uSun));
     vec3 c = mix(uTint * 0.15, mix(uTint, vec3(1.0), 0.65), lit);
     gl_FragColor = vec4(c, a); ${TAIL} }`;
@@ -188,12 +218,15 @@ function start() {
 
   // ================= sky, stars, dust, sun (they follow the camera) =================
   const sky = new Mesh(new SphereGeometry(30000, 48, 24), new ShaderMaterial({
-    defines: OCT, uniforms: { uA: { value: new Color() }, uB: { value: new Color() }, uSeed: { value: 0 } }, side: BackSide, depthWrite: false,
-    vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-    fragmentShader: `uniform vec3 uA; uniform vec3 uB; uniform float uSeed; varying vec3 vD; ${NOISE}
-      void main(){ vec3 p = vD * 2.2 + uSeed; float n = fbm(p + fbm(p * 1.6) * 0.8);
-        float band = exp(-pow(dot(vD, normalize(vec3(0.3, 1.0, 0.2))) * 2.4, 2.0));
-        gl_FragColor = vec4(mix(uA, uB, smoothstep(0.35, 0.75, n)) * smoothstep(0.38, 0.9, n) * (0.25 + 0.75 * band) * 0.13, 1.0); ${TAIL} }`
+    side: BackSide, depthWrite: false, uniforms: {uField:{value:field}, uAir:{value:0}, uUp:{value:new Vector3()}},
+    vertexShader: `varying vec3 vD; void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: `varying vec3 vD; uniform vec3 uUp; uniform float uAir; ${background}
+      void main(){
+        vec3 c=galaxy(vD);
+        float h=clamp(dot(normalize(vD),uUp),0.,1.);
+        vec3 air=mix(vec3(.55,.345,.221),vec3(.056,.107,.18),sqrt(h));
+        gl_FragColor=vec4(mix(c,air,uAir),1.); ${TAIL}
+      }`
   }));
   sky.renderOrder = -10; scene.add(sky);
   function wrapField(n, box, size, streak) {
@@ -209,17 +242,17 @@ function start() {
       transparent: true, depthWrite: false, blending: AdditiveBlending,
       vertexShader: `attribute float aEnd; attribute float aB; uniform vec3 uCam; uniform float uBox; uniform vec3 uDir; uniform float uLen; uniform float uPR; uniform float uSize; uniform float uFade; uniform float uA;
         varying float vB;
-        void main(){ vec3 p = mod(position - uCam + uBox * 0.5, uBox) - uBox * 0.5; float d = length(p);
-          vB = aB * uA * smoothstep(uFade, uFade * 0.6, d); p -= uDir * uLen * aEnd;
+        void main(){ vec3 p = mod(position - uCam + uBox * 0.5, uBox) - uBox * 0.5; if(uBox>1000.) p=position-uBox*.5; float d=length(p); if(uBox>1000.) p=normalize(p)*24000.;
+          vB = aB * uA * (1.-smoothstep(uFade*.6,uFade,d)); p -= uDir * uLen * aEnd;
           vec4 mv = viewMatrix * vec4(p + uCam, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = uPR * uSize * aB; }`,
       fragmentShader: streak ? `varying float vB; void main(){ gl_FragColor = vec4(vec3(0.75, 0.88, 1.0) * vB, 1.0); }`
-        : `varying float vB; void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d); gl_FragColor = vec4(vec3(0.85, 0.92, 1.0) * a * a * vB, 1.0); }`
+        : `varying float vB; void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d); gl_FragColor = vec4(vec3(0.85, 0.92, 1.0) * a * vB, 1.0); }`
     });
     const o = streak ? new LineSegments(g, mat) : new Points(g, mat);
     o.frustumCulled = false; scene.add(o); return mat;
   }
-  const starPts = wrapField(PHONE ? 2500 : 6000, 12000, 2.2, false);
-  const dust = wrapField(PHONE ? 600 : 1400, 500, 1, true);
+  const starPts = wrapField(PHONE ? 18000 : 42000, 12000, 1.92, false);
+  const dust = wrapField(PHONE ? 160 : 450, 500, 1, true);
   dust.uniforms.uFade.value = 240;
   const sunGlow = new Sprite(new SpriteMaterial({ map: GLOW, color: '#fff2d6', transparent: true, blending: AdditiveBlending, depthWrite: false }));
   sunGlow.scale.setScalar(4000); scene.add(sunGlow);
@@ -227,29 +260,19 @@ function start() {
   sunCore.scale.setScalar(700); scene.add(sunCore);
 
   // ================= shared materials (one shader program each; every leg clones uniforms only) =================
-  const planetBase = new ShaderMaterial({ defines: OCT, uniforms: { uTime, uC1: { value: new Color() }, uC2: { value: new Color() }, uC3: { value: new Color() }, uSun: { value: new Vector3() }, uType: { value: 0 }, uSeed: { value: 0 }, uDim: { value: 1 } }, vertexShader: PLANET_VS, fragmentShader: PLANET_FS });
-  const terrainBase = new ShaderMaterial({ transparent: true, defines: OCT, uniforms: { uTime, uR: { value: 300 }, uType: { value: 0 }, uSeed: { value: 0 }, uC1: { value: new Color() }, uC2: { value: new Color() }, uC3: { value: new Color() }, uSun: { value: new Vector3() }, uFog: { value: new Color() } }, vertexShader: TERRAIN_VS, fragmentShader: TERRAIN_FS });
+  const planetBase = new ShaderMaterial({ defines: OCT, uniforms: { uField:{value:field}, uRing:{value:0}, uAxis:{value:UP}, uTime, uC1: { value: new Color() }, uC2: { value: new Color() }, uC3: { value: new Color() }, uSun: { value: new Vector3() }, uType: { value: 0 }, uSeed: { value: 0 }, uDim: { value: 1 } }, vertexShader: PLANET_VS, fragmentShader: PLANET_FS });
+  const terrainBase = new ShaderMaterial({ transparent: true, defines: OCT, uniforms: { uField:{value:field}, uTime, uR: { value: 300 }, uType: { value: 0 }, uSeed: { value: 0 }, uC1: { value: new Color() }, uC2: { value: new Color() }, uC3: { value: new Color() }, uSun: { value: new Vector3() }, uFog: { value: new Color() } }, vertexShader: TERRAIN_VS, fragmentShader: TERRAIN_FS });
   const cloudBase = new ShaderMaterial({ defines: OCT, uniforms: { uTime, uR: { value: 300 }, uSeed: { value: 0 }, uTint: { value: new Color() }, uSun: { value: new Vector3() } }, vertexShader: CLOUD_VS, fragmentShader: CLOUD_FS, transparent: true, depthWrite: false, side: DoubleSide });
   const atmoBase = new ShaderMaterial({
     uniforms: { uC: { value: new Color() }, uSun: { value: new Vector3() } }, transparent: true, depthWrite: false, blending: AdditiveBlending,
     vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `uniform vec3 uC; uniform vec3 uSun; varying vec3 vN; varying vec3 vV;
-      void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 4.0); float s = smoothstep(-0.35, 0.5, dot(normalize(vN), uSun));
-        float fw = pow(max(dot(-normalize(vV), uSun), 0.0), 8.0);
-        gl_FragColor = vec4(uC * f * (0.08 + 0.8 * s) + mix(uC, vec3(1.0), 0.4) * f * fw * 1.6, 1.0); ${TAIL} }`
+    fragmentShader: atmosphere
   });
   const ringBase = new ShaderMaterial({
-    defines: OCT, uniforms: { uC1: { value: new Color() }, uC2: { value: new Color() }, uSun: { value: new Vector3() }, uSeed: { value: 0 }, uR: { value: 300 }, uCtr: { value: new Vector3() } },
-    transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending,
+    uniforms: { uField:{value:field}, uAxis:{value:UP}, uSun:{value:new Vector3()}, uR:{value:300}, uCtr:{value:new Vector3()} },
+    transparent:true, depthWrite:false, side:DoubleSide, forceSinglePass:true,
     vertexShader: `varying vec2 vL; varying vec3 vW; void main(){ vL = position.xy; vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uSun; uniform float uSeed; uniform float uR; uniform vec3 uCtr; varying vec2 vL; varying vec3 vW; ${NOISE}
-      void main(){ float r = length(vL);
-        float b = h1(floor(r * 90.0) + uSeed) * 0.6 + 0.4 * vn(vec3(r * 40.0, uSeed, 0.0));
-        float gap = smoothstep(0.02, 0.0, abs(r - 2.25)) + smoothstep(0.015, 0.0, abs(r - 1.72));
-        float edge = smoothstep(1.45, 1.55, r) * smoothstep(2.7, 2.45, r);
-        vec3 w = vW - uCtr; float along = dot(w, uSun); float perp = length(w - uSun * along);
-        float shadow = (along < 0.0 && perp < uR) ? 0.12 : 1.0;
-        gl_FragColor = vec4(mix(uC1, uC2, b) * b * edge * (1.0 - gap * 0.9) * shadow * 0.5, 1.0); ${TAIL} }`
+    fragmentShader: rings
   });
   const hullBase = new ShaderMaterial({
     uniforms: { uTime, uC: { value: new Color() }, uSun: { value: new Vector3() } },
@@ -281,44 +304,15 @@ function start() {
         float temp = 1.0 - clamp(x, 0.0, 1.0);
         vec3 col = mix(vec3(0.7, 0.15, 0.05), mix(vec3(1.0, 0.55, 0.2), vec3(1.0, 0.95, 0.85), smoothstep(0.55, 1.0, temp)), smoothstep(0.0, 0.6, temp));
         float dop = 1.0 + 0.8 * dot(vT, -vV);
-        float edge = smoothstep(0.0, 0.05, x) * smoothstep(1.0, 0.55, x);
+        float edge = smoothstep(0.0, 0.05, x) * (1.-smoothstep(.55,1.,x));
         gl_FragColor = vec4(col * dens * dop * edge * 0.55, 1.0); ${TAIL} }`
   });
-  // ---- vortex: a raymarched whirlpool funnel inside a proxy sphere (no mesh surface, so no rings, seams or triangles) ----
-  // local frame: unit sphere, +z = flight direction; wide whirlpool mouth at z = -0.5, narrow throat at z = +0.35
-  const VOL_GEO = new SphereGeometry(1, 40, 24);
+  const VOL_GEO = new SphereGeometry(1, 64, 40);
   const volBase = new ShaderMaterial({
-    defines: Object.assign({ STEPS: PHONE ? 22 : 40 }, OCT), uniforms: { uTime, uC1: { value: new Color() }, uC2: { value: new Color() }, uTwist: { value: 1 }, uCamL: { value: new Vector3() }, uGain: { value: 1 } },
-    transparent: true, depthWrite: false, blending: AdditiveBlending, side: BackSide,
-    vertexShader: `varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform float uTime; uniform vec3 uC1; uniform vec3 uC2; uniform float uTwist; uniform vec3 uCamL; uniform float uGain; varying vec3 vP; ${NOISE}
-      // emission (rgb) and density (a) at p; noise is sampled in swirl coordinates so the gas winds into the throat
-      vec4 field(vec3 p){
-        float r = length(p.xy), z = p.z;
-        float x = clamp((z + 0.6) / 0.95, 0.0, 1.0);
-        float Rf = 0.06 + 0.8 * pow(1.0 - x, 1.8), w = 0.02 + 0.1 * (1.0 - x);
-        float sw = atan(p.y, p.x) - uTwist * (1.8 * log(r + 0.04) + uTime * 0.6);
-        vec3 sp = vec3(cos(sw) * (r * 3.0 + 0.4), sin(sw) * (r * 3.0 + 0.4), z * 2.5 - uTime * 0.25);
-        float n = fbm(sp * 1.6);
-        float shell = exp(-pow((r - Rf + (n - 0.5) * 0.14) / w, 2.0)) * smoothstep(-0.9, -0.5, z) * smoothstep(0.62, 0.42, z);
-        float disc = exp(-pow((z + 0.5 + (n - 0.5) * 0.1) / 0.06, 2.0)) * smoothstep(0.18, 0.55, r);
-        float lanes = smoothstep(0.2, 0.95, 0.5 + 0.5 * sin(3.0 * sw + n * 5.0)) * smoothstep(0.3, 0.72, n);
-        float dens = (shell + disc * 0.7) * lanes * smoothstep(1.0, 0.75, length(p));
-        float core = exp(-(r * r) / 0.002) * smoothstep(0.1, 0.4, z) * smoothstep(0.75, 0.45, z);
-        vec3 c = mix(uC1, uC2, clamp(x + (n - 0.5) * 0.6, 0.0, 1.0)) * (0.35 + 1.3 * n) + mix(uC2, vec3(1.0), 0.5) * x * x * 0.8;
-        return vec4(c * dens + mix(uC2, vec3(1.0), 0.6) * core * 0.5, dens);
-      }
-      void main(){
-        vec3 ro = uCamL, rd = normalize(vP - ro);
-        float b = dot(ro, rd), c = dot(ro, ro) - 1.0, h = b * b - c;
-        if (h <= 0.0) discard;
-        h = sqrt(h); float t0 = max(-b - h, 0.0), t1 = -b + h;
-        if (t1 <= t0) discard;
-        float dt = (t1 - t0) / float(STEPS), t = t0 + dt * fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
-        // emission with absorption: dark lanes, depth, and no blow-out when looking along the funnel wall
-        vec3 acc = vec3(0.0); float T = 1.0;
-        for (int i = 0; i < STEPS; i++) { vec4 f = field(ro + rd * t); acc += T * f.rgb * dt; T *= exp(-f.a * dt * 18.0); t += dt; }
-        gl_FragColor = vec4(acc * uGain, 1.0); ${TAIL} }`
+    uniforms: {uTime,uField:{value:field},uTwist:{value:1},uHole:{value:0},uFade:{value:1},uCamL:{value:new Vector3()}},
+    transparent:true,depthWrite:false,side:BackSide,
+    vertexShader: `varying vec3 vP; void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: lens
   });
   const nebBase = new ShaderMaterial({
     defines: Object.assign({ STEPS: PHONE ? 18 : 32 }, OCT), uniforms: { uTime, uC1: { value: new Color() }, uC2: { value: new Color() }, uCamL: { value: new Vector3() }, uGain: { value: 1 }, uSeed: { value: 0 } },
@@ -345,18 +339,6 @@ function start() {
         gl_FragColor = vec4(acc, 1.0); ${TAIL}
         gl_FragColor.a = 1.0 - T; }`
   });
-  // sparks riding the funnel wall from the mouth into the throat (same profile as the volume above, unit coordinates)
-  const inflowBase = new ShaderMaterial({
-    uniforms: { uTime, uC: { value: new Color() }, uTwist: { value: 1 }, uPR: { value: dpr } }, transparent: true, depthWrite: false, blending: AdditiveBlending,
-    vertexShader: `attribute float aPh; uniform float uTime; uniform float uTwist; uniform float uPR; varying float vA;
-      void main(){ float k = fract(uTime * 0.09 + aPh);
-        float x = pow(k, 1.6), z = mix(-0.55, 0.38, x);
-        float r = (0.06 + 0.8 * pow(1.0 - x, 1.8)) * position.y;
-        float ang = position.x + uTwist * k * 9.0;
-        vec4 mv = modelViewMatrix * vec4(cos(ang) * r, sin(ang) * r, z, 1.0); gl_Position = projectionMatrix * mv;
-        vA = smoothstep(0.0, 0.15, k) * smoothstep(1.0, 0.8, k); gl_PointSize = uPR * clamp(600.0 / -mv.z, 1.2, 5.0); }`,
-    fragmentShader: `uniform vec3 uC; varying float vA; void main(){ float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4((uC * 0.7 + 0.35) * smoothstep(0.5, 0.0, d) * vA, 1.0); }`
-  });
   // rocks: a few lumpy variants (smooth-shaded, displaced spheres with a flattened face or two)
   const rockMat = new MeshLambertMaterial({ color: 0xffffff, emissive: 0x05070c });
   const ROCK_GEOS = [0, 1, 2].map(v => {
@@ -370,59 +352,14 @@ function start() {
     }
     g.computeVertexNormals(); return g;
   });
-  const cloneMat = (m, map) => { const c = m.clone(); for (const k in c.uniforms) if (k === 'uTime') c.uniforms[k] = uTime; if (map) for (const k in map) { const v = c.uniforms[k].value; if (v && v.copy) v.copy(map[k]); else c.uniforms[k].value = map[k]; } return c; };
+  const cloneMat = (m, map) => { const c = m.clone(); for (const k in c.uniforms) if (k === 'uTime' || k === 'uField') c.uniforms[k] = m.uniforms[k]; if (map) for (const k in map) { const v = c.uniforms[k].value; if (v && v.copy) v.copy(map[k]); else c.uniforms[k].value = map[k]; } return c; };
 
-  // ================= hyperspace: a screen-space tunnel drawn over the scene =================
-  // uK 0..1: stars stretch into streaks first, then the walls close in until the view is fully covered (uK = 1).
-  // The camera moves from one star system to the next only while it is fully covered, so the hand-over is never seen.
-  // The tunnel is analytic (a unit cylinder along the view axis), so there is no mesh: no rings, seams or triangles.
-  const warpU = { uTime, uK: { value: 0 }, uTravel: { value: 0 }, uTwist: { value: 1 }, uRoll: { value: 0 }, uAspect: { value: 1 }, uTan: { value: 0.6 },
-    uC1: { value: new Color() }, uC2: { value: new Color() }, uCenter: { value: new Vector2(0.5, 0.5) }, uBend: { value: new Vector2() } };
-  const warpMat = new ShaderMaterial({
-    defines: Object.assign({ LAYERS: PHONE ? 1 : 2 }, OCT), uniforms: warpU, transparent: true, premultipliedAlpha: true, depthTest: false, depthWrite: false,
-    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
-    fragmentShader: `uniform float uTime; uniform float uK; uniform float uTravel; uniform float uTwist; uniform float uRoll; uniform float uAspect; uniform float uTan;
-      uniform vec3 uC1; uniform vec3 uC2; uniform vec2 uCenter; uniform vec2 uBend; varying vec2 vUv; ${NOISE}
-      void main(){
-        vec2 p = (vUv - uCenter) * vec2(uAspect, 1.0) * 2.0 * uTan;
-        p -= uBend / (1.0 + length(p) * 5.0);
-        float r = max(length(p), 1e-3), z = 1.0 / r;
-        float a = atan(p.y, p.x) + uRoll;
-        float aW = smoothstep(0.45, 0.95, uK);
-        // walls: twisting energy and thin filaments, fading into light toward the far end
-        float tw = a + uTwist * (z * 0.09 - uTime * 0.3);
-        vec3 q = vec3(cos(tw) * 1.4, sin(tw) * 1.4, z * 0.2 - uTravel * 0.2);
-        float n = fbm(q + fbm(q * 1.6 + 4.0) * 0.9);
-        float fil = 1.0 - smoothstep(0.0, 0.03, abs(n - 0.52));
-        float fog = 1.0 - exp(-z * 0.07);
-        vec3 wall = vec3(0.01, 0.012, 0.03) + mix(uC1, uC2, smoothstep(0.3, 0.75, n)) * smoothstep(0.3, 0.8, n) * 0.85 + mix(uC2, vec3(1.0), 0.4) * fil * 0.6;
-        float band = smoothstep(0.55, 1.0, 0.5 + 0.5 * sin(tw * 4.0 + z * 0.15 - uTravel * 0.5 + n * 3.0));
-        wall += mix(uC1, uC2, 0.5) * band * 0.3;
-        wall *= 0.55 + 0.45 * smoothstep(0.8, 3.0, z);
-        wall = min(mix(wall, mix(uC2, vec3(1.0), 0.45) * 0.22, fog * 0.8), vec3(0.85));
-        // streaks: dashes rushing past along the wall (stars stretching into hyperspace)
-        vec3 st = vec3(0.0);
-        float len = mix(0.03, 0.75, smoothstep(0.0, 0.7, uK));
-        for (int L = 0; L < LAYERS; L++) {
-          float fl = float(L), NA = 64.0 + fl * 70.0;
-          float A = fract(a / 6.2831853 + fl * 0.37) * NA, ci = floor(A), fa = fract(A) - 0.5;
-          float hc = h1(ci * 1.37 + fl * 17.0);
-          float zz = z * (0.3 + 0.25 * hc) - uTravel * (0.6 + 0.5 * hc) + hc * 31.0;
-          float cell = floor(zz), fz = fract(zz), hd = h1(cell * 7.31 + ci * 3.17 + fl * 5.0);
-          float dash = step(0.62, hd) * smoothstep(0.0, 0.015, fz) * (1.0 - smoothstep(0.0, len, fz)) * smoothstep(0.16, 0.02, abs(fa + (hd - 0.5) * 0.5));
-          st += mix(vec3(0.85, 0.93, 1.0), mix(uC1, uC2, hc), 0.45 * fract(hd * 13.7)) * dash * (0.5 + fract(hd * 7.1));
-        }
-        st *= smoothstep(70.0, 10.0, z) * smoothstep(0.0, 0.2, uK) * (1.0 - 0.45 * aW);
-        float core = exp(-r * 9.0) * uK * 0.45;
-        vec3 col = wall * aW + st + mix(uC2, vec3(1.0), 0.6) * core * (0.25 + 0.6 * aW);
-        gl_FragColor = vec4(col, aW); }`
-  });
-  const warpQuad = new Mesh(new PlaneGeometry(2, 2), warpMat);
-  warpQuad.frustumCulled = false; warpQuad.renderOrder = 999; warpQuad.visible = false; camera.add(warpQuad);
+  const passage = createPassage(camera, PHONE, uTime);
+  const warpU = passage.uniforms;
   const blackU = { value: 0 };
   const blackQuad = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ uniforms: { uO: blackU }, transparent: true, depthTest: false, depthWrite: false,
     vertexShader: `void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }`, fragmentShader: `uniform float uO; void main(){ gl_FragColor = vec4(0.0, 0.0, 0.0, uO); }` }));
-  blackQuad.frustumCulled = false; blackQuad.renderOrder = 1000; blackQuad.visible = false; camera.add(blackQuad);
+  blackQuad.frustumCulled = false; blackQuad.renderOrder = 1002; blackQuad.visible = false; camera.add(blackQuad);
   // lens flare: anamorphic streak, glare and ghosts along the line through the sun and the centre of the view
   const flareU = { uSun: { value: new Vector2() }, uAspect: { value: 1 }, uI: { value: 0 }, uCenter: { value: new Vector2(0.5, 0.5) }, uTint: { value: new Color('#ffe2b8') } };
   const flareQuad = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ uniforms: flareU, transparent: true, depthTest: false, depthWrite: false, blending: AdditiveBlending,
@@ -473,7 +410,6 @@ function start() {
     const f = tr.S[hi] > tr.S[lo] ? (s - tr.S[lo]) / (tr.S[hi] - tr.S[lo]) : 0;
     return { lo, hi, f };
   }
-  const tv = new Vector3();
   function trackPoint(tr, s, out) { const q = trackAt(tr, s); out.copy(tr.P[q.lo]).lerp(tr.P[q.hi], q.f); if (tr.offset) tr.offset(s, out); return out; }
   const trackProp = (tr, s, k) => { const q = trackAt(tr, s); const a = tr.PR[k]; return a[q.lo] + (a[q.hi] - a[q.lo]) * q.f; };
 
@@ -500,33 +436,32 @@ function start() {
   }
   function smoothstep01(x, a, b) { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); }
 
-  // ================= vortex: the camera dives through the whirlpool's mouth into its throat =================
-  const RV = 300;
-  function buildVortex(leg, center, axis, c1, c2, twist) {
-    const g = new Group(); g.position.copy(center); g.lookAt(v1.copy(center).add(axis)); g.scale.setScalar(RV); leg.grp.add(g);
-    const vol = new Mesh(VOL_GEO, cloneMat(volBase, { uC1: c1, uC2: c2, uTwist: twist, uGain: 7 }));
-    g.add(vol);
-    const n = PHONE ? 500 : 1400, p = new Float32Array(n * 3), ph = new Float32Array(n);
-    for (let i = 0; i < n; i++) { p.set([range(0, TAU), range(0.85, 1.2), 0], i * 3); ph[i] = rnd(); }
-    const pg = new BufferGeometry(); pg.setAttribute('position', new BufferAttribute(p, 3)); pg.setAttribute('aPh', new BufferAttribute(ph, 1));
-    const pts = new Points(pg, cloneMat(inflowBase, { uC: c2, uTwist: twist })); pts.frustumCulled = false; g.add(pts);
-    g.updateMatrixWorld(true);
-    leg.vols.push(vol);
-    return g;
+  const RV = 485;
+  function buildLens(leg, center, axis, size, hole=false) {
+    const lensMesh = new Mesh(VOL_GEO,cloneMat(volBase,{uTwist:leg.twist,uHole:hole?1:0}));
+    lensMesh.position.copy(center);
+    lensMesh.lookAt(v1.copy(center).add(axis));
+    lensMesh.scale.setScalar(size);
+    lensMesh.renderOrder=3;
+    leg.lens=lensMesh;
+    leg.grp.add(lensMesh);
+    leg.vols.push(lensMesh);
+    return lensMesh;
   }
 
   // ================= the curated route: every course has its own scripted star system =================
   // SCRIPTS[i % SCRIPTS.length] belongs to course i (new courses reuse the list with their own colours and seed).
   // pt: planet template; beats: pieces from BEATS in order (each appends forward-only waypoints); entry: how we leave the system
-  //   VORTEX (dive through a whirlpool, style DIRECT / CURVE / SPIRAL), HYPER (straight run to lightspeed), HOLE (black hole).
+  //   VORTEX (lensed wormhole, style DIRECT / CURVE), HYPER (straight run to lightspeed), HOLE (black hole).
   // Pacing alternates: out of hyperspace fast, brake into a slow showcase, then accelerate hard into the next jump.
   const SCRIPTS = [
-    { pt: 0, beats: ['RING', 'ASTEROIDS'], entry: 'VORTEX', style: 'SPIRAL' },
+    { pt: 0, beats: ['RING'], entry: 'VORTEX', style: 'CURVE' },
     { pt: 3, beats: ['SKIM'], entry: 'HYPER' },
     { pt: 2, beats: ['STATION', 'ORBIT'], entry: 'HOLE' },
     { pt: 1, beats: ['LIMB', 'MOON'], entry: 'VORTEX', style: 'CURVE' },
     { pt: 0, beats: ['NEBULA', 'LIMB'], entry: 'HYPER' },
-    { pt: 3, beats: ['MOON', 'RING'], entry: 'VORTEX', style: 'DIRECT' }
+    { pt: 3, beats: ['MOON', 'RING'], entry: 'VORTEX', style: 'DIRECT' },
+    { pt: 1, beats: ['ASTEROIDS','ORBIT'], entry: 'VORTEX', style: 'DIRECT' }
   ];
   const frameOf = d => { const side = new Vector3().crossVectors(d, UP); if (side.lengthSq() < 1e-4) side.set(1, 0, 0); side.normalize(); return { side, u: new Vector3().crossVectors(side, d).normalize() }; };
 
@@ -545,13 +480,20 @@ function start() {
     const step = (along, sideOff, upOff, pr) => { const f = frameOf(cur.d); add(cur.p.clone().addScaledVector(cur.d, along).addScaledVector(f.side, sideOff).addScaledVector(f.u, upOff), pr); };
     const moveTo = () => { const a = route[route.length - 1], b = route[route.length - 2]; cur.d.subVectors(a, b).normalize(); cur.d.y = MathUtils.clamp(cur.d.y, -0.45, 0.45); cur.d.normalize(); cur.p.copy(a); };
     const leg = { k, grp, course, pt, col, sun, c1, c2, entry: sc.entry, twist: rnd() < 0.5 ? 1 : -1, vols: [],
-      vc1: hueShift(col, 0.5, 0.85, 0.42), vc2: hueShift(col, 0.12, 0.85, 0.52) };
+    };
 
-    // --- arrival: out of hyperspace at speed, braking into a slow drift ---
-    add(origin, { spd: 420, lab: 'EMERGE' });
-    step(380, 0, 0, { spd: 190, lab: 'EMERGE' });
-    step(760, range(-50, 50), range(-20, 30), { spd: 95, lab: 'EMERGE' });
-    moveTo();
+    // The opening shot tracks the planet, leaving time to read its scale.
+    if (sc.beats[0] === 'RING') {
+      add(origin,{spd:24,wP:1,lab:'RING'});
+      step(175,-48,12,{spd:38,wP:1,lab:'RING'});
+      step(405,-184,20,{spd:108,wP:.76,lab:'RING'});
+      cur.p.copy(route[2]);
+    } else {
+      add(origin,{spd:420,lab:'EMERGE'});
+      step(380,0,0,{spd:190,lab:'EMERGE'});
+      step(760,range(-50,50),range(-20,30),{spd:95,lab:'EMERGE'});
+      moveTo();
+    }
 
     for (const b of sc.beats) BEATS[b](leg, cur, step, add, moveTo, { pt, col, c1, c2, c3, sun, route });
 
@@ -561,16 +503,13 @@ function start() {
       const mouth = cur.p.clone().addScaledVector(cur.d, range(950, 1100)).addScaledVector(f.side, sg * range(80, 260)).addScaledVector(f.u, range(-120, 120));
       const n1 = new Vector3().subVectors(mouth, cur.p.clone().addScaledVector(cur.d, 250)).normalize();
       const f1 = frameOf(n1), style = sc.style || 'DIRECT';
-      buildVortex(leg, mouth.clone().addScaledVector(n1, 0.5 * RV), n1, leg.vc1, leg.vc2, leg.twist);
+      buildLens(leg, mouth, n1, RV);
       if (style === 'CURVE') {
-        add(mouth.clone().addScaledVector(n1, -660).addScaledVector(f1.side, sg * 260), { spd: 120, wG: 0.35, lab: 'VORTEX' });
-        add(mouth.clone().addScaledVector(n1, -330).addScaledVector(f1.side, sg * 80), { spd: 150, wG: 0.3, lab: 'VORTEX' });
-      } else if (style === 'SPIRAL') {
-        for (let i = 0; i < 4; i++) { const a = i * 1.4 * sg; add(mouth.clone().addScaledVector(n1, -660 + i * 130).addScaledVector(f1.side, Math.cos(a) * 150 * (1 - i / 4)).addScaledVector(f1.u, Math.sin(a) * 150 * (1 - i / 4)), { spd: 115 + i * 15, wG: 0.3, lab: 'VORTEX' }); }
+        add(mouth.clone().addScaledVector(n1, -660).addScaledVector(f1.side, sg * 128), { spd: 118, wG: 0.85, lab: 'VORTEX' });
+        add(mouth.clone().addScaledVector(n1, -330).addScaledVector(f1.side, sg * 44), { spd: 134, wG: 0.85, lab: 'VORTEX' });
       } else add(mouth.clone().addScaledVector(n1, -480), { spd: 125, wG: 0.25, lab: 'VORTEX' });
       add(mouth.clone().addScaledVector(n1, -120), { spd: 230, lab: 'VORTEX' });
-      add(mouth.clone().addScaledVector(n1, 110), { spd: 330, lab: 'VORTEX' });
-      add(mouth.clone().addScaledVector(n1, 0.85 * RV), { spd: 430, lab: 'VORTEX' });
+      add(mouth.clone().addScaledVector(n1, 0), { spd: 430, lab: 'VORTEX' });
       leg.G1 = mouth; leg.endDir = n1.clone();
     } else if (en === 'HYPER') {
       step(320, 0, 0, { spd: 110, wP: 0.3, rad: 0.4, lab: 'JUMP' });
@@ -582,11 +521,11 @@ function start() {
       const rh = range(48, 60);
       const G1 = cur.p.clone().addScaledVector(cur.d, range(1100, 1300)).addScaledVector(f.side, sg * range(100, 260));
       const gObj = new Group(); gObj.position.copy(G1); grp.add(gObj);
-      gObj.add(new Mesh(new SphereGeometry(rh, 64, 48), new MeshBasicMaterial({ color: 0x000000, side: DoubleSide })));
+      buildLens(leg,G1,cur.d,rh/.19,true);
       const dn = rotAround(f.u, cur.d, range(-0.5, 0.5)).normalize();
-      const disk = new Mesh(new RingGeometry(rh * 1.5, rh * 7, 256, 8), cloneMat(diskBase, {}));
+      const disk = new Mesh(new RingGeometry(1.5, 7, 256, 8), cloneMat(diskBase, {}));
+      disk.scale.setScalar(rh); disk.renderOrder=4;
       disk.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), dn); gObj.add(disk);
-      [[3.0, '#ffd9a0', 0.5], [5.2, '#ff9a50', 0.2]].forEach(([sc2, c, o]) => { const sp = new Sprite(new SpriteMaterial({ map: RING, color: c, transparent: true, blending: AdditiveBlending, depthWrite: false, opacity: o })); sp.scale.setScalar(rh * sc2); gObj.add(sp); });
       const inD = new Vector3().subVectors(cur.p, G1); inD.addScaledVector(dn, -inD.dot(dn)).normalize();
       const sgd = Math.sign(new Vector3().subVectors(cur.p, G1).dot(dn)) || 1;
       const tang = new Vector3().crossVectors(dn, inD).normalize().multiplyScalar(sg);
@@ -601,6 +540,32 @@ function start() {
     route.push(route[route.length - 1].clone().addScaledVector(endDir, 30)); props.push(props[props.length - 1]);
     leg.space = makeTrack(route, props, { kind: 'space' });
     leg.space.len -= 30 * 0.98;
+    if (en==='VORTEX') {
+      // Glancing encounters and a broad debris field give the lens a
+      // reference scale. Keep the inner corridor clear at every sample.
+      const debris=new Group();
+      leg.grp.add(debris);
+      leg.debris=debris;
+      const basis=frameOf(leg.endDir);
+      const place=(out,distance,angle,radius)=>{
+        trackPoint(leg.space,leg.space.len-distance,out);
+        out.addScaledVector(basis.side,Math.cos(angle)*radius)
+           .addScaledVector(basis.u,Math.sin(angle)*radius);
+      };
+      addRocks(debris,PHONE?140:360,out=>{
+        const r=range(35,300), d=range(210,840);
+        place(out,d,d*.007*sg+gauss()*.45+(rnd()<.5?0:Math.PI),r);
+        return range(.18,1.3);
+      },new Color(0x888888));
+      const close=[[717,.15,25],[608,3.61,45],[460,2.87,29],[338,5.4,36],[248,1.48,51],[564,.4,79]];
+      let ix=0;
+      addRocks(debris,close.length,out=>{
+        const [d,a,r]=close[ix++];
+        place(out,d,a,r);
+        return 2.15;
+      },new Color(0x746c65));
+    }
+    if (leg.stationIndices) leg.stationPasses = leg.stationIndices.map(i=>leg.space.len-leg.space.S[i*60]);
     if (!leg.C) leg.C = cur.p.clone().addScaledVector(cur.d, 1e5); // no planet nearby (shouldn't happen)
     leg.label = SITES[course] ? SITES[course].title : '';
     return leg;
@@ -609,10 +574,12 @@ function start() {
   // ---- planet: one per system, placed by the planet beat ----
   function makePlanet(leg, C, R, o, withRing, ringN) {
     const pg = new Group(); pg.position.copy(C); leg.grp.add(pg);
-    pg.add(new Mesh(new SphereGeometry(R, PHONE ? 96 : 160, PHONE ? 64 : 100), cloneMat(planetBase, { uC1: o.c1, uC2: o.c2, uC3: o.c3, uSun: o.sun, uType: o.pt.type, uSeed: range(0, 90) })));
-    pg.add(new Mesh(new SphereGeometry(R * 1.045, 96, 64), cloneMat(atmoBase, { uC: hueShift(o.col, 0, 0.9, 0.6), uSun: o.sun })));
+    pg.add(new Mesh(new SphereGeometry(R, PHONE ? 96 : 160, PHONE ? 64 : 100), cloneMat(planetBase, { uC1: o.c1, uC2: o.c2, uC3: o.c3, uSun: o.sun, uType: o.pt.type, uAxis:ringN, uRing:withRing?1:0, uSeed: range(0, 90) })));
+    pg.add(new Mesh(new SphereGeometry(R * 1.029, 96, 64), cloneMat(atmoBase, { uC: new Color(0x87b8f4), uSun: o.sun })));
     if (withRing) {
-      const ring = new Mesh(new RingGeometry(R * 1.45, R * 2.7, 256, 4), cloneMat(ringBase, { uC1: hueShift(o.col, 0.05, 0.4, 0.72), uC2: hueShift(o.col, -0.1, 0.3, 0.45), uSun: o.sun, uSeed: range(0, 50), uR: R, uCtr: C }));
+      const ring = new Mesh(new RingGeometry(R*1.24,R*2.75,512,2),cloneMat(ringBase,{uAxis:ringN,uSun:o.sun,uR:R,uCtr:C}));
+      leg.ringN=ringN;
+      ring.renderOrder=2;
       ring.position.copy(C); ring.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), ringN); leg.grp.add(ring);
     }
     leg.C = C; leg.R = R;
@@ -652,17 +619,19 @@ function start() {
     },
     // dive through the ring plane among ice and rock
     RING(leg, cur, step, add, moveTo, o) {
-      const R = range(250, 320), f = frameOf(cur.d), sg = rnd() < 0.5 ? 1 : -1;
-      const Q = cur.p.clone().addScaledVector(cur.d, 700);
-      const ringN = rotAround(f.u, cur.d, range(-0.25, 0.25)).normalize();
-      const inPlane = f.side.clone().multiplyScalar(sg);
-      const C = Q.clone().addScaledVector(inPlane, R * 1.95);
-      makePlanet(leg, C, R, o, true, ringN);
-      step(300, 0, 120, { spd: 140, wP: 0.4, lab: 'RING' });
-      step(560, 0, 30, { spd: 120, wP: 0.15, lab: 'RING' });
-      step(700, 0, 0, { spd: 115, lab: 'RING' });
-      step(860, 0, -45, { spd: 125, lab: 'RING' });
-      step(1150, -sg * 60, -70, { spd: 150, wP: 0.3, lab: 'RING' });
+      const first=leg.course%SCRIPTS.length===0, R=first?336:265, f=frameOf(cur.d);
+      const ringN=f.u.clone().addScaledVector(f.side,first?-.38:.39).addScaledVector(cur.d,-.31).normalize();
+      const exDir=new Vector3().crossVectors(ringN,cur.d).normalize();
+      const C=first?o.route[0].clone().addScaledVector(cur.d,1560):cur.p.clone().addScaledVector(cur.d,850).addScaledVector(exDir,-R*1.95);
+      const Q=C.clone().addScaledVector(exDir,R*1.95);
+      o.sun.copy(f.side).multiplyScalar(-.91).addScaledVector(f.u,.64).addScaledVector(cur.d,.09).normalize();
+      makePlanet(leg,C,R,o,true,ringN);
+      const pass=(z,x,h,spd,wP)=>add(Q.clone().addScaledVector(cur.d,z).addScaledVector(f.side,x).addScaledVector(f.u,h),{spd,wP,lab:'RING'});
+      pass(-570,216,203,162,.43);
+      pass(-215,38,71,136,.15);
+      pass(0,0,0,122,0);
+      pass(220,-36,-24,135,0);
+      pass(495,-57,8,159,0);
       // ring debris in polar coordinates around the planet, gaussian across and along the ring: no straight edges
       const ex = new Vector3().subVectors(Q, C); ex.addScaledVector(ringN, -ex.dot(ringN)).normalize();
       const ey = new Vector3().crossVectors(ringN, ex).normalize(), rpts = o.route.slice(-6);
@@ -672,8 +641,8 @@ function start() {
           out.copy(C).addScaledVector(ex, Math.cos(an) * rr).addScaledVector(ey, Math.sin(an) * rr).addScaledVector(ringN, gauss() * (rnd() < 0.8 ? 2.5 : 8));
           if (clearOf(out, rpts, 6)) break;
         }
-        return 0.6 + 0.6 * Math.exp(-Math.abs(gauss()));
-      }, hueShift(o.col, 0.05, 0.25, 0.36));
+        return .17 + .45 * Math.exp(-Math.abs(gauss()));
+      }, new Color(0xb3a995));
       moveTo();
     },
     // descend through the cloud decks and skim the surface, then climb away
@@ -682,7 +651,7 @@ function start() {
       const L1 = 0.41 * (R + 90) + 260;
       const C = cur.p.clone().addScaledVector(cur.d, L1).addScaledVector(f.u, -(R + 90));
       // light the dayside we skim over
-      o.sun.copy(f.u).multiplyScalar(0.8).addScaledVector(cur.d, 0.4).addScaledVector(f.side, range(-0.5, 0.5)).normalize();
+      o.sun.copy(f.u).multiplyScalar(.48).addScaledVector(cur.d,.38).addScaledVector(f.side,range(-.94,-.75)).normalize();
       makePlanet(leg, C, R, o, rnd() < o.pt.ring * 0.6, rotAround(f.u, cur.d, range(-0.4, 0.4)));
       const axis = f.side.clone().negate(), dS = f.u.clone();
       const onSurf = (ang, h) => C.clone().addScaledVector(rotAround(dS, axis, ang), R + h);
@@ -693,7 +662,7 @@ function start() {
       add(onSurf(0.46, 140), { spd: 155, rad: 0.5, lab: 'CLIMB' });
       const along = new Vector3().crossVectors(axis, dS).normalize();
       const terrain = new Mesh(makeCap(dS, along, 0.44, 0.34, PHONE ? 140 : 300, PHONE ? 110 : 240, R),
-        cloneMat(terrainBase, { uR: R, uType: o.pt.type, uSeed: range(0, 90), uC1: o.c1, uC2: o.c2, uC3: o.c3, uSun: o.sun, uFog: hueShift(o.col, 0, 0.5, 0.55) }));
+        cloneMat(terrainBase, { uR: R, uType: o.pt.type, uSeed: range(0, 90), uC1: o.c1, uC2: o.c2, uC3: o.c3, uSun: o.sun, uFog: new Color(.55,.345,.221) }));
       terrain.position.copy(C); terrain.frustumCulled = false; terrain.visible = false; leg.grp.add(terrain);
       leg.terrain = terrain; leg.clouds = [];
       [alt + 14, alt + 26].forEach((h, i) => {
@@ -769,19 +738,20 @@ function start() {
     STATION(leg, cur, step, add, moveTo, o) {
       const f = frameOf(cur.d), base = cur.p.clone().addScaledVector(cur.d, 300), d = cur.d.clone(), sg = rnd() < 0.5 ? 1 : -1;
       const g = new Group(); leg.grp.add(g);
-      const nR = 4 + ((rnd() * 2) | 0), gap = range(170, 220), Rr = range(110, 150);
+      const radii = [104, 142, 81], nR = radii.length, gap = 270, Rr = 108;
       const spineOff = f.side.clone().multiplyScalar(sg * (Rr + 40));
       const spine = new Mesh(new BoxGeometry(24, 24, nR * gap + 300), cloneMat(hullBase, { uC: o.col, uSun: o.sun }));
       spine.position.copy(base).addScaledVector(d, (nR - 1) * gap / 2).add(spineOff); spine.lookAt(v1.copy(spine.position).add(d)); g.add(spine);
       leg.spinners = [];
       for (let i = 0; i < nR; i++) {
         const ctr = base.clone().addScaledVector(d, i * gap);
-        const r = new Mesh(new TorusGeometry(Rr, 7, 20, 200), cloneMat(hullBase, { uC: i % 2 ? o.col : hueShift(o.col, 0.5, 0.8, 0.6), uSun: o.sun }));
-        r.position.copy(ctr); r.lookAt(v1.copy(ctr).add(d)); g.add(r); leg.spinners.push([r, (i % 2 ? 1 : -1) * range(0.15, 0.35)]);
-        const arm = new Mesh(new BoxGeometry(10, 10, 40), cloneMat(hullBase, { uC: o.col, uSun: o.sun }));
-        arm.position.copy(ctr).addScaledVector(f.side, sg * (Rr + 20)); arm.lookAt(v1.copy(arm.position).add(f.side)); g.add(arm);
+        const r = habitat(radii[i], i);
+        r.position.copy(ctr); r.lookAt(v1.copy(ctr).add(d)); g.add(r); if (i !== 1) leg.spinners.push([r, (i ? 1 : -1) * range(0.04, 0.09)]);
+        const arm = new Mesh(new BoxGeometry(8, 9, 155-radii[i]), cloneMat(hullBase, { uC: o.col, uSun: o.sun }));
+        arm.position.copy(ctr).addScaledVector(f.side, sg * (Rr + 40 + radii[i])*.5); arm.lookAt(v1.copy(arm.position).add(f.side)); g.add(arm);
       }
       step(160, 0, 0, { spd: 150, wF: 0.0, lab: 'STATION' });
+      leg.stationIndices = Array.from({length:nR},(_,i)=>o.route.length+i);
       for (let i = 0; i < nR; i++) step(300 + i * gap, Math.sin(i * 1.3) * 12, Math.cos(i * 1.7) * 10, { spd: 135, lab: 'STATION' });
       step(300 + nR * gap + 200, 0, 0, { spd: 165, lab: 'STATION' });
       moveTo();
@@ -791,32 +761,84 @@ function start() {
   const SHARED_GEO = new Set([VOL_GEO, ...ROCK_GEOS]);
   function disposeGroup(g) {
     scene.remove(g);
-    g.traverse(o => { if (o.geometry && !SHARED_GEO.has(o.geometry)) o.geometry.dispose(); if (o.material && o.material !== rockMat) o.material.dispose(); });
+    g.traverse(o => { if (o.geometry && !SHARED_GEO.has(o.geometry)) o.geometry.dispose(); if(o.isInstancedMesh) o.dispose(); if (o.material && o.material !== rockMat) o.material.dispose(); });
   }
 
   // ================= HUD =================
-  const card = document.createElement('button');
-  card.type = 'button'; card.className = 'dest';
-  card.innerHTML = '<span class="k"></span><b></b><em></em>';
-  overlay.appendChild(card);
+  const clean = document.getElementById('clean');
+  const skip = document.getElementById('skip');
+  function endPreview(){
+    preview=false;
+    clean.querySelector('span').textContent='沉浸模式';
+    document.body.classList.remove('crossing');
+    composeShot();
+  }
+  function cinema(on) {
+    if (preview) {endPreview();if (!running && ready) frame(0);return;}
+    document.body.classList.toggle('cinema',on);
+    clean.querySelector('span').textContent=on?'退出沉浸':'沉浸模式';
+    clean.setAttribute('aria-pressed',String(on));
+    composeShot();
+    if (!running && ready) frame(0);
+  }
+  clean.hidden=false;
+  clean.addEventListener('click',()=>cinema(!document.body.classList.contains('cinema')));
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && (preview || document.body.classList.contains('cinema'))) cinema(false);
+  });
+  window.addEventListener('scroll',()=>{
+    if (scrollY>80 && (preview || document.body.classList.contains('cinema'))) cinema(false);
+  },{passive:true});
   const stripBtns = [];
   if (strip) {
     SITES.forEach((s, i) => {
       const b = document.createElement('button');
       b.type = 'button'; b.style.setProperty('--c', COLORS[i % COLORS.length]);
       b.innerHTML = '<span>' + String(i + 1).padStart(2, '0') + '</span><b></b>';
-      b.querySelector('b').textContent = s.title;
+      b.querySelector('b').textContent = SHORT[s.id] || s.title;
+      b.setAttribute('aria-label',s.title);
       b.title = '跃迁到：' + s.title;
-      b.addEventListener('click', () => jump(i));
+      b.addEventListener('click', () => REDUCE ? pickCourse(i) : jump(i));
       strip.appendChild(b); stripBtns.push(b);
     });
     strip.hidden = false;
   }
   let paused = false, running = false, visible = true, ready = false;
+  function resumeFlight() { if (paused) pauseBtn.click(); }
+  const sound = makeAudio(resumeFlight);
+  if (REDUCE) {
+    document.querySelector('#sound').hidden=true;
+    clean.hidden=true;
+  } else {
+    skip.hidden=false;
+    skip.addEventListener('click',()=>{
+      if (segKind==='map') return;
+      sound.preview();
+      resumeFlight();
+      preview=!document.body.classList.contains('cinema');
+      if(preview) clean.querySelector('span').textContent='返回首页';
+      document.body.classList.toggle('crossing',preview);
+      composeShot();
+      lookYaw=lookPitch=0;
+      warpTo=-1; forceTo='leg'; mapAfterWarp=false;
+      // A direct preview may be outside the search results. Keep the filter
+      // in place for the next arrival and avoid generating skipped systems.
+      if (segKind !== 'space' || legs[0].entry !== 'VORTEX') {
+        const target = SITES.findIndex((_,i)=>allowed(i) && SCRIPTS[i%SCRIPTS.length].entry==='VORTEX');
+        legs.forEach(leg=>leg && disposeGroup(leg.grp));
+        lastCourse = Math.max(0,target);
+        legs = [newLeg(new Vector3(0,0,-1),0,lastCourse)];
+        segKind='space'; pendingNext=false;
+      }
+      forceT=-1;
+      ensureNext();
+      gotoLabel('VORTEX');
+    });
+  }
   if (pauseBtn && !REDUCE) {
     pauseBtn.hidden = false;
     pauseBtn.addEventListener('click', () => {
-      paused = !paused; pauseBtn.classList.toggle('on', paused); pauseBtn.textContent = paused ? '▶ 继续飞行' : '❚❚ 暂停飞行';
+      paused = !paused; pauseBtn.classList.toggle('on', paused); pauseBtn.title=paused?'继续飞行':'暂停飞行'; pauseBtn.setAttribute('aria-label',pauseBtn.title);
       if (paused) stop(); else if (visible && !document.hidden) play();
     });
   }
@@ -826,12 +848,17 @@ function start() {
   // legs[0] is flown; legs[1] (the next system) is built in the other slot, far beyond the far plane.
   // segKind 'space' = flying legs[0]; 'warp' = fully inside the hyperspace overlay, where the camera is moved to legs[1].
   const SLOT = [new Vector3(0, 0, 0), new Vector3(90000, 0, 0)];
-  const WARP_DUR = 2.4, FORCE_DUR = 1.3, EXIT_DUR = 1.7;
-  let legs = [], segKind = 'space', s = 0, legT = 0, warpT = 0, forceT = -1, forceTo = 'leg', warpTo = -1, pendingNext = false;
+  const WARP_DUR = 5.6, FORCE_DUR = 1.12, EXIT_DUR = 1.18;
+  let duration = WARP_DUR, manual = false, preview = false;
+  let legs = [], segKind = 'space', s = 0, legT = EXIT_DUR, warpT = 0, forceT = -1, forceTo = 'leg', warpTo = -1, pendingNext = false;
   function newLeg(n0, slot, course) { const L = buildLeg(n0, SLOT[slot], course); L.slot = slot; return L; }
-  legs = [newLeg(new Vector3(range(-1, 1), range(-0.15, 0.15), range(-1, 1)).normalize(), 0, nextCourse())];
+  legs = [newLeg(new Vector3(0,0,-1), 0, nextCourse())];
   function ensureNext() { if (!legs[1]) legs[1] = newLeg(legs[0].endDir, 1 - legs[0].slot, warpTo >= 0 ? (lastCourse = warpTo) : nextCourse()); }
-  function enterWarp() { segKind = 'warp'; warpT = 0; forceT = -1; ensureNext(); }
+  function enterWarp() {
+    manual = forceT >= 0 || segKind === 'map';
+    duration = manual ? 1.62 : WARP_DUR;
+    segKind = 'warp'; warpT = 0; forceT = -1; ensureNext();
+  }
   function exitWarp() {
     disposeGroup(legs[0].grp); legs.shift();
     segKind = 'space'; s = 0; legT = 0; snap = true; keepFov = true; pendingNext = true;
@@ -841,6 +868,7 @@ function start() {
   // a station button: re-plan the next system for that course and jump to hyperspace right away
   function jump(i) {
     if (!SITES[i]) return;
+    resumeFlight();
     warpTo = i;
     if (legs[1] && legs[1].course !== i) { disposeGroup(legs[1].grp); legs[1] = null; }
     if (!legs[1]) { lastCourse = i; legs[1] = newLeg(legs[0].endDir, 1 - legs[0].slot, i); }
@@ -867,7 +895,7 @@ function start() {
   const MAPC = new Vector3(0, 0, -260000);
   let mapGrp = null, mapShip = null, mapAz = 0.6, mapEl = 0.62, mapT = 0, mapLeave = -1, mapIdle = 0, mapAfterWarp = false;
   const mapNodes = [];
-  const mapPos = i => { const arm = i % 2, rr = 950 + ((i * 360) % 2100), th = arm * Math.PI + 2.1 * Math.log(rr / 300) + 0.35; return new Vector3(Math.cos(th) * rr, 0, Math.sin(th) * rr); };
+  const mapPos = i => { const rr = i%2 ? 2420 : 1510, th = .82 + i*TAU/SITES.length; return new Vector3(Math.cos(th) * rr, 0, Math.sin(th) * rr); };
   const galMat = new ShaderMaterial({
     vertexColors: true, uniforms: { uPR: { value: dpr } }, transparent: true, depthWrite: false, blending: AdditiveBlending,
     vertexShader: `attribute float aS; uniform float uPR; varying vec3 vC; void main(){ vC = color; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = uPR * aS * clamp(9000.0 / -mv.z, 0.8, 6.0); }`,
@@ -918,7 +946,7 @@ function start() {
       lab.type = 'button'; lab.className = 'mlabel'; lab.style.setProperty('--c', COLORS[i % COLORS.length]);
       lab.innerHTML = '<i></i><b></b><em></em>';
       lab.querySelector('i').textContent = String(i + 1).padStart(2, '0') + ' · ' + PLANETS[SCRIPTS[i % SCRIPTS.length].pt].name;
-      lab.querySelector('b').textContent = st.title;
+      lab.querySelector('b').textContent = SHORT[st.id] || st.title;
       lab.querySelector('em').textContent = (st.chapters.length ? st.chapters.length + ' 页 · ' : '') + '跃迁前往';
       lab.title = '跃迁到：' + st.title;
       lab.addEventListener('click', () => { mapIdle = 0; jump(i); });
@@ -932,12 +960,13 @@ function start() {
   function enterMap() {
     if (!mapGrp) buildMap();
     segKind = 'map'; mapT = 0; mapLeave = -1; mapIdle = 0; forceT = -1; snap = true; keepFov = true;
-    hero.classList.add('map-on'); if (mapBtn) { mapBtn.textContent = '✕ 返回巡航'; mapBtn.classList.add('on'); }
+    hero.classList.add('map-on'); composeShot(); if (mapBtn) { mapBtn.querySelector('span').textContent = '返回巡航'; mapBtn.classList.add('on'); }
   }
   function closeMap() { if (segKind === 'map' && mapLeave < 0) mapLeave = 0; }
   function openMap() {
+    if(preview) endPreview();
+    resumeFlight();
     if (segKind === 'map') { closeMap(); return; }
-    if (paused && pauseBtn) pauseBtn.click();
     if (segKind === 'space') { forceTo = 'map'; if (forceT < 0) forceT = 0; } else mapAfterWarp = true;
   }
   if (mapBtn && !REDUCE) { mapBtn.hidden = false; mapBtn.addEventListener('click', openMap); }
@@ -951,7 +980,7 @@ function start() {
   canvas.addEventListener('pointerdown', e => { dragging = true; dragX = e.clientX; dragY = e.clientY; if (e.pointerType === 'mouse') canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', e => {
     if (!dragging) return;
-    if (segKind === 'map') { mapAz += (e.clientX - dragX) * 0.005; mapEl = MathUtils.clamp(mapEl + (e.clientY - dragY) * 0.004, 0.18, 1.3); mapIdle = 0; dragX = e.clientX; dragY = e.clientY; return; }
+    if (segKind === 'map') { mapAz += (e.clientX - dragX) * 0.005; mapEl = MathUtils.clamp(mapEl + (e.clientY - dragY) * 0.004, 0.36, 1.3); mapIdle = 0; dragX = e.clientX; dragY = e.clientY; return; }
     lookYaw = MathUtils.clamp(lookYaw + (e.clientX - dragX) * 0.004, -1.0, 1.0); lookPitch = MathUtils.clamp(lookPitch + (e.clientY - dragY) * 0.003, -0.6, 0.6);
     dragX = e.clientX; dragY = e.clientY;
   });
@@ -960,10 +989,10 @@ function start() {
 
   // ================= post processing (desktop only) =================
   let composer = null, post = null;
-  if (!PHONE) {
+  if (!PHONE && renderer.extensions.has("EXT_color_buffer_float")) {
     composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { type: HalfFloatType }));
     composer.addPass(new RenderPass(scene, camera));
-    composer.addPass(new UnrealBloomPass(new Vector2(256, 256), 0.6, 0.5, 0.62));
+    composer.addPass(new UnrealBloomPass(new Vector2(256, 256), 0.42, 0.51, 0.80));
     post = new ShaderPass({
       uniforms: { tDiffuse: { value: null }, uSpeed: { value: 0 }, uCenter: { value: new Vector2(0.5, 0.5) }, uT: { value: 0 } },
       vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
@@ -978,30 +1007,47 @@ function start() {
           vec3 c = acc / 12.0; c *= smoothstep(1.35, 0.35, length((vUv - 0.5) * vec2(1.25, 1.0)));
           c += (jit - 0.5) / 160.0;   // dither: hides banding in dark gradients
           float gr = fract(sin(dot(gl_FragCoord.xy + fract(uT * 7.13) * 91.7, vec2(12.9898, 78.233))) * 43758.5453);
-          c += (gr - 0.5) * 0.03 * (0.35 + dot(c, vec3(0.3, 0.5, 0.2)));   // film grain
+          c += (gr - 0.5) * 0.003 * (0.35 + dot(c, vec3(0.3, 0.5, 0.2)));   // film grain
           gl_FragColor = vec4(c, 1.0); }`
     });
     composer.addPass(post); composer.addPass(new OutputPass()); composer.addPass(new FXAAPass());
   }
   function resize(w, h) {
     Wd = Math.max(1, Math.round(w)); Hd = Math.max(1, Math.round(h));
-    wide = Wd / Hd > 1.15;
-    camera.aspect = Wd / Hd;
-    if (wide) camera.setViewOffset(Wd, Hd, -Wd * 0.15, 0, Wd, Hd); else camera.setViewOffset(Wd, Hd, 0, -Hd * 0.12, Wd, Hd);
-    camera.updateProjectionMatrix();
     renderer.setSize(Wd, Hd, false);
-    warpU.uAspect.value = flareU.uAspect.value = Wd / Hd; warpU.uCenter.value.set(wide ? 0.65 : 0.5, wide ? 0.5 : 0.38); flareU.uCenter.value.copy(warpU.uCenter.value);
-    if (composer) { composer.setPixelRatio(dpr); composer.setSize(Wd, Hd); post.uniforms.uCenter.value.set(wide ? 0.65 : 0.5, wide ? 0.5 : 0.38); }
+    if (composer) { composer.setPixelRatio(dpr); composer.setSize(Wd,Hd); }
+    composeShot();
     if (!running && ready) frame(0);
   }
 
+  function composeShot(returning=0) {
+    wide = Wd>=900 && Wd/Hd>1.15;
+    const centered = preview || hero.classList.contains('map-on') || document.body.classList.contains('cinema');
+    const scale = centered ? returning : 1;
+    const cx = .5 + (wide ? .19 : 0)*scale;
+    const cy = .5 + (wide ? .044 : .19)*scale;
+    camera.setViewOffset(Wd,Hd,Wd*(.5-cx),Hd*(cy-.5),Wd,Hd);
+    flareU.uAspect.value = Wd / Hd;
+    renderer.getDrawingBufferSize(warpU.uSize.value);
+    warpU.uCenter.value.set(cx,cy); flareU.uCenter.value.copy(warpU.uCenter.value);
+    if (post) post.uniforms.uCenter.value.copy(warpU.uCenter.value);
+  }
+
   window.__scene = {
-    setMatch(ids) { matchIds = ids && ids.length ? ids : null; SITES.forEach((x, i) => { if (stripBtns[i]) stripBtns[i].classList.toggle('dim', !allowed(i)); }); if (mapGrp) applyMatch(); },
+    setMatch(ids) {
+      matchIds = ids?.length ? ids : null;
+      stripBtns.forEach((btn,i)=>btn.classList.toggle('dim',!allowed(i)));
+      if (mapGrp) applyMatch();
+      if (segKind==='space' && warpTo<0 && legs[1] && !allowed(legs[1].course)) {
+        disposeGroup(legs.pop().grp);
+        lastCourse=legs[0].course;
+      }
+    },
     openMap,
     focus(id) { const i = SITES.findIndex(x => x.id === id); if (i >= 0) jump(i); },
     jump, camera, goto: gotoLabel,
     advance(sec) { for (let k = 0; k < sec * 60; k++) frame(1 / 60, true); frame(0); },
-    info() { const tr = legs[0].space, q = trackAt(tr, s); return { seg: segKind, lab: segKind === 'warp' ? 'WARP' : tr.LAB[q.lo], course: legs[0].course, planet: legs[0].pt.name, entry: legs[0].entry, s: Math.round(s), len: Math.round(tr.len), k: +lastK.toFixed(3) }; },
+    info() { const tr = legs[0].space, q = trackAt(tr, s); return { seg: segKind, lab: segKind === 'warp' ? 'WARP' : segKind==='map'?'MAP':tr.LAB[q.lo], course: legs[0].course, planet: legs[0].pt.name, entry: legs[0].entry, s: Math.round(s), len: Math.round(tr.len), k: +lastK.toFixed(3) }; },
     tick(dt) { frame(dt, true); },
     pause() { if (!paused && pauseBtn) pauseBtn.click(); }, play() { if (paused && pauseBtn) pauseBtn.click(); }
   };
@@ -1009,14 +1055,14 @@ function start() {
   // ================= frame =================
   let keepFov = false, lastK = 0;
   const LOOK_COS = Math.cos(50 * Math.PI / 180);
-  let t = 0, firstFrame = true, ro = 0, fps = 0, fpsAcc = 0, fpsN = 0, lastChip = '', lastActive = -1, cardOn = false, wTwist = 1;
+  let t=0, firstFrame=true, ro=0, lastChip='', lastActive=-1, wTwist=1;
   function frame(dt, noRender) {
     t += dt; uTime.value = t;
-    if (segKind === 'warp') { warpT += dt; if (warpT >= WARP_DUR && legs[1]) exitWarp(); }
+    if (segKind === 'warp') { warpT += dt; if (warpT >= duration && legs[1]) exitWarp(); }
     if (segKind === 'map') {
       mapT += dt; mapIdle += dt; if (mapLeave >= 0) mapLeave += dt;
       if (mapIdle > 45) closeMap();
-      if (mapLeave >= 0.7) { hero.classList.remove('map-on'); if (mapBtn) { mapBtn.textContent = '◎ 星图'; mapBtn.classList.remove('on'); } enterWarp(); }
+      if (mapLeave >= 0.7) { hero.classList.remove('map-on'); composeShot(); if (mapBtn) { mapBtn.querySelector('span').textContent = '星图'; mapBtn.classList.remove('on'); } enterWarp(); }
     }
     const leg = legs[0], tr = leg.space;
     // kIn: closing into hyperspace near the end of a leg (or after a station click); kOut: opening out of it at the start
@@ -1025,12 +1071,14 @@ function start() {
       legT += dt;
       if (pendingNext && legT > EXIT_DUR + 0.8) { pendingNext = false; ensureNext(); }
       const boost = forceT >= 0 ? 1 + 2.5 * smoothstep01(forceT, 0, FORCE_DUR) : 1;
-      const spdT = trackProp(tr, s, 'spd') * boost;
-      speed += (spdT - speed) * Math.min(1, dt * 1.8); if (snap) speed = spdT;
+      let spdT = trackProp(tr, s, 'spd') * boost;
+      const dive=leg.entry==='VORTEX' && tr.len-s<1020 && forceT<0;
+      if (dive) spdT=100+600*(1-(tr.len-s)/1020)**2;
+      speed += (spdT - speed) * Math.min(1, dt * 1.8); if (snap || dive) speed = spdT;
       if (!REDUCE) s += speed * dt;
       if (forceT >= 0) forceT += dt;
-      const tEnd = (tr.len - s) / Math.max(speed, 1), lead = leg.entry === 'HYPER' ? 1.9 : leg.entry === 'VORTEX' ? 0.8 : 0;
-      if (lead) kIn = clamp01(1 - tEnd / lead);
+      const tEnd = (tr.len - s) / Math.max(speed, 1), lead = leg.entry === 'HYPER' ? 1.9 : leg.entry === 'VORTEX' ? 1.08 : 0;
+      if (lead) kIn = dive ? clamp01(1-(tr.len-s)/350) : clamp01(1 - tEnd / lead);
       if (forceT >= 0) kIn = Math.max(kIn, clamp01(forceT / FORCE_DUR));
       kOut = 1 - smoothstep01(legT, 0, EXIT_DUR);
       if (kIn > 0.001) wTwist = leg.twist;
@@ -1040,12 +1088,28 @@ function start() {
     const inWarp = segKind === 'warp', inMap = segKind === 'map';
     const k = REDUCE ? 0 : inWarp ? 1 : inMap ? Math.max(1 - smoothstep01(mapT, 0, 0.9), clamp01(mapLeave / 0.7)) : Math.max(smoothstep01(kIn, 0, 1), kOut);
     if (mapGrp) mapGrp.visible = inMap;
+    const left=Math.max(0,tr.len-s);
+    const approaching=!REDUCE && !inMap && !inWarp && leg.entry==='VORTEX' && forceT<0;
+    const plunge=approaching ? 1-smoothstep01(left,60,935) : 0;
+    const exiting=kOut>0 || (inMap && mapLeave<0);
+    const phase=inWarp ? clamp01(warpT/duration) : exiting ? 1 : 0;
+    const rush=REDUCE ? 0 : inMap ? k*.25 : inWarp ? 1 :
+      Math.max(plunge**2,kIn,legT<EXIT_DUR ? 1-smoothstep01(legT,.18,EXIT_DUR) : 0);
+    const flash=inWarp ? .85*Math.exp(-warpT*6)+.44*smoothstep01(phase,.91,1)
+      : inMap ? 0 : exiting ? .44*Math.exp(-legT*3.) : .85*smoothstep01(kIn,.69,1);
+    if (preview && !inWarp && (inMap || (legT>3.3 && legT<4.5))) endPreview();
+    else if(preview && !inWarp && legT>2.25 && legT<3.4) composeShot(smoothstep01(legT,2.25,3.3));
+    // The current system can stop rendering once the passage fills the viewport.
+    leg.grp.visible=!inWarp && !inMap;
+    sky.visible=!inWarp;
 
     // camera pose along the track (held still while hyperspace covers the view)
     let rollT = 0;
     if (inMap) {
-      if (!dragging) mapAz += dt * 0.03;
-      mapGrp.rotation.y += dt * 0.008;
+      if (!dragging && mapIdle>4 && !overlay.matches(':hover, :focus-within')) {
+        mapAz += dt*.03;
+        mapGrp.rotation.y += dt*.008;
+      }
       pos.set(Math.cos(mapAz) * Math.cos(mapEl), Math.sin(mapEl), Math.sin(mapAz) * Math.cos(mapEl)).multiplyScalar(PHONE ? 9200 : 6000).add(MAPC);
       look.copy(MAPC); upv.copy(UP);
     } else if (!inWarp) {
@@ -1053,7 +1117,7 @@ function start() {
       const la = MathUtils.clamp(speed * 0.35, 18, 90);
       trackPoint(tr, s + la, look);
       const wP = trackProp(tr, s, 'wP'), wG = trackProp(tr, s, 'wG');
-      if (wP > 0.001) look.lerp(leg.C, wP);
+      if (wP > 0.001) look.lerp(v1.subVectors(leg.C,pos).setLength(la).add(pos), wP);
       if (wG > 0.001) look.lerp(leg.G1, wG);
       // never look more than ~50° away from the direction of flight (looking back reads as flying backwards)
       v2.subVectors(v1.copy(trackPoint(tr, s + la, v3)), pos).normalize(); v1.subVectors(look, pos);
@@ -1065,7 +1129,7 @@ function start() {
       trackPoint(tr, s + 25, v2);
       fwd.subVectors(look, pos).normalize();
       const right = v1.crossVectors(fwd, upv).normalize();
-      rollT = MathUtils.clamp(-v2.sub(pos).normalize().dot(right) * 0.9, -0.45, 0.45);
+      rollT = MathUtils.clamp(-v2.sub(pos).normalize().dot(right) * .26, -.19, .19);
     }
     m4.lookAt(pos, look, upv); qT.setFromRotationMatrix(m4);
     roll += (rollT - roll) * Math.min(1, dt * 2.5); if (snap) roll = rollT;
@@ -1073,12 +1137,21 @@ function start() {
     if (snap) qC.copy(qT); else if (dt) qC.slerp(qT, 1 - Math.exp(-dt * 3.2));
     camera.position.copy(pos); camera.quaternion.copy(qC);
     if (!dragging) { const kk = Math.pow(0.1, dt); lookYaw *= kk; lookPitch *= kk; }
-    const shake = REDUCE || inMap ? 0 : (inWarp ? 0.004 : 0.0015 + 0.003 * clamp01((speed - 90) / 160));
+    if (approaching) camera.rotateZ(leg.twist*.32*plunge);
+    const shake = REDUCE || inMap ? 0 : (inWarp ? 0.004 : .0025 * clamp01((speed - 140) / 260));
     camera.rotateY(-lookYaw + (Math.sin(t * 17.3) + Math.sin(t * 9.1)) * shake);
     camera.rotateX(-lookPitch + (Math.sin(t * 13.7 + 1.1) + Math.sin(t * 6.3)) * shake);
-    const fovT = inMap ? (PHONE ? 62 : 50) : (PHONE ? 68 : 58) + clamp01((speed - 80) / 420) * 30 + k * 10;
-    // the hyperspace overlay is scaled by the fov, so hand-overs ease it instead of snapping (no jump while covered)
-    fov += (fovT - fov) * Math.min(1, dt * 2.5); if (snap && !keepFov) fov = fovT; keepFov = false; lastK = k;
+    const base=wide?44:69;
+    let fovT=inMap?(PHONE?62:50):base+clamp01((speed-65)/340)*29;
+    if (approaching && left<1020) {
+      const pull=smoothstep01(1020-left,0,570);
+      fovT=MathUtils.lerp(fovT,base-8+10*plunge,pull);
+    }
+    const throat=(wide?87:100)+9*Math.sin(phase*Math.PI*2)+8*flash;
+    fovT=MathUtils.lerp(fovT,throat,k);
+    fov+=(fovT-fov)*(1-Math.exp(-dt*(3+9*rush)));
+    if(snap && !keepFov) fov=fovT;
+    keepFov=false; lastK=k;
     camera.fov = fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     if (snap || !dt) vel.set(0, 0, 0); else vel.subVectors(pos, prev).divideScalar(dt);
     if (vel.length() > 3000) vel.set(0, 0, 0); // the hand-over between systems
@@ -1088,31 +1161,33 @@ function start() {
     // the terrain patch and cloud decks only exist near the surface (from afar they would show as a patch)
     if (leg.terrain) { const low = !inWarp && !inMap && pos.distanceTo(leg.C) - leg.R < 210; leg.terrain.visible = low; leg.clouds.forEach(c => { c.visible = low; }); }
     if (leg.spinners) for (const [m, w] of leg.spinners) m.rotateZ(w * dt);
+    if (leg.lens) {
+      const fade=1-smoothstep01(tr.len-s,1050,1700);
+      leg.lens.visible=fade>0;
+      if(leg.debris) leg.debris.visible=fade>0 && left>120;
+      leg.lens.material.uniforms.uFade.value=fade;
+    }
     for (const vm of leg.vols) vm.worldToLocal(vm.material.uniforms.uCamL.value.copy(camera.position));
     // environment follows the camera
     sky.position.copy(camera.position);
     sunLight.position.copy(camera.position).addScaledVector(leg.sun, 1000); sunLight.target.position.copy(camera.position);
     sunGlow.position.copy(camera.position).addScaledVector(leg.sun, 15000); sunCore.position.copy(sunGlow.position);
     sunGlow.visible = sunCore.visible = k < 0.98 && !inMap;
-    starPts.uniforms.uCam.value.copy(camera.position); starPts.uniforms.uA.value = 1 - k;
+    const air = leg.terrain && !inMap && !inWarp ? 1-smoothstep01(pos.distanceTo(leg.C)-leg.R,14,124) : 0;
+    sky.material.uniforms.uAir.value=air;
+    sky.material.uniforms.uUp.value.subVectors(camera.position,leg.C).normalize();
+    starPts.uniforms.uCam.value.copy(camera.position);
+    starPts.uniforms.uA.value=(1-k)*(1-air);
     dust.uniforms.uCam.value.copy(camera.position);
     const vlen = vel.length();
     dust.uniforms.uDir.value.copy(vlen > 1 ? v1.copy(vel).normalize() : fwd);
     dust.uniforms.uLen.value = MathUtils.clamp(vlen * 0.06, 0, 120);
-    const skyU = sky.material.uniforms; skyU.uA.value.copy(hueShift(leg.col, 0.1, 0.6, 0.33)); skyU.uB.value.copy(hueShift(leg.col, 0.45, 0.6, 0.42));
-    // hyperspace overlay
-    warpQuad.visible = k > 0.003;
-    if (warpQuad.visible) {
-      warpU.uK.value = k; warpU.uTwist.value = wTwist; warpU.uTan.value = Math.tan(fov * Math.PI / 360);
-      warpU.uTravel.value += dt * (0.8 + 12 * k * k);
-      warpU.uRoll.value += dt * 0.4 * wTwist * k * k;
-      const bv = smoothstep01(k, 0.75, 1) * 0.14;
-      warpU.uBend.value.set(Math.sin(t * 0.55) * bv, Math.sin(t * 0.41 + 1.3) * bv * 0.7);
-      if (inWarp && legs[1]) { const u = smoothstep01(warpT, 0.3, WARP_DUR - 0.3); warpU.uC1.value.copy(leg.vc1).lerp(legs[1].vc1, u); warpU.uC2.value.copy(leg.vc2).lerp(legs[1].vc2, u); }
-      else { warpU.uC1.value.copy(leg.vc1); warpU.uC2.value.copy(leg.vc2); }
-    }
+    dust.uniforms.uA.value=clamp01((vlen-74)/300)*.55;
+    passage.update(dt,{k,rush,phase,exiting,twist:wTwist,flash,
+      aimX:lookYaw*.18+Math.sin(31*t)*.007*flash,
+      aimY:-lookPitch*.22+Math.sin(22*t)*.009*flash});
     // through a black hole: darkness first, then hyperspace fades in
-    blackU.value = inWarp && leg.entry === 'HOLE' ? clamp01(1 - warpT / 0.9) : 0; blackQuad.visible = blackU.value > 0.01;
+    blackU.value = inWarp && !manual && leg.entry === 'HOLE' ? clamp01(1 - warpT / .46) : 0; blackQuad.visible = blackU.value > 0.01;
     // lens flare: only while the sun is in view and not hidden behind the planet
     let fl = 0;
     if (k < 0.99 && !inMap && fwd.dot(leg.sun) > 0.1) {
@@ -1125,38 +1200,32 @@ function start() {
       }
     }
     flareU.uI.value = fl; flareQuad.visible = fl > 0.01;
-    if (post) { speedFx += (clamp01((speed - 120) / 500) * 0.9 + (inWarp ? 0.2 : 0) - speedFx) * Math.min(1, (dt || 1) * 4); post.uniforms.uSpeed.value = REDUCE ? 0 : speedFx; post.uniforms.uT.value = t; }
+    if (post) {
+      const blur=inWarp ? .23+.86*flash : .42*clamp01((speed-140)/480)+.8*flash;
+      speedFx+=(blur-speedFx)*Math.min(1,(dt||1)*9);
+      post.uniforms.uSpeed.value=REDUCE?0:speedFx;
+      post.uniforms.uT.value=t;
+    }
 
     // HUD
     const q = trackAt(tr, s), lab = inWarp ? 'WARP' : inMap ? 'MAP' : tr.LAB[q.lo];
-    const showCard = !inWarp && !inMap && k < 0.25 && ['LIMB', 'RING', 'ENTRY', 'LOW', 'ORBIT'].includes(lab);
-    if (cardOn !== showCard) { cardOn = showCard; card.classList.toggle('on', showCard); }
+    const ringHeight = leg.ringN ? v1.subVectors(pos,leg.C).dot(leg.ringN) : Infinity;
+    if (!noRender) sound.frame(dt,leg,lab,tr.len-s,speed,ringHeight,forceT>=0 && forceTo==='leg',k,phase,manual);
     if ((ro += dt) > 0.1 || !dt) {
       ro = 0;
       const ahead = (inWarp || forceT >= 0 || ['VORTEX', 'HOLE', 'JUMP'].includes(lab)) && legs[1];
       const ci = ahead ? legs[1].course : leg.course, site = SITES[ci];
-      if (SITES[leg.course] && card.dataset.ci !== String(leg.k)) {
-        card.dataset.ci = String(leg.k); card.style.setProperty('--c', COLORS[leg.course % COLORS.length]);
-        const st = SITES[leg.course];
-        card.querySelector('.k').textContent = 'DESTINATION · ' + String(leg.course + 1).padStart(2, '0') + ' · ' + leg.pt.name;
-        card.querySelector('b').textContent = st.title;
-        card.querySelector('em').textContent = (st.chapters.length ? st.chapters.length + ' 页 · ' : '') + '点击查看课程';
-        card.onclick = () => pickCourse(leg.course);
-      }
-      const label = warpTo >= 0 && !inWarp ? '⟫ JUMP · 跃迁前往' : (LABELS[lab] || '');
-      const ct = label + ci;
-      if (inMap && chip && lastChip !== 'MAP') {
-        lastChip = 'MAP'; chip.hidden = false; chip.style.setProperty('--c', '#38e8ff');
-        chip.innerHTML = '<span class="k"></span><b></b>'; chip.querySelector('.k').textContent = LABELS.MAP; chip.querySelector('b').textContent = '点选星系跃迁 · 拖动旋转'; chip.onclick = null;
-      } else if (!inMap && chip && site && ct !== lastChip) {
-        lastChip = ct; chip.hidden = false; chip.style.setProperty('--c', COLORS[ci % COLORS.length]);
-        chip.innerHTML = '<span class="k"></span><b></b>';
-        chip.querySelector('.k').textContent = label;
-        chip.querySelector('b').textContent = (ahead ? '下一站 ' : '') + String(ci + 1).padStart(2, '0') + '  ' + site.title;
-        chip.onclick = () => pickCourse(ci);
+      const label = warpTo >= 0 && !inWarp ? '准备跃迁' : LABELS[lab];
+      if (chip && site && lastChip!==label+ci) {
+        lastChip=label+ci;
+        chip.hidden=false;
+        chip.innerHTML='<span class="k"></span><b></b>';
+        chip.querySelector('.k').textContent=inMap ? '星图' : String(ci+1).padStart(2,'0')+'  /  '+label;
+        chip.querySelector('b').textContent=inMap?'返回巡航':site.title;
+        chip.onclick=inMap?openMap:()=>pickCourse(ci);
       }
       if (lastActive !== leg.course) { if (stripBtns[lastActive]) stripBtns[lastActive].classList.remove('on'); if (stripBtns[leg.course]) stripBtns[leg.course].classList.add('on'); lastActive = leg.course; }
-      if (readout) readout.textContent = 'SPD ' + String(Math.round(speed * 10)).padStart(4, '0') + ' km/s  ALT ' + (!inWarp && !inMap ? String(Math.max(0, Math.round(pos.distanceTo(leg.C) - leg.R))).padStart(4, '0') : '----') + '  FPS ' + fps;
+      if(readout) readout.textContent=String(Math.round(speed*10)).padStart(4,'0')+' KM/S';
     }
     if (noRender) return;
     // star map labels follow their systems on screen
@@ -1164,11 +1233,24 @@ function start() {
       mapGrp.updateMatrixWorld();
       const here = mapNodes[leg.course];
       if (here) { mapShip.position.copy(here.node.position); mapShip.scale.setScalar(520 + 90 * Math.sin(t * 3)); mapShip.material.opacity = 0.5 + 0.3 * Math.sin(t * 3); }
+      const occupied = [];
       mapNodes.forEach((m, i) => {
         v1.copy(m.top).applyMatrix4(m.node.matrixWorld).project(camera);
-        const vis = v1.z < 1 && Math.abs(v1.x) < 1.05 && Math.abs(v1.y) < 1.05 && k < 0.6;
+        const vis = k < .6;
         m.lab.style.visibility = vis ? 'visible' : 'hidden';
-        if (vis) m.lab.style.transform = 'translate(' + ((v1.x * 0.5 + 0.5) * Wd).toFixed(1) + 'px,' + ((0.5 - v1.y * 0.5) * Hd).toFixed(1) + 'px) translate(-50%,-100%)';
+        if (vis) {
+          const dx=wide?144:78, dy=wide?76:35;
+          const x=MathUtils.clamp((v1.x*.5+.5)*Wd,dx/2+5,Wd-dx/2-5);
+          const top=wide?158:120, bottom=Hd-(wide?158:170);
+          const y=MathUtils.clamp((.5-v1.y*.5)*Hd,top,bottom);
+          let py=y;
+          for (let j=1;j<2*mapNodes.length;j++){
+            if (!occupied.some(p=>Math.abs(p.x-x)<dx && Math.abs(p.y-py)<dy)) break;
+            py=MathUtils.clamp(y+(j%2?-1:1)*Math.ceil(j/2)*dy,top,bottom);
+          }
+          occupied.push({x,y:py});
+          m.lab.style.transform='translate('+x.toFixed(1)+'px,'+py.toFixed(1)+'px) translate(-50%,-100%)';
+        }
         m.lab.classList.toggle('here', i === leg.course);
       });
     }
@@ -1183,29 +1265,39 @@ function start() {
     raf = requestAnimationFrame(loop);
     timer.update(now);
     const dt = MathUtils.clamp(timer.getDelta(), 0, 0.05); // the first delta after timer.reset() can be negative
-    fpsAcc += dt; fpsN++; if (fpsAcc > 0.5) { fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
     if (frames < 90) {
       frames++; const ms = now - last; last = now; if (frames > 10) slowSum += ms;
-      if (frames === 90 && slowSum / 80 > 30) { if (composer) { composer = null; post = null; } dpr = 1; renderer.setPixelRatio(1); renderer.setSize(Wd, Hd, false); }
+      if (frames === 90 && slowSum / 80 > 30) {
+        if (composer) {
+          composer.passes.forEach(pass=>pass.dispose());
+          composer.dispose();
+          composer = post = null;
+        }
+        dpr=1;
+        renderer.setPixelRatio(1);
+        renderer.setSize(Wd,Hd,false);
+        starPts.uniforms.uPR.value=galMat.uniforms.uPR.value=1;
+        renderer.getDrawingBufferSize(warpU.uSize.value);
+      }
     }
     frame(dt);
   }
-  function play() { if (running || REDUCE || paused || !ready) return; running = true; timer.reset(); last = performance.now(); raf = requestAnimationFrame(loop); }
-  function stop() { running = false; cancelAnimationFrame(raf); }
-  if (REDUCE) { const j = Math.max(...['LIMB', 'RING', 'LOW', 'ORBIT'].map(l => legs[0].space.LAB.indexOf(l))); s = j >= 0 ? legs[0].space.S[j] : 0; }
+  function play() { if (running || REDUCE || paused || !ready) return; running = true; sound.run(true); timer.reset(); last = performance.now(); raf = requestAnimationFrame(loop); }
+  function stop() { running = false; sound.run(false); cancelAnimationFrame(raf); }
+
   new IntersectionObserver(es => { visible = es[0].isIntersecting; visible && !document.hidden ? play() : stop(); }).observe(hero);
   document.addEventListener('visibilitychange', () => { visible && !document.hidden ? play() : stop(); });
   new ResizeObserver(es => { const c = es[0].contentRect; resize(c.width, c.height); }).observe(hero);
   // compile every shader up front (for the composer's half-float target when post-processing is on);
   // a throwaway group holds one object per material kind so later legs never compile anything mid-flight
-  warpQuad.visible = true; flareQuad.visible = true;
+  passage.group.visible = true; flareQuad.visible = true;
   const warmGrp = new Group(); scene.add(warmGrp);
   {
     const tg = new BufferGeometry(); tg.setAttribute('position', new BufferAttribute(new Float32Array(9), 3)); tg.setAttribute('aEdge', new BufferAttribute(new Float32Array(3), 1));
     tg.setAttribute('aPh', new BufferAttribute(new Float32Array(3), 1)); tg.setAttribute('color', new BufferAttribute(new Float32Array(9), 3));
     const box = new BoxGeometry(1, 1, 1), sph = new SphereGeometry(1, 8, 6);
     [planetBase, atmoBase, ringBase, hullBase, diskBase, volBase, nebBase].forEach(m => warmGrp.add(new Mesh(box, m)));
-    warmGrp.add(new Points(tg, inflowBase)); warmGrp.add(new Points(tg, galMat)); warmGrp.add(new LineSegments(tg, gridMat)); warmGrp.add(new Line(tg, routeMat)); warmGrp.add(new LineSegments(tg, beamMat)); warmGrp.add(new Sprite(new SpriteMaterial({ map: GLOW, transparent: true, blending: AdditiveBlending, depthWrite: false })));
+    warmGrp.add(new Points(tg, galMat)); warmGrp.add(new LineSegments(tg, gridMat)); warmGrp.add(new Line(tg, routeMat)); warmGrp.add(new LineSegments(tg, beamMat)); warmGrp.add(new Sprite(new SpriteMaterial({ map: GLOW, transparent: true, blending: AdditiveBlending, depthWrite: false })));
     [terrainBase, cloudBase].forEach(m => warmGrp.add(new Mesh(tg, m)));
     const r1 = new InstancedMesh(ROCK_GEOS[0], rockMat, 1); r1.setMatrixAt(0, new Matrix4()); r1.setColorAt(0, new Color()); warmGrp.add(r1);
     warmGrp.add(new Mesh(sph, new MeshBasicMaterial({ color: 0x000000, side: DoubleSide })));
@@ -1214,7 +1306,13 @@ function start() {
     warmGrp.position.copy(camera.position).add(new Vector3(0, 0, -50));
     warmGrp.traverse(o => { o.frustumCulled = false; });
   }
-  const begin = () => { scene.remove(warmGrp); ready = true; frame(0); if (visible && !document.hidden) play(); };
+  const begin = () => {
+    scene.remove(warmGrp);
+    resize(hero.clientWidth,hero.clientHeight);
+    ready=true;
+    frame(0);
+    if (visible && !document.hidden) play();
+  };
   if (composer) renderer.setRenderTarget(composer.renderTarget1);
   const compiles = [renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve()];
   if (composer) renderer.setRenderTarget(null);
