@@ -64,7 +64,7 @@ const LABELS = {
   VORTEX:'接近虫洞', RING:'星环巡航', ENTRY:'进入大气层', LOW:'低空飞行', CLIMB:'爬升', HOLE:'黑洞视界'
 };
 const SHORT = {cet6:'英语六级',complex:'复变函数',physics:'大学物理',analog:'模拟电子',
-  'marxism-notes':'马原', 'svd-lecture':'SVD', 'isar-notes':'ISAR'};
+  'marxism-notes':'马原', 'isar-notes':'ISAR', probability:'概率统计'};
 
 function canvasTex(draw, size = 128) {
   const c = document.createElement('canvas'); c.width = c.height = size;

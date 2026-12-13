@@ -108,7 +108,33 @@
 | 综述 | [知识图谱与技术演进](https://allecshi.github.io/isar-notes/#s1) |
 | 实践 | [复现与实验计划](https://allecshi.github.io/isar-notes/#lab) |
 
+## [概率论与数理统计 B](https://allecshi.github.io/previews/probability/)
+
+期末自学讲义 · 第四版教材配套　·　[GitHub 仓库](https://github.com/AllecShi/AllecShi.github.io/tree/main/previews/probability)
+
+从微积分预备课到参数估计与假设检验。按知识点查找 103 个真题单元，配有公式、分布表和五套 120 分钟计时试卷，交卷后可逐题对照解法。
+
+| 章节 | 页面 |
+|---|---|
+| 预备课 | [微积分与读题](https://allecshi.github.io/previews/probability/ch0.html) |
+| 第 1 章 | [随机事件与概率](https://allecshi.github.io/previews/probability/ch1.html) |
+| 第 2 章 | [随机变量及其分布](https://allecshi.github.io/previews/probability/ch2.html) |
+| 第 3 章 | [多维随机变量](https://allecshi.github.io/previews/probability/ch3.html) |
+| 第 4 章 | [期望、方差与相关](https://allecshi.github.io/previews/probability/ch4.html) |
+| 第 5 章 | [极限定理](https://allecshi.github.io/previews/probability/ch5.html) |
+| 第 6 章 | [样本与抽样分布](https://allecshi.github.io/previews/probability/ch6.html) |
+| 第 7 章 | [参数估计](https://allecshi.github.io/previews/probability/ch7.html) |
+| 第 8 章 | [假设检验](https://allecshi.github.io/previews/probability/ch8.html) |
+| 真题 | [真题逐题索引](https://allecshi.github.io/previews/probability/map.html) |
+| 速查 | [公式与查表](https://allecshi.github.io/previews/probability/table.html) |
+| 试卷 1 | [2020–21 第一学期 B 卷](https://allecshi.github.io/previews/probability/exam1.html) |
+| 试卷 2 | [2023–24 第一学期 A 卷](https://allecshi.github.io/previews/probability/exam2.html) |
+| 试卷 3 | [2024–25 第二学期 A 卷](https://allecshi.github.io/previews/probability/exam3.html) |
+| 试卷 4 | [2024–25 第二学期 B 卷](https://allecshi.github.io/previews/probability/exam4.html) |
+| 试卷 5 | [2025–26 第一学期 B 卷](https://allecshi.github.io/previews/probability/exam5.html) |
+
 ## 维护方式
+- 概率论与数理统计 B 的在线预览位于 previews/probability/。更新时仅同步发布版的 17 个 HTML 页面及其依赖的脚本、样式和公式字体。保留原仓库的访问设置，勿加入原始教材、试卷或答案文件。
 
 - 讲义登记表是 `sites.js`，网页 `index.html` 和本 README 都从它读取。
 - 新增讲义或章节：在 `sites.js` 里加一项，运行 `node build.mjs` 重新生成 README，再推送到 `main`。

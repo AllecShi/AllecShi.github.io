@@ -110,6 +110,32 @@ var SITES = [
       {label: '综述', title: '知识图谱与技术演进', file: '#s1'},
       {label: '实践', title: '复现与实验计划',     file: '#lab'}
     ]
+  },
+  {
+    id: 'probability',
+    title: '概率论与数理统计 B',
+    sub: '期末自学讲义 · 第四版教材配套',
+    url: 'https://allecshi.github.io/previews/probability/',
+    repo: 'https://github.com/AllecShi/AllecShi.github.io/tree/main/previews/probability',
+    desc: '从微积分预备课到参数估计与假设检验。按知识点查找 103 个真题单元，配有公式、分布表和五套 120 分钟计时试卷，交卷后可逐题对照解法。',
+    chapters: [
+      {label: '预备课', title: '微积分与读题', file: 'ch0.html'},
+      {label: '第 1 章', title: '随机事件与概率', file: 'ch1.html'},
+      {label: '第 2 章', title: '随机变量及其分布', file: 'ch2.html'},
+      {label: '第 3 章', title: '多维随机变量', file: 'ch3.html'},
+      {label: '第 4 章', title: '期望、方差与相关', file: 'ch4.html'},
+      {label: '第 5 章', title: '极限定理', file: 'ch5.html'},
+      {label: '第 6 章', title: '样本与抽样分布', file: 'ch6.html'},
+      {label: '第 7 章', title: '参数估计', file: 'ch7.html'},
+      {label: '第 8 章', title: '假设检验', file: 'ch8.html'},
+      {label: '真题', title: '真题逐题索引', file: 'map.html'},
+      {label: '速查', title: '公式与查表', file: 'table.html'},
+      {label: '试卷 1', title: '2020–21 第一学期 B 卷', file: 'exam1.html'},
+      {label: '试卷 2', title: '2023–24 第一学期 A 卷', file: 'exam2.html'},
+      {label: '试卷 3', title: '2024–25 第二学期 A 卷', file: 'exam3.html'},
+      {label: '试卷 4', title: '2024–25 第二学期 B 卷', file: 'exam4.html'},
+      {label: '试卷 5', title: '2025–26 第一学期 B 卷', file: 'exam5.html'}
+    ]
   }
 ];
 if (typeof module !== 'undefined') module.exports = SITES;
