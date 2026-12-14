@@ -93,6 +93,43 @@ function bindSliders(ids, fmt, cb){
 }
 
 /* ===== Page init: nav, toc, widgets, KaTeX ===== */
+// Each public page already contains MathML. Enhance it only if the
+// typesetter, stylesheet and fonts are usable. Keep originals for recovery.
+function enhanceMath(){
+  var originals = new Map(), failed = false;
+  function fallback(){
+    if (failed) return;
+    failed = true;
+    window.nativeMathOnly = true;
+    originals.forEach(function(original, el){ el.replaceWith(original); });
+    originals.clear();
+    document.querySelectorAll('.lab input').forEach(function(r){ if (r.oninput) r.oninput(); });
+  }
+  var first = document.querySelector('.native-math');
+  if (!first) return;
+  var test = document.createElement('span');
+  test.className = 'katex-mathml';
+  first.appendChild(test);
+  var ready = getComputedStyle(test).position === 'absolute';
+  test.remove();
+  if (!ready || !window.katex) return fallback();
+  if (document.fonts) document.fonts.addEventListener('loadingerror', function(e){
+    if (e.fontfaces.some(function(f){ return /^KaTeX_/.test(f.family); })) fallback();
+  });
+  document.querySelectorAll('.native-math').forEach(function(original){
+    var source = original.querySelector('annotation');
+    if (!source || failed) return;
+    var block = original.querySelector('math').getAttribute('display') === 'block';
+    var tmp = document.createElement('span');
+    try {
+      katex.render(source.textContent, tmp, {displayMode:block, throwOnError:true, strict:false});
+      var el = tmp.firstElementChild;
+      originals.set(el, original);
+      original.replaceWith(el);
+    } catch(e){ fallback(); }
+  });
+}
+
 function initPage(chNum){
   // loose text / inline tags directly inside a figure panel -> one block, so the wide two-column grid keeps them together
   document.querySelectorAll('article .panel').forEach(function(p){
@@ -230,6 +267,7 @@ function initPage(chNum){
       else { b.classList.add('wrong'); hint.hidden = false; hint.textContent = '✗ 不对，再想想。' + (q.dataset.hint || '回到上面对应的图看看。'); if (ex) ex.hidden = true; } }; });
   });
   // KaTeX
+  enhanceMath();
   if (window.renderMathInElement){
     renderMathInElement(document.body, {delimiters:[{left:'\\[', right:'\\]', display:true}, {left:'\\(', right:'\\)', display:false}], throwOnError:false, strict:false,
       ignoredTags:['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'svg']});

@@ -49,7 +49,10 @@ if($('#search')){
  $('#search').oninput=$('#topic').onchange=$('#paper').onchange=update
  $('#reset').onclick=()=>{$('#search').value=$('#topic').value=$('#paper').value='';update()};update()
 }
-function draw(el,d){el.innerHTML=katex.renderToString(d,{throwOnError:true})}
+function draw(el,d){
+ if(window.katex&&!window.nativeMathOnly)el.innerHTML=katex.renderToString(d,{throwOnError:true})
+ else el.textContent=d.replaceAll('\\quad',' ').replaceAll('\\mid','|').replaceAll('\\le','≤').replaceAll('\\ ',' ')
+}
 all('.lab').forEach(l=>{
  const r=l.querySelector('input'),out=l.querySelector('output'),svg=l.querySelector('svg'),g=l.dataset.kind
  r.oninput=()=>{
