@@ -252,7 +252,7 @@ var SITE_COLORS = ['#f3cc91','#92bde4','#b2d9c7','#e8b190','#c6b9ec','#e8c49d','
 
   // load the 3D scene after first paint so it never blocks the catalog
   function loadScene(){
-    var s = document.createElement('script'); s.src = 'assets/scene.js?v=2026-12-15.1'; s.async = true; document.body.appendChild(s);
+    var s = document.createElement('script'); s.src = 'assets/scene.js?v=2026-12-15.2'; s.async = true; document.body.appendChild(s);
   }
   if (document.readyState === 'complete') setTimeout(loadScene, 0); else window.addEventListener('load', function(){ setTimeout(loadScene, 0); });
 })();

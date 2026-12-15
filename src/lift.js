@@ -1,3 +1,4 @@
+import { shipyard } from './station.js';
 import {
   Scene, Group, PerspectiveCamera, Vector3, Color, CanvasTexture, Object3D, InstancedMesh, Mesh, Points,
   BufferGeometry, Float32BufferAttribute, BoxGeometry, PlaneGeometry, CylinderGeometry,
@@ -46,10 +47,6 @@ const metalFS = `${haze}
     float side=dot(N,normalize(vec3(-.66,.31,-.58)));
     float edge=pow(1.-abs(dot(V,N)),3.);
     vec3 base=albedo*(.52+.59*grime)*plate;
-    #ifdef ORBIT
-      vec3 col=base*(vec3(.052,.084,.15)+vec3(1.55,1.08,.71)*max(0.,dot(N,normalize(vec3(.83,.36,-.33)))));
-      col+=vec3(.04,.09,.16)*edge;
-    #else
       float snow=smoothstep(.61,1.25,N.y+grime*.19);
       float patches=n(w.xz*.039)+.38*n(w.xz*.34);
       if(w.y<.2)snow*=.35+.65*smoothstep(.35,.93,patches);
@@ -71,11 +68,8 @@ const metalFS = `${haze}
       // A row of recessed amber work lamps in the ice channel.
       float pool=length(vec2(abs(w.x)-4.5,mod(w.z+8.,16.)-8.));
       col+=vec3(1.,.31,.065)*(.14+.74*grime)*exp(-pool*.84-abs(w.y)*.69);
-    #endif
     if(max(albedo.r,albedo.b)>1.) col=albedo;
-    #ifndef ORBIT
-      col=fog(col,w);
-    #endif
+    col=fog(col,w);
     gl_FragColor=vec4(col,1.);
     ${TAIL}
   }`;
@@ -83,10 +77,10 @@ const metalFS = `${haze}
 const white=[2.2,3.4,5.4], amber=[6,1.87,.37], beacon=[7,.23,.03];
 const steel=0x687482, trim=0xa4acb1, iron=0x343b47, black=0x1d2531, rust=0xa95329;
 const up=new Vector3(0,1,0);
-function kit(parent,uniforms,orbit) {
+function kit(parent,uniforms) {
   const batches=new Map(), lights=[], obj=new Object3D();
   const mat=new ShaderMaterial({uniforms,vertexShader:metalVS,fragmentShader:metalFS,
-    defines:orbit?{ORBIT:1}:{},side:DoubleSide});
+    side:DoubleSide});
   const box=new BoxGeometry(), drum=new CylinderGeometry(.5,.5,1,24);
   function add(shape,p,size,color,rotation){
     obj.position.fromArray(p);
@@ -127,7 +121,7 @@ function kit(parent,uniforms,orbit) {
           gl_Position=projectionMatrix*p;
           float k=pixels*radius/max(.01,-p.z);
           gl_PointSize=clamp(18.*k,4.,190.);
-          c=hue*min(1.,k*2.)*${orbit?'1.':'exp(p.z*.0023)'};
+          c=hue*min(1.,k*2.)*exp(p.z*.0023);
         }`,
       fragmentShader:`varying vec3 c;
         void main(){vec2 uv=gl_PointCoord-.5;float r=length(uv);
@@ -140,7 +134,7 @@ function kit(parent,uniforms,orbit) {
 }
 
 function iceport(parent,uniforms,rnd,mobile){
-  const {block,tube,beam,lamp,finish,add}=kit(parent,uniforms,false);
+  const {block,tube,beam,lamp,finish,add}=kit(parent,uniforms);
   // Orthographic contact shadow atlas for the static structures on the ice.
   const canvas=document.createElement('canvas');
   canvas.width=canvas.height=mobile?768:1536;
@@ -337,52 +331,6 @@ function iceport(parent,uniforms,rnd,mobile){
   finish();
 }
 
-// A local coordinate frame keeps metre-size structures precise in orbit.
-function shipyard(parent,uniforms,rnd){
-  const {block,tube,lamp,beam,finish}=kit(parent,uniforms,true);
-  for(let i=-10;i<=10;i++){
-    const y=i*13;
-    block(0,y,0,13,12.7,13,iron);
-    tube(0,y,0,17,10,i%4?steel:rust);
-    for(let j=0;j<16;j++){
-      let a=j*Math.PI/8,x=Math.cos(a),z=Math.sin(a);
-      let c=rnd();
-      block(x*8.6,y,z*8.6,1,11,3, c<.3?iron:trim,[0,-a,0]);
-      for(let k=0;k<4;k++)block(x*9.3,y+2.45*k-4,z*9.3,.7,1+rnd(),2.45,c>.87&&k===2?white:steel,[0,-a,0]);
-      if(j%4===0)lamp(9.7*x,y,9.7*z,.34,j%8?amber:white);
-    }
-    for(let s of [-1,1]){
-      for(let k of [-1,1]){
-        block(s*11,y,k*11,.92,13,.92,steel);
-        beam([s*11,y-6.5,k*11],[s*11,y+6.5,-k*11],.55,trim);
-        beam([s*11,y-6.5,k*11],[-s*11,y+6.5,k*11],.46,iron);
-      }
-      // The port-side service bay is open along the flight path.
-      if(i%4!==0||(i===0&&s===-1))continue;
-      block(s*59,y,0,104,2,3,trim);
-      for(let j=0;j<11;j++){
-        let x=s*(15+j*9);
-        beam([x,y-2,-1],[x+9*s,y+2,-1],.57,steel);
-        block(x,y+2,0,9,.8,1,iron);
-        if(j===10)lamp(x,y+3,1,.86,beacon);
-        for(let k of [-1,1]){
-          block(x,y+k*13,0,8.6,20,.7,0x253961);
-          for(let l=-2;l<=2;l++)block(x,y+k*(13+l*4),.43,8.6,.19,.32,steel);
-          block(x+s*4.21,y+k*13,0,.24,20,1.2,trim);
-        }
-      }
-    }
-  }
-  for(let i=-3;i<=3;i++){
-    const x=-14-3*rnd(),y=i*34;
-    tube(x,y,12,9,29,trim);
-    for(let j=-2;j<=2;j++)tube(x,y+5*j,12,9.7,1.62,iron);
-    block(x,y,6,6,7,13,steel);
-    lamp(x,y,17,.87,amber);
-  }
-  finish();
-}
-
 function mountains(parent,uniforms,mobile,rnd){
   const grid=new PlaneGeometry(6400,6400,mobile?160:320,mobile?160:320);
   grid.rotateX(-Math.PI/2);
@@ -450,9 +398,9 @@ function screen(scene,u,frag,order){
   return mesh;
 }
 
-export function createLift(mobile){
+export function createLift(mobile,renderer){
   const scene=new Scene(),camera=new PerspectiveCamera(60,1,.24,8700);
-  const port=new Group(),station=new Group();
+  const port=new Group(),station=shipyard(renderer,mobile);
   scene.add(camera,port,station);
   let seed=37615;
   const rnd=()=>(seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296;
@@ -460,7 +408,6 @@ export function createLift(mobile){
   iceport(port,u,rnd,mobile);
   mountains(port,u,mobile,rnd);
   squall(port,u,rnd,mobile);
-  shipyard(station,u,rnd);
   screen(scene,u,orbitalSky,-10);
   // Finite cloud bank between the local and orbital frames. The camera
   // crosses the opaque core before changing the origin and length unit.
@@ -496,7 +443,7 @@ export function createLift(mobile){
   function update(t,aspect,pixels){
     u.uTime.value=t;u.aspect.value=camera.aspect=aspect;
     u.pixels.value=pixels;
-    port.visible=t<13.5;station.visible=t>18&&t<30;
+    port.visible=t<13.5;station.visible=t>18&&t<29.5;
     veil.visible=t>9.2&&t<17.8;
     camera.fov=58+13*smooth(2,7,t)-17*smooth(9,14,t)+9*smooth(24,29,t);
     if(port.visible){
@@ -507,9 +454,14 @@ export function createLift(mobile){
       camera.rotateZ(.037*Math.sin(t*1.41)-.41*smooth(4,7.6,t)+.82*smooth(7.6,12.6,t));
     }else{
       camera.position.set(0,0,0);camera.rotation.set(0,0,0);
-      const d=27.85-t;
-      station.position.set(31+(Math.max(d,0)**2*11+Math.max(d-4,0)**3*9)*Math.min(1,.38+aspect*.44),-9+d*13,-d*(62+12*Math.abs(d)));
-      station.rotation.set(.17,-.43,-.37+.14*Math.sin(.9*t));
+      const d=27.18-t;
+      const approach=Math.max(0,d);
+      const bank=-.44+.71*smooth(22,26.95,t)-.64*smooth(26.95,29.22,t);
+      station.rotation.set(.14-.16*smooth(24,27,t),-.43+.48*smooth(23,27,t),bank);
+      // Accelerate towards the service bay, then pass under the forward
+      // cranes and between the recessed rows of docking clamps.
+      const sweep=(approach**2*10.5+Math.max(0,d-3.4)**3*11)*Math.min(1,aspect*.66+.18);
+      station.position.set(sweep-7.1*Math.exp(-d*d)+7.*Math.exp(-2.*(d-1.24)**2),d*5.3-3.22*Math.exp(-d*d),-d*(37+12*Math.abs(d)));
     }
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();

@@ -1,3 +1,4 @@
+import { gravity } from './gravity.js';
 import { DataTexture, RedFormat, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping } from 'three';
 
 // Tileable, mipmapped density field. Reuse it at different frequencies for gas,
@@ -131,6 +132,7 @@ export const lens = `
   uniform float uTime,uTwist,uHole,uFade;
   varying vec3 vP;
   ${sky}
+  ${gravity}
   float stars(vec3 p,float scale){
     vec2 uv=p.xy*scale+p.z*scale*.37;
     vec2 cell=floor(uv);
@@ -147,6 +149,15 @@ export const lens = `
     float rc=mix(.335,.19,uHole);
     float x=r/rc;
     vec3 outward=p/max(r,.0001);
+    if(uHole<.5){
+      vec3 arch=beyond(outward.xy*x,uTime,uTwist);
+      float bend=-.51/max(.34,x);
+      vec3 local=galaxy(rd*cos(bend)+outward*sin(bend));
+      vec3 c=mix(arch,local,smoothstep(1.07,1.96,x));
+      gl_FragColor=vec4(c,uFade*(1.-smoothstep(.45,.975,r)));
+      ${TAIL}
+      return;
+    }
     float phi=atan(p.y,p.x);
     float bend=min(4.,.26/max(abs(x-1.),.05))*(1.-smoothstep(.48,1.,r));
     vec3 ray=rd*cos(bend)-outward*sin(bend);

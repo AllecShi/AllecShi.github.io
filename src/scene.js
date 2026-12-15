@@ -1,6 +1,6 @@
 import { createLift, LIFT_TIME } from './lift.js';
 import { createPassage } from './passage.js';
-import { habitat } from './station.js';
+import { shipyard } from './station.js';
 import { makeAudio } from './audio.js';
 // Three.js 课程航线。npm run build 生成可用 file:// 打开的静态包。
 // 保持后处理的半浮点目标不启用 MSAA，兼容 D3D11。
@@ -274,22 +274,6 @@ function start() {
     transparent:true, depthWrite:false, side:DoubleSide, forceSinglePass:true,
     vertexShader: `varying vec2 vL; varying vec3 vW; void main(){ vL = position.xy; vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: rings
-  });
-  const hullBase = new ShaderMaterial({
-    uniforms: { uTime, uC: { value: new Color() }, uSun: { value: new Vector3() } },
-    vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position,1.0); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `uniform float uTime; uniform vec3 uC; uniform vec3 uSun; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
-      void main(){ vec3 N = normalize(vN);
-        vec2 g = vec2(vUv.x * 260.0, vUv.y * 14.0);
-        float panel = 0.85 + 0.15 * fract(sin(dot(floor(g), vec2(12.9, 78.2))) * 43758.5);
-        float seam = 1.0 - smoothstep(0.0, 0.06, min(abs(fract(g.x) - 0.5), abs(fract(g.y) - 0.5)) - 0.44);
-        float lit = max(dot(N, uSun), 0.0);
-        vec3 base = vec3(0.24, 0.26, 0.3) * panel * (1.0 - seam * 0.5);
-        float strip = smoothstep(0.03, 0.0, abs(fract(vUv.y * 2.0) - 0.5) - 0.02);
-        float chase = 0.4 + 0.6 * smoothstep(0.9, 1.0, sin(vUv.x * 6.2832 * 6.0 - uTime * 2.0));
-        float spec = pow(max(dot(reflect(-uSun, N), normalize(vV)), 0.0), 24.0);
-        vec3 col = base * (0.06 + 1.0 * lit) + vec3(1.0) * spec * 0.35 + uC * strip * chase * 1.2 + uC * pow(1.0 - max(dot(N, normalize(vV)), 0.0), 3.0) * 0.15;
-        gl_FragColor = vec4(col, 1.0); ${TAIL} }`
   });
   const diskBase = new ShaderMaterial({
     defines: OCT, uniforms: { uTime }, transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending,
@@ -735,26 +719,21 @@ function start() {
       step(1250, 0, 0, { spd: 140, lab: 'NEBULA' });
       moveTo();
     },
-    // thread through the rotating rings of a giant station
+    // The near and far clamps bracket the centre of the dock.
     STATION(leg, cur, step, add, moveTo, o) {
-      const f = frameOf(cur.d), base = cur.p.clone().addScaledVector(cur.d, 300), d = cur.d.clone(), sg = rnd() < 0.5 ? 1 : -1;
-      const g = new Group(); leg.grp.add(g);
-      const radii = [104, 142, 81], nR = radii.length, gap = 270, Rr = 108;
-      const spineOff = f.side.clone().multiplyScalar(sg * (Rr + 40));
-      const spine = new Mesh(new BoxGeometry(24, 24, nR * gap + 300), cloneMat(hullBase, { uC: o.col, uSun: o.sun }));
-      spine.position.copy(base).addScaledVector(d, (nR - 1) * gap / 2).add(spineOff); spine.lookAt(v1.copy(spine.position).add(d)); g.add(spine);
-      leg.spinners = [];
-      for (let i = 0; i < nR; i++) {
-        const ctr = base.clone().addScaledVector(d, i * gap);
-        const r = habitat(radii[i], i);
-        r.position.copy(ctr); r.lookAt(v1.copy(ctr).add(d)); g.add(r); if (i !== 1) leg.spinners.push([r, (i ? 1 : -1) * range(0.04, 0.09)]);
-        const arm = new Mesh(new BoxGeometry(8, 9, 155-radii[i]), cloneMat(hullBase, { uC: o.col, uSun: o.sun }));
-        arm.position.copy(ctr).addScaledVector(f.side, sg * (Rr + 40 + radii[i])*.5); arm.lookAt(v1.copy(arm.position).add(f.side)); g.add(arm);
-      }
-      step(160, 0, 0, { spd: 150, wF: 0.0, lab: 'STATION' });
-      leg.stationIndices = Array.from({length:nR},(_,i)=>o.route.length+i);
-      for (let i = 0; i < nR; i++) step(300 + i * gap, Math.sin(i * 1.3) * 12, Math.cos(i * 1.7) * 10, { spd: 135, lab: 'STATION' });
-      step(300 + nR * gap + 200, 0, 0, { spd: 165, lab: 'STATION' });
+      const d=cur.d.clone();
+      const dock=shipyard(renderer,PHONE);
+      dock.position.copy(cur.p).addScaledVector(d,560);
+      dock.lookAt(v1.copy(dock.position).sub(d));
+      dock.rotateZ(.28);
+      dock.scale.setScalar(4.5);
+      leg.grp.add(dock);
+      step(120,0,0,{spd:146,lab:'STATION'});
+      leg.stationIndices=[o.route.length,o.route.length+1,o.route.length+2];
+      step(320,7,9,{spd:126,lab:'STATION'});
+      step(560,14,2,{spd:86,lab:'STATION'});
+      step(800,-14,-4,{spd:103,lab:'STATION'});
+      step(1200,0,0,{spd:155,lab:'STATION'});
       moveTo();
     }
   };
@@ -762,7 +741,12 @@ function start() {
   const SHARED_GEO = new Set([VOL_GEO, ...ROCK_GEOS]);
   function disposeGroup(g) {
     scene.remove(g);
-    g.traverse(o => { if (o.geometry && !SHARED_GEO.has(o.geometry)) o.geometry.dispose(); if(o.isInstancedMesh) o.dispose(); if (o.material && o.material !== rockMat) o.material.dispose(); });
+    g.traverse(o => {
+      if(o.isInstancedMesh) o.dispose();
+      if(o.userData.dockPart) return;
+      if(o.geometry && !SHARED_GEO.has(o.geometry)) o.geometry.dispose();
+      if(o.material && o.material !== rockMat) o.material.dispose();
+    });
   }
 
   // ================= HUD =================
@@ -826,7 +810,7 @@ function start() {
   } else {
     launch.addEventListener('click',()=>{
       if (!ready || segKind==='map') return;
-      lift ??= createLift(PHONE);
+      lift ??= createLift(PHONE,renderer);
       sound.preview();
       resumeFlight();
       preview=true;
@@ -1220,7 +1204,6 @@ function start() {
 
     // the terrain patch and cloud decks only exist near the surface (from afar they would show as a patch)
     if (leg.terrain) { const low = !inWarp && !inMap && pos.distanceTo(leg.C) - leg.R < 210; leg.terrain.visible = low; leg.clouds.forEach(c => { c.visible = low; }); }
-    if (leg.spinners) for (const [m, w] of leg.spinners) m.rotateZ(w * dt);
     if (leg.lens) {
       const fade=1-smoothstep01(tr.len-s,1050,1700);
       leg.lens.visible=fade>0;
@@ -1261,7 +1244,7 @@ function start() {
     }
     flareU.uI.value = fl; flareQuad.visible = fl > 0.01;
     if (post) {
-      const blur=inWarp ? .23+.86*flash : .42*clamp01((speed-140)/480)+.8*flash;
+      const blur=inWarp ? .082+.51*flash : .42*clamp01((speed-140)/480)+.8*flash;
       speedFx+=(blur-speedFx)*Math.min(1,(dt||1)*9);
       post.uniforms.uSpeed.value=REDUCE?0:speedFx;
       post.uniforms.uT.value=t;
@@ -1356,7 +1339,7 @@ function start() {
     const tg = new BufferGeometry(); tg.setAttribute('position', new BufferAttribute(new Float32Array(9), 3)); tg.setAttribute('aEdge', new BufferAttribute(new Float32Array(3), 1));
     tg.setAttribute('aPh', new BufferAttribute(new Float32Array(3), 1)); tg.setAttribute('color', new BufferAttribute(new Float32Array(9), 3));
     const box = new BoxGeometry(1, 1, 1), sph = new SphereGeometry(1, 8, 6);
-    [planetBase, atmoBase, ringBase, hullBase, diskBase, volBase, nebBase].forEach(m => warmGrp.add(new Mesh(box, m)));
+    [planetBase, atmoBase, ringBase, diskBase, volBase, nebBase].forEach(m => warmGrp.add(new Mesh(box, m)));
     warmGrp.add(new Points(tg, galMat)); warmGrp.add(new LineSegments(tg, gridMat)); warmGrp.add(new Line(tg, routeMat)); warmGrp.add(new LineSegments(tg, beamMat)); warmGrp.add(new Sprite(new SpriteMaterial({ map: GLOW, transparent: true, blending: AdditiveBlending, depthWrite: false })));
     [terrainBase, cloudBase].forEach(m => warmGrp.add(new Mesh(tg, m)));
     const r1 = new InstancedMesh(ROCK_GEOS[0], rockMat, 1); r1.setMatrixAt(0, new Matrix4()); r1.setColorAt(0, new Color()); warmGrp.add(r1);

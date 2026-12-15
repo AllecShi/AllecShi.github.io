@@ -1,3 +1,4 @@
+import { gravity } from './gravity.js';
 import { TAIL } from './space.js';
 
 // The planet and atmosphere share a ray/sphere intersection. Measure distances
@@ -6,6 +7,7 @@ export const orbitalSky=`
   uniform sampler2D uField;
   uniform float uTime,aspect;
   varying vec2 coord;
+  ${gravity}
   float n(vec2 p){return texture2D(uField,p).r;}
   float hash(vec2 p){
     vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
@@ -80,6 +82,14 @@ export const orbitalSky=`
       float angular=asin(1./D);
       float pitch=(angular-.173)*smoothstep(13.4,17.6,t)*(1.-farOut)+.055*farOut;
       vec2 plane=spin(uv,bank)*.463;
+      // Trace the local sky, sun AND planet through the same deflection.
+      float onset=smoothstep(27.14,28.4,t);
+      float push=clamp((t-27.2)/4.8,0.,1.);
+      float radius=.014+.11*push+.052*pow(push,3.)/(1.037-push);
+      vec2 center=vec2(-.33,.122)*(1.-smoothstep(27.,31.7,t))*min(1.,aspect);
+      vec2 impact=(plane-center)/radius;
+      float x=length(impact);
+      plane-=onset*(plane-center)*1.03/max(.64,x*x);
       vec3 ray=normalize(vec3(plane,-1.));
       ray.yz=spin(ray.yz,pitch);
       vec2 background=plane+vec2(.02*t,.6*pitch);
@@ -126,11 +136,16 @@ export const orbitalSky=`
         c+=lit*(limb*.88+vec3(.027,.089,.25)*exp(-h*27.)*smoothstep(.94,1.,rho));
       }
       vec2 delta=plane-source;
-      float vis=smoothstep(21.52,22.36,t)*smoothstep(-.015,.02,length(source)-tan(angular-pitch*.84));
+      float vis=(1.-.81*smoothstep(24.1,24.46,t)*(1.-smoothstep(24.77,25.6,t)))*smoothstep(21.52,22.36,t)*smoothstep(-.015,.02,length(source)-tan(angular-pitch*.84));
       float r=length(delta);
       vec3 glint=vec3(1.,.69,.43)*(.02/(r+.003)+.38*exp(-r*12.)+4.*exp(-r*202.));
-      glint+=vec3(1.,.86,.72)*(.52*exp(-abs(uv.y-spin(source,-bank).y/.463)*190.-2.3*r)+5.*exp(-r*r*14500.));
+      glint+=vec3(1.,.86,.72)*(.52*exp(-abs(spinRay(delta,-bank).y)*394.-2.3*r)+5.*exp(-r*r*14500.));
       c+=vis*glint;
+      if(onset>0. && x<2.46){
+        vec3 remote=beyond(impact,t,1.);
+        float edge=1.-smoothstep(1.,1.72,x);
+        c=mix(c,remote,onset*edge);
+      }
       gl_FragColor=vec4(c,1.);
     }
     ${TAIL}

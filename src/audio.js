@@ -19,7 +19,7 @@ export function makeAudio(resumeFlight) {
       master.connect(context.destination);
     }
     for (const key of ['orbit','wind','pass','rise','impact','arrival','charge','crossing','breakout','polar']) {
-      const clip = new Audio('assets/audio/' + key + '.mp3');
+      const clip = new Audio('assets/audio/' + key + '.mp3?v=2');
       clip.preload = 'auto';
       clip.loop = key === 'orbit' || key === 'wind';
       const gain = context?.createGain();
@@ -98,7 +98,7 @@ export function makeAudio(resumeFlight) {
         music=wind=0;
         tracks.get('orbit').level(0);
         tracks.get('wind').level(0);
-        cue('polar',.69,t);
+        cue('polar',.60,t);
       } else if (track.clip.readyState>=2 && Math.abs(track.clip.currentTime-t)>.28) {
         track.clip.currentTime=t;
       }
