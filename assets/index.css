@@ -156,3 +156,14 @@ h1{margin:22px 0;color:var(--paper);font-size:clamp(62px,min(7vw,12vh),130px);li
  .modes button{font-size:11px}
  .modes svg{width:14px}
 }
+
+#launch{display:flex;align-items:center;gap:12px;margin:24px 0 -12px;pointer-events:auto;color:var(--gold);font-size:14px;letter-spacing:.07em}
+#launch svg{padding:6px;border:1px solid #f3cc918c;border-radius:50%;width:33px;height:33px;transition:color .25s,background .25s}
+#launch:hover svg,#launch:focus-visible svg{background:var(--gold);color:#101828}
+#launch span,#launch time{color:#c4d1e3;font-size:12px;letter-spacing:.06em}
+#launch time{font:12px var(--f-mono);border-left:1px solid #fff4;padding-left:12px}
+.crossing #gl{cursor:default}
+@media(max-width:899px),(max-height:700px){
+ #launch{margin:16px 0 -3px;gap:9px}
+ #launch svg{width:28px;height:28px;padding:5px}
+}
