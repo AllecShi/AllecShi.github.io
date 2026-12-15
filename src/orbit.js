@@ -3,11 +3,7 @@ import { TAIL } from './space.js';
 
 // The planet and atmosphere share a ray/sphere intersection. Measure distances
 // in radii so the limb stays stable from the lower stratosphere to deep space.
-export const orbitalSky=`
-  uniform sampler2D uField;
-  uniform float uTime,aspect;
-  varying vec2 coord;
-  ${gravity}
+export const planetLight=`
   float n(vec2 p){return texture2D(uField,p).r;}
   float hash(vec2 p){
     vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
@@ -62,6 +58,14 @@ export const orbitalSky=`
     c+=vec3(.13,.057,.023)*glow*(1.-mu);
     return c;
   }
+`;
+
+export const orbitalSky=`
+  uniform sampler2D uField;
+  uniform float uTime,aspect;
+  varying vec2 coord;
+  ${gravity}
+  ${planetLight}
   void main(){
     vec2 uv=coord*vec2(aspect,1.);
     float t=uTime;
@@ -138,7 +142,7 @@ export const orbitalSky=`
       vec2 delta=plane-source;
       float vis=(1.-.81*smoothstep(24.1,24.46,t)*(1.-smoothstep(24.77,25.6,t)))*smoothstep(21.52,22.36,t)*smoothstep(-.015,.02,length(source)-tan(angular-pitch*.84));
       float r=length(delta);
-      vec3 glint=vec3(1.,.69,.43)*(.02/(r+.003)+.38*exp(-r*12.)+4.*exp(-r*202.));
+      vec3 glint=vec3(1.,.768,.54)*(.0061/(r+.003)+.39*exp(-r*11.)+4.*exp(-r*202.));
       glint+=vec3(1.,.86,.72)*(.52*exp(-abs(spinRay(delta,-bank).y)*394.-2.3*r)+5.*exp(-r*r*14500.));
       c+=vis*glint;
       if(onset>0. && x<2.46){

@@ -19,7 +19,7 @@ export function makeAudio(resumeFlight) {
       master.connect(context.destination);
     }
     for (const key of ['orbit','wind','pass','rise','impact','arrival','charge','crossing','breakout','polar']) {
-      const clip = new Audio('assets/audio/' + key + '.mp3?v=2');
+      const clip = new Audio('assets/audio/' + key + '.mp3?v=3');
       clip.preload = 'auto';
       clip.loop = key === 'orbit' || key === 'wind';
       const gain = context?.createGain();
@@ -152,9 +152,11 @@ export function makeAudio(resumeFlight) {
         cue('rise',.53,forced?2.6:0);
       }
       const dip=lab!=='WARP' && lab!=='MAP' && k>.28 && rising;
-      const target = dip ? .012 : lab==='MAP' ? .16 : lab==='WARP' ? .13 : .255+Math.min(.1,speed*.00047);
-      music+=(target-music)*Math.min(1,dt*(dip?18:2));
-      wind+=((dip?0:Math.min(.28,speed*.00056))-wind)*Math.min(1,dt*(dip?19:5));
+      // Let the background fall away as the lens images invert.
+      const fold = lab==='WARP' && !manual && phase>.409 && phase<.516;
+      const target = fold ? 0 : dip ? .012 : lab==='MAP' ? .16 : lab==='WARP' ? .13 : .255+Math.min(.1,speed*.00047);
+      music+=(target-music)*Math.min(1,dt*((fold||dip)?18:2));
+      wind+=(((fold||dip)?0:Math.min(.28,speed*.00056))-wind)*Math.min(1,dt*((fold||dip)?19:5));
       tracks.get('orbit').level(music);
       tracks.get('wind').level(wind);
     }

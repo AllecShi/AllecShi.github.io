@@ -1,3 +1,4 @@
+import { planetLight } from './orbit.js';
 import {
   Group, Mesh, ShaderMaterial, Vector2, PlaneGeometry, InstancedBufferGeometry,
   InstancedBufferAttribute, Data3DTexture, RedFormat, LinearFilter, RepeatWrapping, AdditiveBlending
@@ -56,27 +57,97 @@ const flight = `
 const nebulaFS=`
   uniform highp sampler3D density;
   uniform sampler2D uField;
-  uniform float phase;
+  uniform float phase,uFull;
   ${flight}
   ${gravity}
-  float gas(vec3 p){return texture(density,p).r;}
+  ${planetLight}
+  float gas(vec3 p){return textureLod(density,p,0.).r;}
+
+  // Deflect a bundle of view rays in two successive lens planes. Different
+  // observer positions move the foreground caustic across the distant one.
+  vec2 refractField(vec2 p,vec2 center,float mass,float shear){
+    vec2 d=p-center;
+    float r2=dot(d,d)+.012;
+    return p-(d+shear*vec2(-d.y,d.x))*mass/r2;
+  }
+
+  // Sample the same planetary sphere visible on departure with the new ray.
+  // Several separated rays can strike the very same patch of coastline.
+  vec3 imageOfHome(vec3 ray,vec3 axis,float radius,vec3 sky){
+    vec3 right=normalize(cross(vec3(0.,1.,0.),axis));
+    vec3 up=cross(axis,right);
+    vec2 plane=vec2(dot(ray,right),dot(ray,up))/radius;
+    float r=length(plane);
+    float mu=sqrt(max(.0,1.-r*r));
+    float aa=clamp(fwidth(r),.001,.085);
+    if(dot(ray,axis)<0. || r>1.24)return sky;
+    vec3 sun=normalize(vec3(.62,.72,-.16));
+    vec3 light=surface(vec3(plane,mu),sun,mu,3.);
+    float edge=abs(r-1.);
+    float scatter=.09+.91*smoothstep(-.63,.81,dot(plane,sun.xy));
+    float air=.013/(edge+.006+aa*.42);
+    vec3 atmosphere=vec3(.061,.39,1.21)*air+vec3(.45,.81,1.)*pow(air,2.);
+    return mix(sky,light,1.-smoothstep(1.-aa,1.+aa,r))+
+      atmosphere*scatter*(1.-smoothstep(.025,.23,edge));
+  }
+
+  // A grazing sheet of light behind the two lenses. Individual strands are
+  // sampled in source coordinates and stretch with the projected derivatives.
+  vec3 stream(vec2 p,float time,float lane,vec3 tint){
+    float x=p.x;
+    float y=p.y-lane-.046*sin(x*2.44+time)-.012*sin(5.6*x-time);
+    float fine=dustMap(vec2(.13*x-.056*time,y*3.));
+    float sand=dustMap(vec2(.63*x+.028*time,y*19.+fine*.17));
+    float grain=dustMap(vec2(.64*x+.12*time,y*5.61+.12*fine));
+    float a=abs(y+.019*(fine-.5)+.004*(grain-.5));
+    float w=clamp(fwidth(y),.0004,.051);
+    float core=.0023/(w*.52+.00094+a);
+    float split=abs(a-.009-.025*fine);
+    float threads=.00093/(split+.00037+w*.36);
+    float heat=(.12+fine*.64+.64*sand)*(.24+.76*exp(-abs(x)*.74));
+    float glow=exp(-a*12.)*.093+exp(-a*61.)*.32;
+    float plume=.62*pow(grain,3.)*exp(-a*8.)*(.13+2.3*sand);
+    return (tint*(plume+glow*.72+core*.72+threads*heat*.57)+vec3(.8,.92,1.)*core*core*.64)*heat*(.13+1.57*grain);
+  }
   void main(){
     vec2 p=(gl_FragCoord.xy-uCenter*uSize)/uSize.y-uAim*.48;
     float t=phase;
-    float transit=sin(3.141593*t);
-    float bank=uBank+.53*sin(t*6.28);
+    float bank=.31*sin(t*7.9)-.26+.79*smoothstep(.25,.72,t);
     vec2 uv=spinRay(p,bank);
-    // The apparent direction of a distant star changes with the observer's
-    // motion. Opposing images of the sky fold over each other at the caustic.
-    vec2 offset=vec2(.14*sin(11.*t),.17*cos(t*9.8))*transit;
-    vec2 q=uv+offset;
-    float dist=length(q);
-    vec3 dir=normalize(vec3(q*1.77,1.));
-    float fold=.107*transit/(.066+dist*dist);
-    vec3 source=dir;
-    source.yz=spinRay(source.yz,fold-.17+.61*sin(8.1*t));
-    source.xz=spinRay(source.xz,t*3.55-.32*fold);
-    vec3 sky=firmament(source,uTime);
+    // Keep course selections legible during the shorter 1.62 second jump.
+    float pull=mix(.19,1.,uFull)*smoothstep(.0,.22,t)*(1.-smoothstep(.75,1.,t));
+    float inversion=smoothstep(.36,.56,t);
+    float fall=smoothstep(.67,.94,t);
+    vec2 nearCenter=vec2(.72-.92*smoothstep(.03,.49,t),-.22+.42*sin(t*6.78));
+    vec2 farCenter=vec2(-.79+1.13*smoothstep(.23,.83,t),.24-.45*sin(t*5.73));
+    float m1=(.077+.135*inversion)*pull;
+    float m2=(.041+.177*inversion)*pull;
+    vec2 a=refractField(uv,nearCenter,m1,.036);
+    vec2 b=refractField(mix(uv,a,.64),farCenter,m2,-.059);
+    vec2 q=a+b-mix(uv,a,.64);
+    float travel=t*6.283185;
+    q.y+=pull*(.074*sin(5.3*q.x+travel)+.025*sin(3.3*q.y-2.*travel));
+    vec3 dir=normalize(vec3(uv*1.68,1.));
+    vec3 source=normalize(vec3(q*1.84,1.));
+    source.xz=spinRay(source.xz,.25*sin(travel));
+    vec3 sky=firmament(source,uTime)*.81;
+    vec3 axis=normalize(vec3(.31-.45*inversion+.46*fall,.19*cos(travel)-.12,1.));
+    float angle=.166+.164*smoothstep(.14,.39,t)+.24*fall;
+    float home=uFull*smoothstep(.02,.15,t)*(1.-smoothstep(.64,.895,t));
+    sky=mix(sky,imageOfHome(source,axis,angle,sky),home);
+    float sweep=.49*cos(travel+.2);
+    float curve=.21*sin(travel*1.7);
+    vec3 blue=vec3(.16,.52,1.16), fire=vec3(1.58,.61,.17);
+    vec2 belt=spinRay(q,-.34+.41*sin(travel+.43));
+    vec3 arc=stream(belt,travel,sweep,mix(blue,fire,inversion*.8));
+    arc+=.46*stream(spinRay(a,.71),-travel,.22+curve,blue);
+    arc+=.85*stream(spinRay(b,-.47),travel+.32,-.41+.57*inversion,fire);
+    float jac=abs(dFdx(q.x)*dFdy(q.y)-dFdy(q.x)*dFdx(q.y))*uSize.y*uSize.y;
+    float cusp=exp(-jac*9.)*.22+exp(-jac*74.)*.36;
+    float focus=1.-smoothstep(.7,1.6,length(q));
+    vec3 caustic=arc*(.37+focus)+cusp*mix(blue,fire,inversion)*(.08+.9*length(arc));
+    vec2 focusOffset=q-vec2(.28*cos(travel),sweep);
+    caustic+=mix(blue,fire,inversion)*.0024/(.00085+dot(focusOffset,focusOffset));
     float scatter=grainAt(gl_FragCoord.xy);
     float z=uZ*.047;
     vec3 eye=vec3(1.2*sin(z*.34),.92*cos(z*.61),z);
@@ -88,7 +159,7 @@ const nebulaFS=`
     for(int i=0;i<COUNT;i++){
       float d=(float(i)+.46+.064*(scatter-.5))*delta;
       vec3 at=eye+dir*d;
-      at.xy+=.23*d*offset;
+      at.xy+=.51*d*(source.xy-dir.xy);
       vec3 v=at*.19;
       float a=gas(v);
       float b=gas(v*2.13+vec3(.131*a,.23,.091*a));
@@ -107,18 +178,21 @@ const nebulaFS=`
       sum+=trans*col*(alpha*(.011+.27*light)*(.14+.86*c)+filaments*light*delta*1.69);
       trans*=1.-alpha;
     }
-    vec3 rgb=sum+sky*(.31+trans*1.65);
+    vec3 rgb=sum*.57+sky*(.24+trans*.95)+caustic*pull*(.69+.31*trans);
+    float dip=uFull*exp(-pow(abs(t-.477)*24.,2.));
+    rgb*=1.-.63*dip;
     rgb=rgb*rgb/(rgb+.029);
     // A grazing light traverses the observer's field of view on departure.
     float leave=smoothstep(.69,.985,t);
     vec2 light=uv+vec2(.33,-.136)*(1.-leave);
     float deltaRay=length(light);
-    float glare=.0021/(.0029+dot(light,light));
+    float glare=.003/(.0029+dot(light,light));
     rgb+=mix(cold,warm,uHeat)*glare*(.093+leave*1.37);
     rgb+=vec3(1.,.82,.57)*leave*exp(-abs(light.y)*78.-abs(light.x)*3.4)*.52;
     float flare=(uExit>.5?1.6:.22)*uFlash;
     rgb+=mix(vec3(.58,.74,1.),vec3(1.,.81,.54),t)*flare*(.32+.31*trans);
     rgb*=1.+leave*.76;
+    rgb+=vec3(1.,.88,.66)*smoothstep(.936,1.,t)*.65*exp(-deltaRay*2.3)*uK;
     // Fade by optical depth across the whole frame, with no circular mask.
     float fogEdge=uK+.24*(gas(vec3(uv*.54,z*.09))-.5);
     float cover=smoothstep(.07,.96,fogEdge);
@@ -151,7 +225,7 @@ const trailVS = `
     float radius=.003+seed.w*.006+dust*.003;
     pt.xy+=side*(uv.x-.5)*max(radius*2.,-pt.z*3.1/uSize.y);
     float fade=(1.-smoothstep(22.,67.,head))*smoothstep(-4.,1.,head);
-    float gain=(.062+pow(seed.w,7.)*2.3)*fade*uRush;
+    float gain=(.036+pow(seed.w,7.)*1.54)*fade*uRush*(1.-.994*smoothstep(.0,.33,uBend));
     vec3 color=mix(vec3(.54,.76,1.),vec3(1.,.8,.56),step(.75,fract(seed.z*541.)));
     vRadiance=gain*color;
     vStrip=uv;
@@ -169,7 +243,7 @@ const trailFS = `
 export function createPassage(camera,mobile,uTime) {
   const group=new Group();
   const uniforms={
-    uTime,uField:{value:field},density:{value:clouds()},phase:{value:0},uCenter:{value:new Vector2(.5,.5)},
+    uTime,uField:{value:field},density:{value:clouds()},phase:{value:0},uFull:{value:1},uCenter:{value:new Vector2(.5,.5)},
     uSize:{value:new Vector2(1,1)},uAim:{value:new Vector2()},
     uZ:{value:0},uK:{value:0},uRush:{value:0},uExit:{value:0},
     uBend:{value:0},uBank:{value:0},uFlash:{value:0},uHeat:{value:0}
@@ -202,7 +276,7 @@ export function createPassage(camera,mobile,uTime) {
   const smooth=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
   return {
     uniforms,group,
-    update(dt,{k,rush,phase,exiting,twist,flash,aimX,aimY}) {
+    update(dt,{k,rush,phase,exiting,twist,flash,aimX,aimY,manual=false}) {
       group.visible=k>0 || rush>.002;
       if(!group.visible){distance=0;return;}
       const bend=Math.sin(Math.PI*phase);
@@ -210,6 +284,7 @@ export function createPassage(camera,mobile,uTime) {
       distance+=dt*velocity;
       uniforms.uZ.value=distance;
       uniforms.phase.value=phase;
+      uniforms.uFull.value=manual?0:1;
       uniforms.uK.value=k;
       uniforms.uExit.value=exiting?1:0;
       uniforms.uBend.value=bend;

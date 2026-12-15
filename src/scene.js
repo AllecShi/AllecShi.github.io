@@ -1226,7 +1226,7 @@ function start() {
     dust.uniforms.uDir.value.copy(vlen > 1 ? v1.copy(vel).normalize() : fwd);
     dust.uniforms.uLen.value = MathUtils.clamp(vlen * 0.06, 0, 120);
     dust.uniforms.uA.value=clamp01((vlen-74)/300)*.55;
-    passage.update(dt,{k,rush,phase,exiting,twist:wTwist,flash,
+    passage.update(dt,{k,rush,phase,exiting,twist:wTwist,flash,manual,
       aimX:lookYaw*.18+Math.sin(31*t)*.007*flash,
       aimY:-lookPitch*.22+Math.sin(22*t)*.009*flash});
     // through a black hole: darkness first, then hyperspace fades in

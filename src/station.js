@@ -2,7 +2,8 @@ import {
   Scene, Group, Object3D, Vector3, Matrix4, Color, BoxGeometry, CylinderGeometry,
   SphereGeometry, InstancedMesh, CanvasTexture, RepeatWrapping, MeshBasicMaterial,
   DepthTexture, WebGLRenderTarget, OrthographicCamera, ShaderMaterial, AdditiveBlending,
-  BufferGeometry, Float32BufferAttribute, Points, DoubleSide, NearestFilter
+  BufferGeometry, Float32BufferAttribute, Points, DoubleSide, NearestFilter,
+  Data3DTexture, LinearFilter, RedFormat, LinearMipmapLinearFilter
 } from 'three';
 import { TAIL, field } from './space.js';
 
@@ -81,9 +82,46 @@ function markings(){
   return tex;
 }
 
+// Voxelise the rigid parts in station space once. Coarser mip levels
+// approximate the fraction of the visible sky blocked by neighbouring decks.
+function shielding(parts,mobile) {
+  const n=mobile?64:128, cell=320/n;
+  const data=new Uint8Array(n*n*n);
+  const inv=new Matrix4(),pt=new Vector3();
+  const clamp=x=>Math.min(n-1,Math.max(0,Math.floor(n*.5+x/cell)));
+  for(const [shape,list] of parts){
+    const box=shape instanceof BoxGeometry, sphere=shape instanceof SphereGeometry;
+    for(const [mat,col] of list){
+      if(col.r>1||col.b>1||col.g>1)continue;
+      const m=mat.elements;
+      const extent=i=>(Math.abs(m[i])+Math.abs(m[i+4])+Math.abs(m[i+8]))*.5;
+      const a=extent(0),b=extent(1),c=extent(2);
+      if(Math.min(a,b,c)<.28)continue;
+      inv.copy(mat).invert();
+      const lo=[clamp(m[12]-a),clamp(m[13]-b),clamp(m[14]-c)];
+      const hi=[clamp(m[12]+a),clamp(m[13]+b),clamp(m[14]+c)];
+      for(let z=lo[2];z<=hi[2];z++)for(let y=lo[1];y<=hi[1];y++)for(let x=lo[0];x<=hi[0];x++){
+        pt.set(x+.5,y+.5,z+.5).multiplyScalar(cell).addScalar(-160).applyMatrix4(inv);
+        if(Math.abs(pt.y)>.5)continue;
+        if(box){
+          if(Math.max(Math.abs(pt.x),Math.abs(pt.z))>.5)continue;
+        }else if((sphere?pt.lengthSq():pt.x**2+pt.z**2)>.25)continue;
+        data[x+n*(y+n*z)]=255;
+      }
+    }
+  }
+  const tex=new Data3DTexture(data,n,n,n);
+  tex.format=RedFormat;
+  tex.generateMipmaps=true;
+  tex.minFilter=LinearMipmapLinearFilter;
+  tex.magFilter=LinearFilter;
+  tex.needsUpdate=true;
+  return tex;
+}
+
 const hullVS=`
   varying vec3 P,N,V,tint;
-  varying vec2 st,signUV;
+  varying vec2 st,signUV,faceSize;
   void main(){
     mat3 m=mat3(instanceMatrix);
     vec3 size=vec3(length(m[0]),length(m[1]),length(m[2]));
@@ -95,16 +133,18 @@ const hullVS=`
     signUV=uv;
     vec3 a=abs(normal);
     vec2 face=a.x>.8?size.zy:a.y>.8?size.xz:size.xy;
-    st=uv*face*.078+fract(instanceMatrix[3].xz*.143);
+    faceSize=face;
+    st=uv*face*.129+fract(instanceMatrix[3].xz*.143);
     gl_Position=projectionMatrix*viewMatrix*world;
   }`;
 const hullFS=`
+  uniform highp sampler3D shield;
   uniform sampler2D labels,plating,depthMap,noiseMap;
   uniform mat4 shadowProjection;
   uniform vec3 sun;
   uniform float texel;
   varying vec3 P,N,V,tint;
-  varying vec2 st,signUV;
+  varying vec2 st,signUV,faceSize;
 
   float illumination(vec3 p,vec3 n){
     vec3 s=(shadowProjection*vec4(p+n*.121,1.)).xyz*.5+.5;
@@ -115,37 +155,79 @@ const hullFS=`
     }
     return visibility/9.;
   }
+  // Direct light and broad reflected light are occluded separately.
+  float access(vec3 p,vec3 n){
+    vec3 uv=.5+p/320.;
+    float contact=textureLod(shield,uv+n*.006,0.).r;
+    float bay=textureLod(shield,uv+n*.017,1.6).r;
+    float dock=textureLod(shield,uv+n*.05,3.).r;
+    return exp(-1.52*contact-2.2*bay-1.6*dock);
+  }
+  float distribution(float nh,float r){
+    float a=r*r;
+    float d=1.+nh*nh*(a*a-1.);
+    return a*a/max(.0001,3.14159*d*d);
+  }
+  vec3 bump(vec3 n,float relief){
+    vec3 U=dFdx(P),W=dFdy(P);
+    vec3 a=cross(W,n),b=cross(n,U);
+    float det=dot(U,a);
+    vec3 gradient=(a*dFdx(relief)+b*dFdy(relief))*sign(det);
+    return normalize(n-gradient/max(.0000001,abs(det)));
+  }
   void main(){
-    vec3 n=normalize(N),v=normalize(V);
+    vec3 N0=normalize(N),v=normalize(V);
     float plate=texture2D(plating,st).r;
-    float grime=texture2D(noiseMap,st*1.27).r;
-    float micro=texture2D(plating,st*4.1).r;
-    float rough=clamp(.24+.38*grime-.09*plate,.16,.69);
-    vec3 base=tint*(.13+1.34*plate)*(.43+.54*grime+.44*micro);
-    float exposure=illumination(P,n);
-    float nl=max(0.,dot(n,sun));
-    vec3 halfVector=normalize(v+sun);
-    float spec=pow(max(0.,dot(n,halfVector)),6.+12./(rough*rough));
-    float edge=pow(1.-clamp(dot(n,v),0.,1.),4.);
-    float fill=max(.0,dot(n,normalize(vec3(-.9,-.45,.34))));
-    vec3 ambient=vec3(.031,.049,.081)+vec3(.088,.155,.29)*fill;
-    float ao=smoothstep(.045,.48,plate)*.68+.32;
-    vec3 c=base*ambient*ao;
-    c+=vec3(.11,.19,.32)*edge*(.26+fill)*plate;
-    c+=(base*1.27+vec3(spec*.85+edge*.24))*vec3(1.32,1.01,.75)*exposure*nl;
-    // Blue light scattered from the service trench. Orange deck beacons
-    // reflect off the interior pressure doors.
-    float d=length(P.xy-vec2(14.,1.));
-    c+=vec3(.09,.24,.56)*exp(-d*.17)*(.23+plate)*max(0.,-n.x);
-    c+=vec3(.45,.165,.043)*max(0.,n.y)*exp(-abs(P.y+20.)*.58-abs(P.x)*.041);
-    if(max(tint.r,tint.b)>1.)c=tint;
+    float micro=texture2D(plating,st*5.81+.122).r;
+    float grit=texture2D(noiseMap,st*5.8).r;
+    float grime=texture2D(noiseMap,st*vec2(1.78,.24)).r;
+    vec2 edgeDistance=min(signUV,1.-signUV)*faceSize;
+    float bevel=1.-smoothstep(.0,.046,min(edgeDistance.x,edgeDistance.y));
+    float fade=1.-smoothstep(.025,.46,length(fwidth(P)));
+    float height=.032*plate+.011*micro+.0026*grit-.026*bevel;
+    vec3 n=normalize(mix(N0,bump(N0,height),fade));
+    vec3 h=normalize(sun+v);
+    float nl=max(0.,dot(n,sun)),nv=max(.001,dot(n,v));
+    float nh=max(.0,dot(n,h)),vh=max(.0,dot(v,h));
+    float rough=clamp(.145+.25*grit+.14*grime+.18*(1.-plate)-.11*bevel,.138,.7);
+    vec3 base=tint*(.16+1.19*plate)*(.34+.56*grime+.54*micro);
+    // A fine, brushed reflection along the edge of exposed sheet metal.
+    float metal=.47+.4*bevel;
+    vec3 f0=mix(vec3(.054),base,metal);
+    vec3 fresnel=f0+(1.-f0)*pow(max(.0,1.-vh),5.);
+    float k=pow(rough+1.,2.)*.125;
+    float g=1./max(.001,4.*mix(nv,1.,k)*mix(nl,1.,k));
+    vec3 spec=fresnel*distribution(nh,rough)*g;
+    float ao=access(P,N0)*smoothstep(.025,.36,plate);
+    float shadow=illumination(P,N0);
+    vec3 key=vec3(2.65,2.21,1.63)*shadow*nl;
+    vec3 c=(base*(1.-.58*metal)+min(spec,vec3(2.6)))*key;
+    vec3 ref=reflect(-v,n);
+    vec3 planetDir=normalize(vec3(-.78,-.43,.36));
+    float facing=max(0.,dot(n,planetDir));
+    float reflection=smoothstep(.56,1.,dot(ref,planetDir));
+    float grazing=pow(1.-min(1.,nv),4.);
+    vec3 fill=vec3(.008,.014,.025)+vec3(.064,.118,.193)*facing;
+    c+=ao*(base*fill+vec3(.073,.144,.24)*(.21+reflection)*(grazing+.13*plate));
+    c+=vec3(.003,.005,.008)*plate;
+    // Irregular pools cast by the recessed service lighting.
+    vec3 lamp=vec3(P.x>0.?18.6:-24.4,P.x>0.?12.6:6.6,P.x>0.?10.:-15.);
+    vec3 d=lamp-P;
+    d.z=mod(d.z+9.,18.)-9.;
+    float decay=max(.21,dot(d,d));
+    c+=vec3(.63,.81,1.)*(base*.65+.039)*max(0.,dot(n,normalize(d)))*3.2/decay;
+    float bounce=max(0.,dot(ref,normalize(d)));
+    c+=vec3(.39,.65,1.)*pow(bounce,54.)*ao/(1.+.08*decay);
+    c+=vec3(.35,.17,.051)*max(0.,n.y)*exp(-abs(P.y+16.)*.71-abs(P.x)*.062)*plate;
+    if(max(tint.r,tint.b)>1.)c=tint*.72;
     if(tint.g>7.){
       vec3 ink=texture2D(labels,vec2((signUV.x+mod(tint.r,4.))*.25,(signUV.y+1.-step(4.,tint.r))*.5)).rgb;
-      c=ink*ink*(.35+.9*plate)*(.37+.9*nl*exposure);
+      c=ink*ink*(.32+.62*plate)*(.072+.15*ao+.8*nl*shadow);
     }
     gl_FragColor=vec4(c,1.);
     ${TAIL}
   }`;
+
 
 // Static sunlight is baked once in dock space. Every module can cast shadows
 // on the modules behind it without another shadow pass during flight.
@@ -176,7 +258,7 @@ function bake(renderer,root,mobile,uniforms){
 
 const graphite=0x39414d, carbon=0x171d26, nickel=0xa9acb0, porcelain=0xd7d4c9;
 const gold=0xbb813d, copper=0xbb4b23, slate=0x67717b;
-const ice=[1.68,2.21,3.08], cabin=[1.61,.94,.38], caution=[3.1,.083,.026];
+const ice=[1.68,2.21,3.08], cabin=[1.61,.94,.38], caution=[2.31,.17,.054];
 const up=new Vector3(0,1,0);
 const TAU=Math.PI*2;
 
@@ -187,7 +269,7 @@ function buildDock(renderer,mobile) {
   const rnd=()=>(seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296;
   const uniforms={
     labels:{value:markings()},plating:{value:surfaceMap(rnd)},depthMap:{value:null},noiseMap:{value:field},texel:{value:0},
-    shadowProjection:{value:new Matrix4()},sun:{value:new Vector3(.27,.71,-.5).normalize()}
+    shadowProjection:{value:new Matrix4()},sun:{value:new Vector3(.63,.62,-.33).normalize()}
   };
   const mat=new ShaderMaterial({uniforms,vertexShader:hullVS,fragmentShader:hullFS});
   const box=new BoxGeometry(), pipe=new CylinderGeometry(.5,.5,1,10);
@@ -210,10 +292,10 @@ function buildDock(renderer,mobile) {
     piece(round?pipe:box,p.x,p.y,p.z,w,v.length(),w,t,obj.quaternion.setFromUnitVectors(up,v.normalize()));
   }
   function lamp(x,y,z,r,c=ice){
-    panel(x,y,z,r,r*.64,r,c);
+    panel(x,y,z,r*.55,r*.31,r*.55,c);
     bulbs.push(x,y,z);
     colors.push(...c);
-    radii.push(r);
+    radii.push(r*.63);
   }
   // Ribbed pressure vessels with individual armour panels, coolant lines,
   // window belts and external airlocks. Y is the vessel's long axis.
@@ -350,7 +432,7 @@ function buildDock(renderer,mobile) {
       const marked=(j+7)%5===0;
       if(marked){
         panel(x-s*3.28,y,z,.37,5.91,5.91,graphite);
-        panel(x-s*3.51,y,z,4.77,4.77,.15,[(s>0?0:4)+(j+7)/5,8,0],[0,-s*Math.PI/2,0]);
+        panel(x-s*3.51,y,z,2.77,2.77,.15,[(s>0?0:4)+(j+7)/5,8,0],[0,-s*Math.PI/2,0]);
         panel(x-s*3.97,y+3,z,1.33,.3,4.5,slate);
         panel(x-s*4.11,y+2.8,z,.14,.12,3.4,ice);
       }else{
@@ -393,7 +475,12 @@ function buildDock(renderer,mobile) {
       tank(x+s*6,y,z,14.7,10,slate,[Math.PI/2,0,0]);
       for(let j=0;j<5;j++)
         tank(x+s*6,y,z+k*(5+j*.63),14-j*1.6,.67,j%2?carbon:nickel,[Math.PI/2,0,0]);
-      panel(x+s*6,y,z+k*8.02,4.28,4.28,.2,[(s>0?0:4)+(k>0?3:0),8,0]);
+      for(let j=0;j<24;j++){
+        const a=j*TAU/24,X=x+s*6+Math.sin(a)*2.54,Y=y+Math.cos(a)*2.54;
+        panel(X,Y,z+k*8.09,.48,1.3,.48,j%3?slate:carbon,[0,0,-a]);
+        panel(X,Y,z+k*8.42,.12,.43,.14,j%3?carbon:nickel,[0,0,-a]);
+      }
+      panel(x+s*6,y,z+k*8.07,1.62,1.62,.2,[(s>0?0:4)+(k>0?3:0),8,0]);
       for(let j=0;j<12;j++){
         const a=j*TAU/12;
         const X=x+s*6+Math.sin(a)*5.6,Y=y+Math.cos(a)*5.6;
@@ -459,6 +546,105 @@ function buildDock(renderer,mobile) {
       lamp(pt[0],pt[1],pt[2]+3.57,.51,caution);
     }
   }
+  // Pressure locks, cable galleries and service rails give the passing
+  // structures a second and third scale beyond the main structural bays.
+  for(const s of [-1,1]){
+    const X=s>0?23:-29,Y=s>0?1:-5,Z=s>0?10:-15;
+    for(const side of [-1,1]){
+      const y=Y+side*5;
+      for(let j=0;j<6;j++){
+        const x=X-s*(3.3+.22*j),h=y+side*(j%3)*.18;
+        panel(x,h,Z,.16,.14,102,j===3?gold:graphite);
+        panel(x,h+.071,Z,.09,.052,102,j===2?copper:nickel);
+      }
+      for(let j=-17;j<=17;j++){
+        const z=Z+2.92*j;
+        const x=X-s*4.41;
+        panel(x,y,z,1.32,.82,.18,slate);
+        panel(x,y+side*1.13,z,.12,2.26,.12,nickel);
+        if(j%3===0)panel(x,y+side*.9,z,.24,.17,.21,carbon);
+      }
+      for(let h of [.57,1.86])panel(X-s*4.41,y+side*h,Z,.09,.09,100,slate);
+    }
+    for(let j=0;j<13;j++){
+      const z=Z+(j-6)*7.52;
+      const deck=Y+((j%4)<2?1:-1)*(10+rnd()*2.6);
+      const x=X-s*2;
+      panel(x,deck,z,4.3,3.27,6.81,graphite);
+      for(let b=0;b<14;b++){
+        const w=.21+rnd()*1.84,h=.21+rnd();
+        const a=x-s*2.03, f=deck+(rnd()-.5)*2.62, g=z+(rnd()-.5)*5.5;
+        panel(a,f,g,w,h,.61+rnd()*1.19,[slate,nickel,graphite,carbon][b%4]);
+        if(b%4===0)panel(a-s*(w*.5),f,g,.05,h*.23,.31,b===4?ice:carbon);
+      }
+      if(j%2){
+        const h=deck+(deck>Y?3.7:-3.7);
+        tank(x,h,z,3.1,6.08,nickel,[Math.PI/2,0,0]);
+        for(const k of [-1,1]){
+          piece(cap,x,h,z+k*3,3,3,2,slate);
+          tank(x,h,z+k*2.17,3.35,.38,graphite,[Math.PI/2,0,0]);
+          panel(x,deck+(h-deck)*.5,z+k*1.7,2.87,2.16,.49,iron(k));
+        }
+      }
+    }
+    for(let j=-4;j<=4;j++){
+      const z=Z+j*11.6;
+      const y=Y+(j%2?3.86:-4.22);
+      for(let k=0;k<6;k++){
+        const a=X-s*(4.42+.12*k),r=1.3+.25*k;
+        beam([X,y,z-r],[a,y,z-r],.098,slate,true);
+        beam([a,y,z-r],[a,y,z+r],.098,k===2?copper:nickel,true);
+        beam([a,y,z+r],[X,y,z+r],.098,slate,true);
+      }
+    }
+  }
+
+  // A long, off-axis assembly line, only partly clad. The foreground
+  // brackets and overhead worklights obscure the sunrise in succession.
+  for(const [y,z,span] of [[19,28,60],[-25,-44,54],[45,-21,113]]){
+    truss(2,y,z,span,6,3.25);
+    for(const side of [-1,1]){
+      const x=side*(span*.5-4);
+      beam([x,y,z],[side*32,y*1.5,-9],1.52,slate);
+      beam([x,y+2,z],[side*32,y*1.5+2,-9],.76,nickel);
+      for(let i=0;i<6;i++)
+        panel(2,y+2.4,z+(i-3)*.31,span,.12,.17,i%3?slate:gold);
+    }
+    for(let i=0;i<span/3-1;i++){
+      const x=4-span/2+i*3;
+      const h=1.63+3.14*rnd();
+      panel(x,y+h*.5,z,2.92,h,5.61,i%4===0?slate:graphite);
+      for(let k=0;k<7;k++){
+        const H=.37+1.42*rnd();
+        panel(x+(rnd()-.5)*1.79,y+h*.41,z+2.9,.21+1.27*rnd(),H,.17+rnd(),k%2?nickel:graphite);
+      }
+      if(i%3===0){
+        panel(x,y-2,z+2.6,1.44,.58,.85,graphite);
+        lamp(x,y-2.21,z+3.11,.23,ice);
+      }
+    }
+  }
+  // Communications boom and separate antenna clusters.
+  truss(94,-11,-14,92,5,6);
+  beam([51,36,-12],[113,-11,-14],1.15,slate);
+  for(let j=0;j<13;j++){
+    const x=62+j*5.86;
+    const h=6+Math.pow(rnd(),3)*25;
+    panel(x,-10,-13,3.34,h,5.71,graphite);
+    panel(x,-8+h*.32,-10,2.93,2.61,2.26,nickel);
+    tank(x,-5+h*.5,-14,.62,12.2+h,slate);
+    if(j%3===0)lamp(x,1.1+h,-14,.37,caution);
+  }
+  for(const [x,y,z] of [[79,-24,-14],[-68,26,-17],[45,100,9],[-33,-35,4]]){
+    panel(x,y,z,11,5,6.4,graphite);
+    for(let i=0;i<7;i++){
+      const h=3+12*rnd();
+      tank(x+i*1.41-4,y+h*.5,z,.46,h,slate);
+      tank(x+i*1.41-4,y+h*.77,z,.7,.6,nickel);
+    }
+  }
+
+  uniforms.shield={value:shielding(batches,mobile)};
   for(const [g,list] of batches){
     const mesh=new InstancedMesh(g,mat,list.length);
     list.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,c)});
@@ -484,7 +670,7 @@ function buildDock(renderer,mobile) {
     fragmentShader:`varying vec3 hue;
       void main(){
         vec2 p=gl_PointCoord-.5;
-        float halo=.47*exp(-length(p)*16.)+.12*exp(-abs(p.y)*114.-abs(p.x)*6.);
+        float halo=.38*exp(-length(p)*16.)+.22*exp(-abs(p.y)*97.-abs(p.x)*6.);
         gl_FragColor=vec4(hue*halo,1.);
         ${TAIL}
       }`
