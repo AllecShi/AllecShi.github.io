@@ -49,7 +49,7 @@
 
 图解自学讲义 · USST　·　[GitHub 仓库](https://github.com/AllecShi/physics)
 
-电磁学、振动与波、光的干涉。图上标出具体数值，课件例题和全部作业题配图并分步解答。
+电磁学、振动与波、波动光学（干涉、衍射、偏振）。图上标出具体数值，课件例题和全部作业题配图并分步解答。
 
 | 章节 | 页面 |
 |---|---|
@@ -58,6 +58,8 @@
 | 第 13 章 | [机械振动](https://allecshi.github.io/physics/ch13.html) |
 | 第 14 章 | [机械波](https://allecshi.github.io/physics/ch14.html) |
 | 第 16 章 | [光的干涉](https://allecshi.github.io/physics/ch16.html) |
+| 第 17 章 | [光的衍射](https://allecshi.github.io/physics/ch17.html) |
+| 第 18 章 | [光的偏振](https://allecshi.github.io/physics/ch18.html) |
 
 ## [模拟电子技术基础](https://allecshi.github.io/analog/)
 

@@ -50,13 +50,15 @@ var SITES = [
     sub: '图解自学讲义 · USST',
     url: 'https://allecshi.github.io/physics/',
     repo: 'https://github.com/AllecShi/physics',
-    desc: '电磁学、振动与波、光的干涉。图上标出具体数值，课件例题和全部作业题配图并分步解答。',
+    desc: '电磁学、振动与波、波动光学（干涉、衍射、偏振）。图上标出具体数值，课件例题和全部作业题配图并分步解答。',
     chapters: [
       {label: '第 11 章', title: '稳恒电流的磁场', file: 'ch11.html'},
       {label: '第 12 章', title: '电磁感应',       file: 'ch12.html'},
       {label: '第 13 章', title: '机械振动',       file: 'ch13.html'},
       {label: '第 14 章', title: '机械波',         file: 'ch14.html'},
-      {label: '第 16 章', title: '光的干涉',       file: 'ch16.html'}
+      {label: '第 16 章', title: '光的干涉',       file: 'ch16.html'},
+      {label: '第 17 章', title: '光的衍射',       file: 'ch17.html'},
+      {label: '第 18 章', title: '光的偏振',       file: 'ch18.html'}
     ]
   },
   {
