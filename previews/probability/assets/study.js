@@ -1,5 +1,7 @@
 (()=>{
-const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)],key='probabilityB-learning-v1'
+const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)],key='probabilityB-learning-v2'
+// 2026-12-18 the chapters were rewritten and some sections renumbered: carry earlier marks over to the new section ids once
+try{if(!localStorage.getItem(key)){const o=JSON.parse(localStorage.getItem('probabilityB-learning-v1')||'null');if(o){const M={'0c':'0d','0d':'0c','0e':'0c','1d':'1e','2d':'2e','2e':'2g','3c':'3b','3d':'3e','6b':'6c','8b':'8c','8c':'8d'},n={};for(const k in o){if(k==='last'){n.last=M[o.last]||o.last;continue}const t=M[k]||k;n[t]=Object.assign(n[t]||{},o[k])}localStorage.setItem(key,JSON.stringify(n))}}}catch{}
 let data={},mode='all'
 function load(){try{data=JSON.parse(localStorage.getItem(key))||{}}catch{}}
 function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch{document.querySelectorAll('.notice').forEach(n=>n.textContent='当前浏览器不允许本地保存。')}}
@@ -14,7 +16,7 @@ function update(){
  r.replaceChildren()
  const items=lessons.filter(l=>(mode==='all'||data[l.id]?.[mode])&&(l.title+l.tags).toLowerCase().includes(q))
  if(q||mode!=='all'||$('#studyPanel').open)items.forEach(l=>r.append(link(l.id)))
- $('#progress').textContent='已掌握 '+lessons.filter(l=>data[l.id]?.master).length+'/36 · 待复习 '+lessons.filter(l=>data[l.id]?.review).length
+ $('#progress').textContent='已掌握 '+lessons.filter(l=>data[l.id]?.master).length+'/'+lessons.length+' · 待复习 '+lessons.filter(l=>data[l.id]?.review).length
  $('#studyCount').textContent=items.length+' 节'
  const c=$('#continue');c.replaceChildren()
  if(find(data.last)){c.append('继续阅读 ',link(data.last))}
@@ -49,10 +51,7 @@ if($('#search')){
  $('#search').oninput=$('#topic').onchange=$('#paper').onchange=update
  $('#reset').onclick=()=>{$('#search').value=$('#topic').value=$('#paper').value='';update()};update()
 }
-function draw(el,d){
- if(window.katex&&!window.nativeMathOnly)el.innerHTML=katex.renderToString(d,{throwOnError:true})
- else el.textContent=d.replaceAll('\\quad',' ').replaceAll('\\mid','|').replaceAll('\\le','≤').replaceAll('\\ ',' ')
-}
+function draw(el,d){el.innerHTML=katex.renderToString(d,{throwOnError:true})}
 all('.lab').forEach(l=>{
  const r=l.querySelector('input'),out=l.querySelector('output'),svg=l.querySelector('svg'),g=l.dataset.kind
  r.oninput=()=>{
@@ -135,3 +134,51 @@ tasks.forEach(t=>{t.addEventListener('input',e=>{
 })})
 paint();setInterval(showTime,500)
 })();
+
+;(function(){
+const format=(v,n=6)=>Number(v.toFixed(n)).toString()
+function tex(node,s){katex.render(s,node,{throwOnError:true,strict:false})}
+function cdf(x){
+ const t=1/(1+0.2316419*x)
+ return 1-Math.exp(-x*x/2)/Math.sqrt(2*Math.PI)*t*(0.319381530+t*(-0.356563782+t*(1.781477937+t*(-1.821255978+1.330274429*t))))
+}
+document.querySelectorAll('.hwlab').forEach(l=>{
+ const r=l.querySelector('input'),o=l.querySelector('output')
+ function paint(){
+  const v=+r.value
+  if(l.dataset.kind==='power'){
+   const weights=[1/3,1/6,1/2],a=[-5,-2,4].map((x,i)=>weights[i]*(x/18)**v),scale=48/Math.max(...a.map(Math.abs))
+   l.querySelectorAll('[data-live=bar]').forEach((b,i)=>{
+    const u=a[i]*scale;b.setAttribute('height',Math.abs(u));b.setAttribute('y',82-Math.max(u,0));b.setAttribute('fill',u<0?'var(--red)':'var(--accent)')
+   })
+   o.textContent=v+' 次幂 · 三项贡献 '+a.map(x=>format(x)).join('，')+'。合计 '+['','0','17/324','−11/5832'][v]+'。'
+  }else if(l.dataset.kind==='slice'){
+   const m=1-Math.abs(v)
+   l.querySelector('[data-live=slice]').setAttribute('d','M'+(124+100*v)+' '+(122-100*m)+' v'+(200*m))
+   tex(o,'x='+v+',\\quad '+format(-m)+'\\le y\\le '+format(m)+',\\quad f_X(x)='+format(m))
+  }else{
+   const p=[Math.max(0,1-600/v),2*cdf(Math.sqrt(v/600))-1]
+   l.querySelectorAll('[data-live=prob]').forEach((b,i)=>b.setAttribute('width',249*p[i]))
+   o.textContent=v+' 次 · 下界 '+p[0].toFixed(5)+' · 正态近似 '+p[1].toFixed(5)
+  }
+ }
+ l.querySelectorAll('button').forEach(b=>b.onclick=()=>{r.value=b.dataset.value;paint()})
+ r.addEventListener('input',paint);paint()
+})
+document.querySelectorAll('.hwcheck').forEach(f=>{
+ const input=f.querySelector('input'),out=f.querySelector('output')
+ f.onsubmit=e=>{
+  e.preventDefault()
+  const s=input.value.trim().replaceAll('−','-').replaceAll('／','/').replace(/\s/g,'')
+  if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:\/[+-]?\d+(?:\.\d*)?)?$/.test(s)){
+   out.textContent='请填一个整数、小数或分数，例如 3/4。';return
+  }
+  const [n,d=1]=s.split('/').map(Number),x=n/d
+  if(!Number.isFinite(x)){out.textContent='请检查分母和数值。';return}
+  const right=Math.abs(x-Number(f.dataset.value))<Number(f.dataset.tol)
+  out.className=right?'good':'bad'
+  out.textContent=right?'答对了。再口述一遍你用到的条件，确认后手动标记掌握。':'再试一次。'+f.dataset.hint
+ }
+ input.oninput=()=>{out.textContent=''}
+})
+})()

@@ -112,21 +112,26 @@
 
 ## [概率论与数理统计 B](https://allecshi.github.io/previews/probability/)
 
-期末自学讲义 · 第四版教材配套　·　[GitHub 仓库](https://github.com/AllecShi/AllecShi.github.io/tree/main/previews/probability)
+练习卷导学讲义 · 第四版教材配套　·　[GitHub 仓库](https://github.com/AllecShi/AllecShi.github.io/tree/main/previews/probability)
 
-从微积分预备课到参数估计与假设检验。按知识点查找 103 个真题单元，配有公式、分布表和五套 120 分钟计时试卷，交卷后可逐题对照解法。
+围绕五份练习卷，从记号与预备知识讲到参数估计与假设检验。每节从原题出发，配有按题目数据绘制的图、五份可计时作答的练习卷、五套历年真题和公式查表页。
 
 | 章节 | 页面 |
 |---|---|
-| 预备课 | [微积分与读题](https://allecshi.github.io/previews/probability/ch0.html) |
+| 第 0 章 | [记号与预备知识](https://allecshi.github.io/previews/probability/ch0.html) |
 | 第 1 章 | [随机事件与概率](https://allecshi.github.io/previews/probability/ch1.html) |
 | 第 2 章 | [随机变量及其分布](https://allecshi.github.io/previews/probability/ch2.html) |
 | 第 3 章 | [多维随机变量](https://allecshi.github.io/previews/probability/ch3.html) |
-| 第 4 章 | [期望、方差与相关](https://allecshi.github.io/previews/probability/ch4.html) |
-| 第 5 章 | [极限定理](https://allecshi.github.io/previews/probability/ch5.html) |
-| 第 6 章 | [样本与抽样分布](https://allecshi.github.io/previews/probability/ch6.html) |
+| 第 4 章 | [数字特征](https://allecshi.github.io/previews/probability/ch4.html) |
+| 第 5 章 | [大数定律与中心极限定理](https://allecshi.github.io/previews/probability/ch5.html) |
+| 第 6 章 | [数理统计的基本概念](https://allecshi.github.io/previews/probability/ch6.html) |
 | 第 7 章 | [参数估计](https://allecshi.github.io/previews/probability/ch7.html) |
 | 第 8 章 | [假设检验](https://allecshi.github.io/previews/probability/ch8.html) |
+| 练习 1 | [练习卷 01](https://allecshi.github.io/previews/probability/lx1.html) |
+| 练习 2 | [练习卷 02](https://allecshi.github.io/previews/probability/lx2.html) |
+| 练习 3 | [练习卷 03](https://allecshi.github.io/previews/probability/lx3.html) |
+| 练习 4 | [练习卷 04](https://allecshi.github.io/previews/probability/lx4.html) |
+| 练习 5 | [练习卷 05](https://allecshi.github.io/previews/probability/lx5.html) |
 | 真题 | [真题逐题索引](https://allecshi.github.io/previews/probability/map.html) |
 | 速查 | [公式与查表](https://allecshi.github.io/previews/probability/table.html) |
 | 试卷 1 | [2020–21 第一学期 B 卷](https://allecshi.github.io/previews/probability/exam1.html) |
