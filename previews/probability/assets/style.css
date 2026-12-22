@@ -125,6 +125,9 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-a
 th{color:var(--muted);font-weight:500;font-size:14px}
 .tbl{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:16px 0}
 .katex{font-size:1.06em}
+/* KaTeX subscripts have a -2px margin and accents may overhang.
+   Reserve that space inside the scroll area, so only genuinely wide math scrolls. */
+:not(.katex-display) > .katex > .katex-html{padding-right:max(2px,.14em)}
 .katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
 
 /* slide refs + figures */
@@ -394,8 +397,8 @@ svg .mi .mi,svg .mi .mn,svg .mn .mi,svg .mn .mn{font-size:1em}
 .jt td.hl{background:var(--accent-soft);font-weight:700}
 .jt td.mg,.jt th.mg{color:var(--muted)}
 .note{font-size:.92em;color:var(--muted)}
-.fix{border-left:4px solid var(--red);background:var(--warn-soft);padding:8px 12px;border-radius:6px;margin:10px 0}
-.fix > b:first-child{color:var(--red)}
+div.fix{border-left:4px solid var(--red);background:var(--warn-soft);padding:8px 12px;border-radius:6px;margin:10px 0}
+div.fix > b:first-child{color:var(--red)}
 .same{margin:10px 0 4px;font-size:.94em}
 .same b{margin-right:6px}
 svg .ov{text-decoration:overline}

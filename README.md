@@ -2,7 +2,7 @@
 
 在线索引：**https://allecshi.github.io/**
 
-发布在 GitHub Pages 上的全部自学讲义。点章节名直接进入对应页面。
+点击课程名打开讲义首页，或点击章节名直接进入对应页面。
 
 ## [大学英语六级 · 全题型](https://allecshi.github.io/cet6/)
 
@@ -25,6 +25,7 @@
 | 第 11 章 | [阅读：三种题型的解法](https://allecshi.github.io/cet6/ch11.html) |
 | 第 12 章 | [阅读：长难句与同义替换](https://allecshi.github.io/cet6/ch12.html) |
 | 第 13 章 | [易错点与考前清单](https://allecshi.github.io/cet6/ch13.html) |
+| 第 14 章 | [逐套真题词汇笔记](https://allecshi.github.io/cet6/ch14.html) |
 
 ## [复变函数与积分变换](https://allecshi.github.io/complex/)
 
@@ -65,7 +66,7 @@
 
 图解自学讲义 · USST　·　[GitHub 仓库](https://github.com/AllecShi/analog)
 
-对照课件逐章讲解，配电路图、特性曲线和可拖动的交互演示，例题按步骤展开。
+十章覆盖二极管、晶体管、集成运放、反馈与功率放大、滤波与振荡、直流稳压电源，配电路图、特性曲线、交互演示和分步例题。
 
 | 章节 | 页面 |
 |---|---|
@@ -75,6 +76,10 @@
 | 第 4 章 | [放大电路的频率响应](https://allecshi.github.io/analog/ch4.html) |
 | 第 5 章 | [差分式放大电路](https://allecshi.github.io/analog/ch5.html) |
 | 第 6 章 | [集成运算放大器](https://allecshi.github.io/analog/ch6.html) |
+| 第 7 章 | [反馈放大电路](https://allecshi.github.io/analog/ch7.html) |
+| 第 8 章 | [功率放大电路](https://allecshi.github.io/analog/ch8.html) |
+| 第 9 章 | [信号处理与信号产生电路](https://allecshi.github.io/analog/ch9.html) |
+| 第 10 章 | [小功率直流稳压电源](https://allecshi.github.io/analog/ch10.html) |
 
 ## [马克思主义基本原理](https://allecshi.github.io/marxism-notes/)
 
@@ -95,20 +100,6 @@
 | 2-3 | [科学技术与文化的作用](https://allecshi.github.io/marxism-notes/2-3.html) |
 | 3-1 | [人民群众、个人与政党领袖](https://allecshi.github.io/marxism-notes/3-1.html) |
 | 综合 | [综合练习与本章小结](https://allecshi.github.io/marxism-notes/review.html) |
-
-## [ISAR 目标识别讲义](https://allecshi.github.io/isar-notes/)
-
-科研入门 · 太赫兹 / 雷达 / 深度学习　·　[GitHub 仓库](https://github.com/AllecShi/isar-notes)
-
-以 7 篇 ISAR 目标识别论文为主线：学习路线、成像/极化/深度学习等基础知识（带数值推导和自测题）、论文精读与横向对比、领域综述和复现计划。
-
-| 章节 | 页面 |
-|---|---|
-| 路线 | [学习路线图（8 周）](https://allecshi.github.io/isar-notes/#route) |
-| 基础 | [雷达与 ISAR 成像基础](https://allecshi.github.io/isar-notes/#b01) |
-| 精读 | [论文总览与对比](https://allecshi.github.io/isar-notes/#p0) |
-| 综述 | [知识图谱与技术演进](https://allecshi.github.io/isar-notes/#s1) |
-| 实践 | [复现与实验计划](https://allecshi.github.io/isar-notes/#lab) |
 
 ## [概率论与数理统计 B](https://allecshi.github.io/previews/probability/)
 
@@ -141,7 +132,7 @@
 | 试卷 5 | [2025–26 第一学期 B 卷](https://allecshi.github.io/previews/probability/exam5.html) |
 
 ## 维护方式
-- 概率论与数理统计 B 的在线预览位于 previews/probability/。更新时仅同步发布版的 17 个 HTML 页面及其依赖的脚本、样式和公式字体。保留原仓库的访问设置，勿加入原始教材、试卷或答案文件。
+- 概率论与数理统计 B 的在线预览位于 previews/probability/。更新时仅同步发布版首页、登记表中列出的 HTML 页面及其依赖的脚本、样式和公式字体。保留原仓库的访问设置，勿加入原始教材、试卷或答案文件。
 
 - 讲义登记表是 `sites.js`，网页 `index.html` 和本 README 都从它读取。
 - 新增讲义或章节：在 `sites.js` 里加一项，运行 `node build.mjs` 重新生成 README，再推送到 `main`。

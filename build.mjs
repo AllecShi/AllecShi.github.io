@@ -9,10 +9,15 @@ const lines = [
   '',
   '在线索引：**https://allecshi.github.io/**',
   '',
-  '发布在 GitHub Pages 上的全部自学讲义。点章节名直接进入对应页面。',
+  '点击课程名打开讲义首页，或点击章节名直接进入对应页面。',
   '',
 ];
 for (const s of SITES) {
+  const files = new Set();
+  for (const {file} of s.chapters) {
+    if (files.has(file)) throw new Error(`${s.id} 的章节链接重复 ${file}`);
+    files.add(file);
+  }
   lines.push(`## [${s.title}](${s.url})`, '', `${s.sub}　·　[GitHub 仓库](${s.repo})`, '', s.desc, '');
   if (s.chapters.length) {
     lines.push('| 章节 | 页面 |', '|---|---|');
@@ -22,7 +27,7 @@ for (const s of SITES) {
 }
 lines.push(
   '## 维护方式',
-  '- 概率论与数理统计 B 的在线预览位于 previews/probability/。更新时仅同步发布版的 17 个 HTML 页面及其依赖的脚本、样式和公式字体。保留原仓库的访问设置，勿加入原始教材、试卷或答案文件。',
+  '- 概率论与数理统计 B 的在线预览位于 previews/probability/。更新时仅同步发布版首页、登记表中列出的 HTML 页面及其依赖的脚本、样式和公式字体。保留原仓库的访问设置，勿加入原始教材、试卷或答案文件。',
   '',
   '- 讲义登记表是 `sites.js`，网页 `index.html` 和本 README 都从它读取。',
   '- 新增讲义或章节：在 `sites.js` 里加一项，运行 `node build.mjs` 重新生成 README，再推送到 `main`。',

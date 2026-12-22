@@ -21,7 +21,8 @@ var SITES = [
       {label: '第 10 章', title: '听力：精听训练与高频词', file: 'ch10.html'},
       {label: '第 11 章', title: '阅读：三种题型的解法', file: 'ch11.html'},
       {label: '第 12 章', title: '阅读：长难句与同义替换', file: 'ch12.html'},
-      {label: '第 13 章', title: '易错点与考前清单', file: 'ch13.html'}
+      {label: '第 13 章', title: '易错点与考前清单', file: 'ch13.html'},
+      {label: '第 14 章', title: '逐套真题词汇笔记', file: 'ch14.html'}
     ]
   },
   {
@@ -67,14 +68,18 @@ var SITES = [
     sub: '图解自学讲义 · USST',
     url: 'https://allecshi.github.io/analog/',
     repo: 'https://github.com/AllecShi/analog',
-    desc: '对照课件逐章讲解，配电路图、特性曲线和可拖动的交互演示，例题按步骤展开。',
+    desc: '十章覆盖二极管、晶体管、集成运放、反馈与功率放大、滤波与振荡、直流稳压电源，配电路图、特性曲线、交互演示和分步例题。',
     chapters: [
       {label: '第 1 章', title: '半导体二极管及其基本应用电路', file: 'ch1.html'},
       {label: '第 2 章', title: '双极结型晶体管及其放大电路',   file: 'ch2.html'},
       {label: '第 3 章', title: '场效应晶体管及其放大电路',     file: 'ch3.html'},
       {label: '第 4 章', title: '放大电路的频率响应',           file: 'ch4.html'},
       {label: '第 5 章', title: '差分式放大电路',               file: 'ch5.html'},
-      {label: '第 6 章', title: '集成运算放大器',               file: 'ch6.html'}
+      {label: '第 6 章', title: '集成运算放大器',               file: 'ch6.html'},
+      {label: '第 7 章', title: '反馈放大电路',                 file: 'ch7.html'},
+      {label: '第 8 章', title: '功率放大电路',                 file: 'ch8.html'},
+      {label: '第 9 章', title: '信号处理与信号产生电路',       file: 'ch9.html'},
+      {label: '第 10 章', title: '小功率直流稳压电源',          file: 'ch10.html'}
     ]
   },
   {
@@ -96,21 +101,6 @@ var SITES = [
       {label: '2-3',  title: '科学技术与文化的作用',     file: '2-3.html'},
       {label: '3-1',  title: '人民群众、个人与政党领袖', file: '3-1.html'},
       {label: '综合', title: '综合练习与本章小结',       file: 'review.html'}
-    ]
-  },
-  {
-    id: 'isar-notes',
-    title: 'ISAR 目标识别讲义',
-    sub: '科研入门 · 太赫兹 / 雷达 / 深度学习',
-    url: 'https://allecshi.github.io/isar-notes/',
-    repo: 'https://github.com/AllecShi/isar-notes',
-    desc: '以 7 篇 ISAR 目标识别论文为主线：学习路线、成像/极化/深度学习等基础知识（带数值推导和自测题）、论文精读与横向对比、领域综述和复现计划。',
-    chapters: [
-      {label: '路线', title: '学习路线图（8 周）', file: '#route'},
-      {label: '基础', title: '雷达与 ISAR 成像基础', file: '#b01'},
-      {label: '精读', title: '论文总览与对比',     file: '#p0'},
-      {label: '综述', title: '知识图谱与技术演进', file: '#s1'},
-      {label: '实践', title: '复现与实验计划',     file: '#lab'}
     ]
   },
   {
