@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>随机变量及其分布 · 概率论与数理统计 B</title>
-<link rel="stylesheet" href="assets/katex/katex.min.css"><link rel="stylesheet" href="assets/style.css?v=20261222math"><link rel="stylesheet" href="assets/study.css?v=20261218"></head>
-<body data-page="ch2"><div class="layout"><nav class="toc"></nav><article><div class="eyebrow">教材第 2 章　/　练习卷导学</div><h1>随机变量及其分布</h1><p class="lead">随机变量把试验结果变成数，于是可以用函数来描述概率：分布函数对任何随机变量都适用，离散型再用分布律，连续型再用概率密度。本章的计算题几乎每份卷都有一道“求常数、求分布函数、求 \(Y=2X-3\) 的密度”，选择题则反复考分布函数的判定、分位数和正态标准化。</p><div class="panelStudy"><div id="continue"></div><details id="studyPanel"><summary>小节检索与收藏　<span id="progress"></span></summary><input type="search" id="studySearch" aria-label="搜索全书小节" placeholder="搜小节、定义或例题，如 无偏"><div><button data-mode="all" class="on">全部</button><button data-mode="star">收藏</button><button data-mode="review">待复习</button><button data-mode="master">已掌握</button><small id="studyCount"></small></div><div id="studyResults"></div><small class="notice">收藏与自评留在本机浏览器。点击已选按钮可取消。</small></details></div>
+<link rel="stylesheet" href="assets/katex/katex.min.css"><link rel="stylesheet" href="assets/style.css?v=20261222math"><link rel="stylesheet" href="assets/study.css?v=6690580"></head>
+<body data-page="ch2"><div class="layout"><nav class="toc"></nav><article><div class="eyebrow">教材第 2 章　/　练习卷导学</div><h1>随机变量及其分布</h1><p class="lead">随机变量把试验结果变成数，于是可以用函数来描述概率：分布函数对任何随机变量都适用，离散型再用分布律，连续型再用概率密度。第 02、04 卷有分段密度与变量变换的连续追问，选择题则反复考分布函数的判定、分位数和正态标准化。</p><div class="panelStudy"><div id="continue"></div><details id="studyPanel"><summary>小节检索与收藏　<span id="progress"></span></summary><input type="search" id="studySearch" aria-label="搜索全书小节" placeholder="搜小节、定义或例题，如 无偏"><div><button data-mode="all" class="on">全部</button><button data-mode="star">收藏</button><button data-mode="review">待复习</button><button data-mode="master">已掌握</button><small id="studyCount"></small></div><div id="studyResults"></div><small class="notice">收藏与自评留在本机浏览器。点击已选按钮可取消。</small></details></div>
 <div class="key"><b>本章学习目标</b><br>① 能判断一个函数是不是分布函数，会从分布函数读出跳跃点的概率。② 会写二项分布，以及“第 \(n\) 次恰好是第 \(k\) 次成功”的概率。③ 会由 \(\int f=1\) 求常数，分段写出分布函数。④ 会用指数分布的无记忆性、正态分布的标准化。⑤ 会用分布函数法求 \(Y=g(X)\) 的密度。</div>
 <h2 id="s2a"><span class="n">2.1</span>分布函数</h2>
 <div class="small">教材 §2.1 p.33</div>
@@ -21,12 +21,17 @@
 <div class="rs">条件“\(X\ne3\)”的概率为 \(1-0.2=0.8\)；同时满足 \(X>1\) 与 \(X\ne3\) 的只有 \(X=4\)，概率 0.5。</div>
 <div class="rs">\(P\{X>1\mid X\ne3\}=\frac{0.5}{0.8}=\frac58\)，选 B。（原卷把 \(X\) 印成了小写 \(x\)。）</div></div></div>
 <div class="myth"><b>常见误区：</b>求 \(F(0)\) 时漏掉 0 这一点。练习卷 02 第 4 题 \(P\{X=-1\}=0.2,\ P\{X=0\}=0.5\)，\(F(0)=P\{X\le0\}=0.7\)，不是 0.2。</div>
+<section class="coach" id="class07"><div class="small">课堂方法　<a href="replay.html#l07">第 07 节 · 20:00</a></div><h3>区间端点和跳跃量</h3>
+<p>令 \(P(X=0)=0.4\)，\(P(X=1)=0.6\)。分布函数 \(F(x)=P(X\le x)\) 把边界点也收进来。记 \(F(a-)=P(X&lt;a)\)，就是从左边靠近时的高度。</p>
+<figure class="pdraw"><svg role="img" aria-label="空心点标左极限，实心点标函数值。两者之差正好是该点的概率。" viewBox="0 0 360 168"><path d="M25 15V139H345" fill="none" stroke="#557980" stroke-width="2"/><path d="M26 138H113M113 90H230M230 20H345" fill="none" stroke="#176b62" stroke-width="2"/><circle cx="113" cy="138" r="4" fill="white" stroke="#18655e" stroke-width="2"/><circle cx="230" cy="90" r="4" fill="white" stroke="#18655e" stroke-width="2"/><circle cx="113" cy="90" r="4" fill="#b4510a"/><circle cx="230" cy="20" r="4" fill="#b4510a"/><text x="113" y="158" text-anchor="middle" font-size="14" fill="#1b393e">0</text><text x="230" y="158" text-anchor="middle" font-size="14" fill="#1b393e">1</text><text x="12" y="95" text-anchor="middle" font-size="12" fill="#1b393e">0.4</text><text x="12" y="24" text-anchor="middle" font-size="14" fill="#1b393e">1</text><text x="172" y="80" text-anchor="middle" font-size="14" fill="#1b393e">F(0) = 0.4</text><text x="282" y="77" text-anchor="middle" font-size="14" fill="#1b393e">跳高 0.6</text></svg><figcaption>空心点标左极限，实心点标函数值。两者之差正好是该点的概率。</figcaption></figure>
+<p>\(0&lt;X\le1\) 要扣掉整个 \(X\le0\)，得 \(1-0.4=0.6\)。若改成 \(0\le X\le1\)，只扣 \(X&lt;0\)，得 \(1-0=1\)。右端不含时也用左极限。</p>
+<div class="tryme"><b>合上例题，自己试</b>　求 \(P(0\le X&lt;1)\) 和 \(P(X=1)\)。<details class="deriv"><summary>只看第一步</summary><p>先读出 1 左边的高度。</p></details><details class="deriv"><summary>核对推导与答案</summary><p>前者 \(F(1-)-F(0-)=0.4\)。后者 \(F(1)-F(1-)=0.6\)。</p></details></div></section>
 <div class="same"><b>练习卷同类题</b><a class="pill" href="lx1.html#q4">练习卷 01 · 4</a><a class="pill" href="lx3.html#q2">练习卷 03 · 2</a><a class="pill" href="lx2.html#q4">练习卷 02 · 4</a></div>
 <div class="same"><b>历年真题</b><a class="pill" href="exam1.html#q11">2020–21 · 1 · B / 二·3 分布函数</a><a class="pill" href="exam2.html#q3">2023–24 · 1 · A / 一·3 跨段累积</a><a class="pill" href="exam3.html#q17">2024–25 · 2 · A / 四 机器人耗时</a><a class="pill" href="exam4.html#q4">2024–25 · 2 · B / 一·4 右连续</a></div>
 <div class="marks"><button class="mark" data-id="2a" data-flag="star"></button><button class="mark" data-id="2a" data-flag="review"></button><button class="mark" data-id="2a" data-flag="master"></button></div>
-<h2 id="s2b"><span class="n">2.2</span>离散型：二项分布与“第几次成功”</h2>
+<h2 id="s2b"><span class="n">2.2</span>离散型：二项、泊松与几何分布</h2>
 <div class="small">教材 §2.2 p.35</div>
-<p>离散型随机变量只取有限个或可列个值，用<b>分布律</b> \(P\{X=x_k\}=p_k\) 描述，要求 \(p_k\ge0\)，\(\sum p_k=1\)。练习卷用到三个常见分布：</p>
+<p>离散型随机变量只取有限个或可列个值，用<b>分布律</b> \(P\{X=x_k\}=p_k\) 描述，要求 \(p_k\ge0\)，\(\sum p_k=1\)。先看练习卷常见的三类分布。几何分布与“第几次成功”的联系见下方课堂例题。</p>
 <div class="tbl"><table>
 <tr><th>分布</th><th>分布律</th><th>期望、方差</th><th>背景</th></tr>
 <tr><td>二项分布 \(B(n,p)\)</td><td>\(C_n^kp^k(1-p)^{n-k},\ k=0,\cdots,n\)</td><td>\(np,\ np(1-p)\)</td><td>\(n\) 次独立重复试验中成功的次数</td></tr>
@@ -41,6 +46,15 @@
 <div class="rs">再乘第 4 次命中的 \(p\)：\(3p^2(1-p)\cdot p=3p^3(1-p)\)，选 B。</div>
 <div class="rs">A 是“前 4 次恰中 2 次”的一部分，D 是 \(C_4^2p^2(1-p)^2\)“4 次中恰中 2 次”，都没有固定最后一次。练习卷 01 第 2 题同理：第 5 次恰为第 2 次投中，\(C_4^1p^2(1-p)^3\)。</div></div></div>
 <div class="myth"><b>常见误区：</b>把“取后放回”的次数题当成不放回。练习卷 04 第 2 题有放回取 5 次，每次取到红球的概率都是 \(\frac48\)，次数 \(X\sim B(5,\frac12)\)，\(E(X)=\frac52\)。</div>
+<section class="coach" id="class06"><div class="small">课堂方法　<a href="replay.html#l06">第 06 节 · 13:40</a>　<a href="replay.html#l08">第 08 节 · 08:00</a>　<a href="replay.html#l10">第 10 节 · 19:40</a></div><h3>先问在数什么，再写分布律</h3>
+<p>每次独立命中概率 \(p\)。指定 5 次里只有第 1、3 次中，顺序已固定，概率为 \(p^2(1-p)^3\)。只要求恰中 2 次，有 \(C_5^2=10\) 种互斥顺序。若第 5 次恰为第 2 次命中，留给第一次命中的只有前 4 个位置。</p>
+<div class="tbl"><table><tr><th>题目数什么</th><th>取值</th><th>模型</th></tr><tr><th>固定 n 次的成功次数</th><td>0 至 n</td><td>二项分布</td></tr><tr><th>首次成功的试验序号</th><td>1、2、…</td><td>几何分布</td></tr><tr><th>单位时间的计数，服从泊松模型</th><td>0、1、…</td><td>泊松分布</td></tr></table></div>
+<p><b>几何分布。</b> 设 \(0&lt;p\le1\)，记首次成功序号为 \(T\)。令 \(q=1-p\)。前 \(k-1\) 次全失败，第 \(k\) 次才成功，故</p>
+<div class="mathline">\[P(T=k)=q^{k-1}p,\quad P(T>k)=q^k.\]</div>
+<figure class="pdraw"><svg role="img" aria-label="首次成功在第 4 次，只有这一种顺序。若数成功前的失败次数，变量改成 T−1，从 0 开始。" viewBox="0 0 360 91"><circle cx="52" cy="35" r="23" fill="#b6cddd"/><text x="52" y="40" text-anchor="middle" font-size="14" fill="#1b393e">失败</text><text x="52" y="82" text-anchor="middle" font-size="14" fill="#1b393e">q</text><circle cx="133" cy="35" r="23" fill="#b6cddd"/><text x="133" y="40" text-anchor="middle" font-size="14" fill="#1b393e">失败</text><text x="133" y="82" text-anchor="middle" font-size="14" fill="#1b393e">q</text><circle cx="214" cy="35" r="23" fill="#b6cddd"/><text x="214" y="40" text-anchor="middle" font-size="14" fill="#1b393e">失败</text><text x="214" y="82" text-anchor="middle" font-size="14" fill="#1b393e">q</text><circle cx="295" cy="35" r="23" fill="#a0dfc6"/><text x="295" y="40" text-anchor="middle" font-size="14" fill="#1b393e">成功</text><text x="295" y="82" text-anchor="middle" font-size="14" fill="#1b393e">p</text></svg><figcaption>首次成功在第 4 次，只有这一种顺序。若数成功前的失败次数，变量改成 T−1，从 0 开始。</figcaption></figure>
+<p>例如 \(p=0.2\)，首中在第 3 次的概率是 \(0.8^2\times0.2=0.128\)。前三次恰好中一次则乘 3。均值和方差的来历见<a href="ch4.html#class17">4.2 的级数推导</a>。</p>
+<div class="tryme"><b>合上例题，自己试</b>　甲服从 \(B(5,0.4)\)，乙服从 \(P(2)\)。谁能取到 6？若成功率 0.4，首次成功能在第 6 次吗？<details class="deriv"><summary>只看第一步</summary><p>先列出三个变量各自可能的值。</p></details><details class="deriv"><summary>核对推导与答案</summary><p>甲不能，乙取 6 的概率为 \(e^{-2}2^6/6!\)。首次成功在第 6 次的概率为 \(0.6^5\times0.4\)。</p></details></div></section>
+<details class="deriv"><summary>合上表重建分布律　先猜模型，再核对起点，最后看公式</summary><p>连续多次独立投篮，命中率为 \(p\)。记录前 8 次共命中几次，或记录第几次才第一次命中。两个变量各服从什么分布？<details class="deriv"><summary>第一步　辨认模型</summary><p>前者固定试验数，用二项分布。后者固定首次成功，用几何分布。</p></details><details class="deriv"><summary>第二步　写取值范围</summary><p>前者可以一次都不中，取 0 到 8 的整数。后者最快第一投命中，取从 1 开始的正整数。</p></details><details class="deriv"><summary>第三步　补上公式</summary><p>前者各值概率 \(C_8^kp^k(1-p)^{8-k}\)，后者各值概率 \((1-p)^{k-1}p\)。</p></details></p></details>
 <div class="same"><b>练习卷同类题</b><a class="pill" href="lx3.html#q7">练习卷 03 · 7</a><a class="pill" href="lx1.html#q2">练习卷 01 · 2</a><a class="pill" href="lx4.html#q2">练习卷 04 · 2</a><a class="pill" href="lx3.html#q14">练习卷 03 · 14</a></div>
 <div class="same"><b>历年真题</b><a class="pill" href="exam1.html#q2">2020–21 · 1 · B / 一·2 归一化</a><a class="pill" href="exam1.html#q13">2020–21 · 1 · B / 二·5 放回计数</a><a class="pill" href="exam2.html#q13">2023–24 · 1 · A / 四 分段密度与计数</a><a class="pill" href="exam3.html#q17">2024–25 · 2 · A / 四 机器人耗时</a><a class="pill" href="exam5.html#q17">2025–26 · 1 · B / 17 误差与重复测量</a></div>
 <div class="marks"><button class="mark" data-id="2b" data-flag="star"></button><button class="mark" data-id="2b" data-flag="review"></button><button class="mark" data-id="2b" data-flag="master"></button></div>
@@ -81,6 +95,12 @@
 <div class="rs">仪器要正常，三只元件都不能坏。三只独立，用过 100 小时后每只还能再用 200 小时的概率都是 \(e^{-0.2}\)。</div>
 <div class="rs">所求概率 \((e^{-0.2})^3=e^{-0.6}\approx0.5488\)。也可以设 \(Y\) 为三只中能再用 200 小时的个数，\(Y\sim B(3,e^{-0.2})\)，求 \(P\{Y=3\}\)。</div></div></div>
 <div class="myth"><b>常见误区：</b>指数分布的参数有两种写法。\(Exp(\lambda)\) 的 \(\lambda\) 是“速率”，均值 \(\frac1\lambda\)；练习卷 02 第六题的密度 \(\frac1\lambda e^{-x/\lambda}\) 里 \(\lambda\) 是均值。遇到指数分布时，先看密度的具体形式，再判断 \(\lambda\) 是速率还是均值。</div>
+<section class="coach" id="class09"><div class="small">课堂方法　<a href="replay.html#l09">第 09 节 · 12:00</a></div><h3>从平均寿命推到剩余寿命</h3>
+<p>灯泡平均寿命 10 小时，寿命 \(T\) 服从指数分布。若密度写成 \(\lambda e^{-\lambda t}\)，则率 \(\lambda=1/10\) 每小时。若题面用平均寿命 \(\theta\)，则 \(\theta=1/\lambda\)。</p>
+<div class="mathline">\[P(T>t)=\int_t^\infty\lambda e^{-\lambda x}dx=e^{-\lambda t}\quad(t\ge0).\]</div>
+<figure class="pdraw"><svg role="img" aria-label="已知前 3 小时没坏，分母就换成中间这群灯泡。" viewBox="0 0 360 94"><rect x="7" y="9" width="106" height="75" rx="10" fill="#dce8f6"/><text x="60" y="37" text-anchor="middle" font-size="14" fill="#1b393e">刚装上</text><text x="60" y="65" text-anchor="middle" font-size="15" fill="#075b53">1</text><rect x="127" y="9" width="106" height="75" rx="10" fill="#f8e6cf"/><text x="180" y="37" text-anchor="middle" font-size="14" fill="#1b393e">用到 3 小时</text><text x="180" y="65" text-anchor="middle" font-size="15" fill="#075b53">exp(−0.3)</text><path d="M114 46h12m-5 -4l5 4 -5 4" fill="none" stroke="#176b62" stroke-width="2"/><rect x="247" y="9" width="106" height="75" rx="10" fill="#cfebe2"/><text x="300" y="37" text-anchor="middle" font-size="14" fill="#1b393e">用到 5 小时</text><text x="300" y="65" text-anchor="middle" font-size="15" fill="#075b53">exp(−0.5)</text><path d="M234 46h12m-5 -4l5 4 -5 4" fill="none" stroke="#176b62" stroke-width="2"/></svg><figcaption>已知前 3 小时没坏，分母就换成中间这群灯泡。</figcaption></figure>
+<p>能用到 5 小时必然已经用到 3 小时，所以 \(P(T>5\mid T>3)=e^{-0.5}/e^{-0.3}=e^{-0.2}\)。这种抵消依赖指数分布。</p>
+<div class="tryme"><b>合上例题，自己试</b>　已用 7 小时，再用 10 小时的概率是多少？<details class="deriv"><summary>只看第一步</summary><p>分子改为总寿命超过 17。</p></details><details class="deriv"><summary>核对推导与答案</summary><p>\(e^{-1.7}/e^{-0.7}=e^{-1}\)。不管已用多久，再用 10 小时的概率相同。</p></details></div></section>
 <div class="same"><b>练习卷同类题</b><a class="pill" href="lx1.html#q15">练习卷 01 · 四</a><a class="pill" href="lx4.html#q15">练习卷 04 · 填空 5</a><a class="pill" href="lx5.html#q4">练习卷 05 · 4</a></div>
 <div class="marks"><button class="mark" data-id="2d" data-flag="star"></button><button class="mark" data-id="2d" data-flag="review"></button><button class="mark" data-id="2d" data-flag="master"></button></div>
 <h2 id="s2e"><span class="n">2.5</span>正态分布与标准化</h2>
@@ -101,19 +121,32 @@
 <div class="marks"><button class="mark" data-id="2e" data-flag="star"></button><button class="mark" data-id="2e" data-flag="review"></button><button class="mark" data-id="2e" data-flag="master"></button></div>
 <h2 id="s2f"><span class="n">2.6</span>分位数</h2>
 <div class="small">教材 §6.2 p.152</div>
-<p>分位数是分布函数的“反查”：给定概率 \(\alpha\)，找出左边面积恰好为 \(\alpha\) 的点。练习卷采用左侧定义：</p>
+<p>本节先看连续分布。分位数是分布函数的“反查”，给定概率 \(\alpha\)，找出左边面积恰好为 \(\alpha\) 的点。练习卷采用左侧定义：</p>
 <div class="formula boxed">\[x_\alpha\ \text{满足}\ P\{X\le x_\alpha\}=F(x_\alpha)=\alpha.\]</div>
 <p>标准正态的分位数记 \(u_\alpha\)，例如 \(u_{0.95}=1.645\)、\(u_{0.975}=1.96\)、\(u_{0.995}=2.575\)（练习卷 04 所给值）；由对称性 \(u_{0.05}=-1.645\)。\(t\)、\(\chi^2\) 分布的分位数 \(t_\alpha(n)\)、\(\chi^2_\alpha(n)\) 也是左侧的，第 6 章会大量用到。</p>
 <div class="ex"><div class="exh"><span class="tag">例 8</span>练习卷 04 第 3 题：随机变量 \(X\) 的 \(0.3\) 分位点 \(x_{0.3}\) 满足（　）。(A) \(P\{X\le x_{0.3}\}=0.3\)　(B) \(P\{X\le x_{0.3}\}=0.7\)　(C) \(P\{X\ge x_{0.3}\}=0.3\)　(D) \(P\{X=x_{0.3}\}=0.3\)</div>
 <details class="figfold"><summary>配图：0.3 分位点（含解答数值）</summary><div class="panel fig"><svg id="fq3" class="wide" viewBox="0 0 420 190"></svg><div class="cap">以标准正态为例：\(u_{0.3}\approx-0.524\)，左边青绿面积为 0.3，右边为 0.7。</div></div></details>
 <div class="reveal"><div class="rs">按练习卷的左侧定义，\(x_{0.3}\) 左边的概率为 0.3，选 A。</div>
 <div class="rs">C 是教材上侧分位点的写法；B 对应的是 \(x_{0.7}\)。练习卷 01 第 7 题同理：\(P\{X\le x_{0.9}\}=0.9\)，选 C。</div></div></div>
+<section class="coach" id="class18"><div class="small">课堂方法　<a href="replay.html#l18">第 18 节 · 12:20</a></div><h3>查表先分清输入和输出</h3>
+<p>正查是给 \(z\) 求 \(\Phi(z)\)，反查是给左侧面积 \(p\) 找 \(u_p\)。若标准正态表的行是个位和十分位，列是百分位，查 1.64 就读 1.6 行与 0.04 列。</p>
+<div class="tbl"><table><tr><th>行</th><th>0.04 列</th><th>0.05 列</th></tr><tr><th>1.6</th><td>0.9495</td><td>0.9505</td></tr></table></div>
+<p>反找 0.9500，它在这两个表值的中间，所以近似取 \(u_{0.95}=1.645\)。左右各留 0.05 时，两条线之间面积为 0.90。若要求中间 0.95，则右侧只留 0.025。</p>
+<p>离散分布会跳过某些概率。一般用 \(x_p=\inf\{x:F(x)\ge p\}\)，即第一次达到或越过目标的位置。</p>
+<div class="tryme"><b>合上例题，自己试</b>　本章跳跃图中 \(P(X=0)=0.4\)，\(P(X=1)=0.6\)。求 0.3 和 0.5 分位数。<details class="deriv"><summary>只看第一步</summary><p>依次比较目标与 0.4、1。</p></details><details class="deriv"><summary>核对推导与答案</summary><p>0.3 已在第一个台阶达到，取 0。0.5 要到第二个台阶，取 1。</p></details></div></section>
 <div class="same"><b>练习卷同类题</b><a class="pill" href="lx4.html#q3">练习卷 04 · 3</a><a class="pill" href="lx1.html#q7">练习卷 01 · 7</a></div>
 <div class="marks"><button class="mark" data-id="2f" data-flag="star"></button><button class="mark" data-id="2f" data-flag="review"></button><button class="mark" data-id="2f" data-flag="master"></button></div>
 <h2 id="s2g"><span class="n">2.7</span>随机变量函数的分布</h2>
 <div class="small">教材 §2.4 p.57</div>
+<section class="coach" id="class11"><div class="small">课堂方法　<a href="replay.html#l11">第 11 节 · 25:20</a>　<a href="replay.html#l14">第 14 节 · 07:52</a></div><h3>先写事件，再找原像，最后才求导</h3>
+<p>令 \(X\) 在 \((-1,1)\) 上均匀，\(Y=X^2\)。求 \(Y\) 的分布时先估范围，平方不会为负，也不会超过 1。再问给定高度 \(y\) 时，哪些 \(x\) 的平方不超过它？</p>
+<figure class="pdraw"><svg role="img" aria-label="水平线下方对应两根之间整段。漏掉负半轴会少算一半。" viewBox="0 0 360 179"><path d="M12 147H346M180 9V148" fill="none" stroke="#688388" stroke-width="2"/><path d="M110 147V117H250V147Z" fill="#bbe7dc" stroke="none" stroke-width="2"/><path d="M12 117H348" fill="none" stroke="#aa5216" stroke-width="2"/><path d="M40 27 Q180 267 320 27" fill="none" stroke="#176b62" stroke-width="2"/><text x="74" y="107" text-anchor="middle" font-size="14" fill="#1b393e">y = 1/4</text><text x="110" y="165" text-anchor="middle" font-size="14" fill="#1b393e">−1/2</text><text x="250" y="165" text-anchor="middle" font-size="14" fill="#1b393e">1/2</text><text x="180" y="165" text-anchor="middle" font-size="14" fill="#1b393e">0</text><text x="280" y="33" text-anchor="middle" font-size="14" fill="#1b393e">y = x²</text></svg><figcaption>水平线下方对应两根之间整段。漏掉负半轴会少算一半。</figcaption></figure>
+<p>当 \(0&lt;y&lt;1\) 时，</p>
+<div class="mathline">\[F_Y(y)=P(-\sqrt y\le X\le\sqrt y)=\frac{2\sqrt y}{2}=\sqrt y.\]</div>
+<p>补齐 \(y\le0\) 时为 0，\(y\ge1\) 时为 1。中段求导得 \(f_Y(y)=1/(2\sqrt y)\)，其余取 0。积分为 1。若只问平均值，转到<a href="ch4.html#class13">4.1</a>，不必先求新密度。</p>
+<div class="tryme"><b>合上例题，自己试</b>　\(X\) 在 \((0,1)\) 上均匀，\(Y=1-2X\)。写出分布函数。<details class="deriv"><summary>只看第一步</summary><p>除以负数时不等号反向。</p></details><details class="deriv"><summary>核对推导与答案</summary><p>范围为 \((-1,1)\)。中段 \(P(X\ge(1-y)/2)=1-(1-y)/2=(1+y)/2\)。左侧补 0，右侧补 1。</p></details></div></section>
 <p>已知 \(X\) 的分布，求 \(Y=g(X)\) 的分布。离散型直接把每个取值代入 \(g\)，相同的 \(Y\) 值把概率合并（练习卷 01 第五题的 \(Z=X^2+Y\) 就是这样做的）。连续型用<b>分布函数法</b>：先求 \(F_Y(y)=P\{g(X)\le y\}\)，把事件改写成关于 \(X\) 的不等式，再求导。</p>
-<p>当 \(g\) 严格单调、可导时，可以直接用公式：设 \(x=h(y)\) 是 \(y=g(x)\) 的反函数，</p>
+<p>当 \(g\) 在有效区间严格单调、连续可导且导数不为零时，可以直接用公式：设 \(x=h(y)\) 是 \(y=g(x)\) 的反函数，</p>
 <div class="formula boxed">\[f_Y(y)=f_X\bigl(h(y)\bigr)\,\bigl|h^{\prime}(y)\bigr|,\qquad y\ \text{在}\ g\ \text{的值域内；其余为 0}.\]</div>
 <p>对 \(Y=aX+b\ (a\ne0)\)：\(f_Y(y)=\frac1{|a|}f_X\left(\frac{y-b}{a}\right)\)。练习卷的 \(Y=2X-3\)、\(Y=2X+3\) 都是这个情形：<b>密度要乘 \(\frac12\)，区间端点要按 \(y=2x\mp3\) 换算</b>。参考答案在这两处各错过一次。</p>
 <details class="deriv"><summary>推导过程：\(Y=2X-3\) 的密度</summary>
@@ -140,4 +173,4 @@
 <div class="q" data-a="0" data-hint="线性变换的密度要除以系数的绝对值。"><div class="qt">\(X\sim U(0,2)\)，\(Y=3X+1\) 的密度在 \((1,7)\) 上等于（　）。</div><div class="opts"><button>\(\frac16\)</button><button>\(\frac12\)</button><button>\(\frac32\)</button><button>\(\frac13\)</button></div><div class="qex">\(f_Y(y)=\frac13f_X\left(\frac{y-1}{3}\right)=\frac13\cdot\frac12=\frac16\)，\(Y\sim U(1,7)\)。</div></div>
 </article></div>
 <script src="assets/katex/katex.min.js"></script><script src="assets/katex/auto-render.min.js"></script><script src="assets/common.js?v=20261218"></script><script src="assets/prob.js?v=20261218"></script><script src="assets/ch2.js?v=20261218"></script>
-<script>initPage(3)</script><script src="assets/lessons.js?v=20261218"></script><script src="assets/study.js?v=20261218"></script></body></html>
+<script>initPage(3)</script><script src="assets/lessons.js?v=6690580"></script><script src="assets/study.js?v=6690580"></script></body></html>

@@ -1,7 +1,8 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>记号与预备知识 · 概率论与数理统计 B</title>
-<link rel="stylesheet" href="assets/katex/katex.min.css"><link rel="stylesheet" href="assets/style.css?v=20261222math"><link rel="stylesheet" href="assets/study.css?v=20261218"></head>
+<link rel="stylesheet" href="assets/katex/katex.min.css"><link rel="stylesheet" href="assets/style.css?v=20261222math"><link rel="stylesheet" href="assets/study.css?v=6690580"></head>
 <body data-page="ch0"><div class="layout"><nav class="toc"></nav><article><div class="eyebrow">预备　/　练习卷记号</div><h1>记号与预备知识</h1><p class="lead">练习卷和教材在几处记号上不一致：分位数从哪一侧数、指数分布的参数是什么、二维正态的参数怎样排列。本章先把记号定下来，全书都按这一套写；再复习后面反复用到的组合计数、二重积分定限和求导取对数。</p><div class="panelStudy"><div id="continue"></div><details id="studyPanel"><summary>小节检索与收藏　<span id="progress"></span></summary><input type="search" id="studySearch" aria-label="搜索全书小节" placeholder="搜小节、定义或例题，如 无偏"><div><button data-mode="all" class="on">全部</button><button data-mode="star">收藏</button><button data-mode="review">待复习</button><button data-mode="master">已掌握</button><small id="studyCount"></small></div><div id="studyResults"></div><small class="notice">收藏与自评留在本机浏览器。点击已选按钮可取消。</small></details></div>
+<div class="key"><b>准备期末</b>　<a href="#s0f">先看 0.5　老师的提示与五套练习卷</a>，按回放时间核对课堂说法，按题号练习。学完后做<a href="#s0g">0.6 混合练习</a>。</div>
 <div class="key"><b>本章学习目标</b><br>① 能读懂五份练习卷卷首的“待查数据”，知道 \(u_{0.95}=1.645\) 指的是哪一侧的面积。② 会用 \(C_n^k\) 数无序选取的方法数。③ 画出积分区域后，能写对二重积分两种次序的上下限。④ 会把似然函数取对数后求导，找出最大值点。</div>
 <div class="legend">配图颜色：<span class="c-blue">蓝色</span>表示已知的分布、集合或区域边界；<span style="color:var(--accent)">青绿色</span>表示题目要求的那部分概率；<span style="color:var(--amber)">琥珀色虚线</span>标位置（分位点、积分切片）；<span style="color:var(--red)">红色</span>表示检验的拒绝域。图中的数字都是按题目数据算出来的。</div>
 <h2 id="s0a"><span class="n">0.1</span>记号约定</h2>
@@ -47,6 +48,10 @@
 <div class="same"><b>练习卷同类题</b><a class="pill" href="lx2.html#q17">练习卷 02 · 四</a><a class="pill" href="lx3.html#q18">练习卷 03 · 18</a><a class="pill" href="lx1.html#q1">练习卷 01 · 1</a></div>
 <div class="marks"><button class="mark" data-id="0b" data-flag="star"></button><button class="mark" data-id="0b" data-flag="review"></button><button class="mark" data-id="0b" data-flag="master"></button></div>
 <h2 id="s0c"><span class="n">0.3</span>二重积分的定限</h2>
+<section class="coach"><h3>微积分热身 · 先把一个变量积完</h3><p>积分号后的 \(dy\) 回答“谁在变”。若只有 \(y\) 变，\(x\) 就像数字 3 一样可以提出去。定积分先找一个求导能还原被积函数的原函数，再用上限值减下限值。</p>
+<div class="mathline">\[\int_a^b y^kdy=\left[\frac{y^{k+1}}{k+1}\right]_a^b,\quad k=0,1,2,\ldots\]</div>
+<p>例如 \(x>0\) 时，\(\int_0^x 2xy\,dy=2x[y^2/2]_0^x=x^3\)。若外层的 \(x\) 从 0 到 1，再积一遍得 \([x^4/4]_0^1=1/4\)。内层完成后允许剩 x，外层完成后才是数。</p>
+<details class="deriv"><summary>指数、换元和无穷上限</summary><p>若 \(\lambda>0\)，\(e^{-\lambda x}\) 的原函数是 \(-e^{-\lambda x}/\lambda\)。上限无穷就是先积到 \(b\)，再令 \(b\to\infty\)。例如</p><div class="mathline">\[\int_t^\infty\lambda e^{-\lambda x}dx=\lim_{b\to\infty}(e^{-\lambda t}-e^{-\lambda b})=e^{-\lambda t}.\]</div><p>令 \(u=\lambda x\) 也能算，先把 \(dx\) 换成 \(du/\lambda\)，下限同步改成 \(\lambda t\)。</p></details><details class="deriv"><summary>练习　把内层上限从 x 改成 x²，答案还是 1/4 吗？</summary><p>内层为 \(x(x^2)^2=x^5\)，外层 \(\int_0^1 x^5dx=1/6\)。上限是函数时，先把整个上限括起来再平方。</p></details></section>
 <p>二维连续型随机变量的计算几乎都落在二重积分上：边缘密度、区域概率、\(E(XY)\)、协方差都要积分。练习卷参考答案里出错的地方，大多是上下限写错，而不是积分算错。避免出错的办法是：<b>先画出被积函数不为 0 的区域，再画一条切片读上下限</b>。</p>
 <p>固定 \(x\) 画一条竖直切片，\(y\) 从切片下端积到上端，这是“先 \(y\) 后 \(x\)”；固定 \(y\) 画一条水平切片，\(x\) 从左端积到右端，这是“先 \(x\) 后 \(y\)”。求 \(f_X(x)\) 时 \(x\) 是固定的，只做竖直切片的那一次积分；求 \(f_Y(y)\) 时只做水平切片的那一次积分。</p>
 <div class="formula boxed">\[\iint_D g(x,y)\,dx\,dy=\int_a^b dx\int_{\varphi_1(x)}^{\varphi_2(x)}g(x,y)\,dy=\int_c^d dy\int_{\psi_1(y)}^{\psi_2(y)}g(x,y)\,dx.\]</div>
@@ -59,15 +64,53 @@
 <div class="same"><b>练习卷同类题</b><a class="pill" href="lx4.html#q18">练习卷 04 · 五</a><a class="pill" href="lx2.html#q18">练习卷 02 · 五</a><a class="pill" href="lx5.html#q19">练习卷 05 · 19</a><a class="pill" href="lx1.html#q17">练习卷 01 · 六</a></div>
 <div class="marks"><button class="mark" data-id="0c" data-flag="star"></button><button class="mark" data-id="0c" data-flag="review"></button><button class="mark" data-id="0c" data-flag="master"></button></div>
 <h2 id="s0d"><span class="n">0.4</span>求导、取对数与求最大值</h2>
+<details class="deriv"><summary>求导热身　为什么对数似然里总出现倒数？</summary><p>\((\ln\theta)'=1/\theta\)，\((1/\theta)'=-1/\theta^2\)。样本数据在求导时已固定，\(\sum x_i\) 当成常数。遇到复合函数还要乘内层导数，例如 \((\ln(2\theta))'=2/(2\theta)=1/\theta\)。</p><p>例题 \(\ell(\theta)=-3\ln\theta-12/\theta\)，\(\theta>0\)。导数是 \((12-3\theta)/\theta^2\)。分母为正，分子先正后负，故最大值点为 4。</p></details>
 <p>最大似然估计要求一个乘积函数的最大值点。乘积直接求导很麻烦，先取自然对数：\(\ln\) 是严格增函数，\(L(\theta)\) 和 \(\ln L(\theta)\) 在同一点取最大值，而对数把乘积变成求和、把幂变成系数。</p>
 <div class="formula boxed">\[\ln(ab)=\ln a+\ln b,\quad \ln a^k=k\ln a,\quad \ln e^{t}=t,\quad (\ln\theta)'=\frac1\theta,\quad \left(\frac1\theta\right)'=-\frac1{\theta^2}.\]</div>
 <div class="ex"><div class="exh"><span class="tag">例 3</span>练习卷 01 第七题的似然函数是 \(L(\theta)=\theta^n(x_1x_2\cdots x_n)^{-(\theta+1)}\)。设 \(n=5\)，\(\sum\ln x_i=2.5\)，求 \(L\) 的最大值点。</div>
 <details class="figfold"><summary>配图：\(\ln L(\theta)\) 的图像（含解答数值）</summary><div class="panel fig"><svg id="floglik" class="wide" viewBox="0 0 420 220"></svg><div class="cap">\(\ln L(\theta)=5\ln\theta-2.5(\theta+1)\)，在 \(\theta=2\) 处取最大值。</div></div></details>
 <div class="reveal"><div class="rs">取对数：\(\ln L=n\ln\theta-(\theta+1)\sum_{i=1}^n\ln x_i=5\ln\theta-2.5(\theta+1)\)。</div>
-<div class="rs">求导令其为 0：\(\frac{5}{\theta}-2.5=0\)，\(\theta=2\)。一般地 \(\hat\theta=\frac{n}{\sum\ln x_i}\)。</div>
-<div class="rs">二阶导 \(-\frac{5}{\theta^2}&lt;0\)，确实是最大值点。考试中写出驻点即可，图上可以看到曲线在 2 处达到顶点。</div></div></div>
+<div class="rs">求导令其为 0：\(\frac{5}{\theta}-2.5=0\)，\(\theta=2\)。仅当 \(\sum\ln x_i&lt;n\) 时，候选值 \(\hat\theta=n/\sum\ln x_i\) 才满足本题 \(\theta>1\)。<a href="ch7.html#class37">查看边界情形</a>。</div>
+<div class="rs">二阶导 \(-\frac{5}{\theta^2}&lt;0\)，确实是最大值点。还要看参数范围、边界和导数符号。本例在允许区间内先增后减，故 2 是全局最大值点。</div></div></div>
 <div class="same"><b>练习卷同类题</b><a class="pill" href="lx1.html#q18">练习卷 01 · 七</a><a class="pill" href="lx2.html#q19">练习卷 02 · 六</a><a class="pill" href="lx3.html#q20">练习卷 03 · 20</a></div>
+<div class="marks"><button class="mark" data-id="0d" data-flag="star"></button><button class="mark" data-id="0d" data-flag="review"></button><button class="mark" data-id="0d" data-flag="master"></button></div>
+<h2 id="s0f"><span class="n">0.5</span>期末怎么准备 · 老师的提示与五套练习卷</h2>
+<div class="key"><b>先读这一条</b>　老师在第 40 节 06:20–07:40 说明，本学期没有另划期末范围。他建议对照模拟卷，找反复出现的题型，感受计算难度。下面把课堂原意、卷面统计和练习建议分开列出。题量、分值和考场要求以正式通知为准。</div>
+<p class="small">依据本学期课程平台截至 12 月 28 日的回放。时间从对应视频开头算起。下文的章节链接按本讲义编排。老师所说的第四章“二维随机变量”在讲义里对应第 3 章，数字特征接第 4 章。</p>
+<div class="same"><a class="pill" href="replay.html">按 39 节回放查正文、例题与自测</a>　按章节搜索、核对回放时间，或展开一道随堂自测。</div>
+<h3>老师谈到哪些可能的考点？</h3>
+<p><b>古典概型多练小题。</b>　第 04 节 10:20、19:40，老师提到这类题常见于填空或选择。先写清楚一共有多少种等可能结果，再数满足条件的结果。到<a href="ch1.html#s1b">1.2 古典概型</a>练一道，再回想放回和不放回对分母有什么影响。</p>
+<p><b>二维分布要能从头算到底。</b>　第 25 节 06:20 提醒这部分分值较大，第 28 节 06:20 特别提到二维随机变量函数的期望、方差常见于大题。先练<a href="ch3.html#s3b">3.2 画区域与求边缘密度</a>，再接<a href="ch4.html#s4f">4.8 从联合密度算到和的方差</a>。第 29 节 44:00 还点到<a href="ch4.html#s4e">习题 4.7 第 2 题</a>，要能分别证明不相关和不独立。</p>
+<p><b>查表要知道自己在找哪个数。</b>　第 33 节 24:40、第 34 节 14:50，老师明确强调分位数与查表，点到了 \(\chi^2\)、\(t\)、\(F\) 三种分布。第 42 节 28:20 还演示怎样从题给数据中选数。先写分布和自由度，再把尾部面积换成练习卷的左侧概率。可复习<a href="ch6.html#s6d">6.4 分位数与查表</a>。</p>
+<details class="deriv"><summary>课堂自测　样本量是 10，右侧 t 检验，显著性水平 0.05，该找哪一个数？</summary>
+<p>单个正态总体，方差未知。自由度 \(10-1=9\)。要让右尾面积为 0.05，左侧就要有 0.95。故找 \(t_{0.95}(9)=1.8331\)。若改为双侧，两端各留 0.025，改找 \(t_{0.975}(9)\)。若用上侧表，分别看 0.05 和 0.025 列。</p></details>
+<p><b>估计与检验要练完整过程。</b>　第 37 节 09:40–10:20，老师谈到往年七、八章的大题类型有参考价值。第 40 节 05:40 建议自己练习从一组数据求均值、样本方差。先到<a href="ch6.html#s6b">6.2</a>手算，再练<a href="ch7.html#s7b">7.2 似然函数</a>和<a href="ch8.html#s8c">8.3 单侧检验</a>。考试时每章具体几题仍未确定。</p>
+<p><b>两个正态总体的区间估计留作补充。</b>　第 39 节 44:40–45:20，老师说往年偶尔出现，今年是否考还不清楚。掌握单总体后，再看第 35 节 21:40 的等方差合并法和第 40 节 27:20 的方差比。老师课堂上用过计算器，关于可携带的型号和功能仍需看考场规定。</p>
+<h3>五套练习卷中，哪些计算题反复出现？</h3>
+<p>下表按练习卷 01 至 05 的原题逐题统计。每行给出整题分值区间，含同题中的其他小问。点题号可以直接开始练习。五套练习卷之间有相似题，出现次数只用于排复习顺序。</p>
+<div class="same"><b>二维连续分布　5/5 套　12～15 分</b><br><a class="pill" href="lx1.html#q17">01 卷 · 六</a><a class="pill" href="lx2.html#q18">02 卷 · 五</a><a class="pill" href="lx3.html#q19">03 卷 · 19</a><a class="pill" href="lx4.html#q18">04 卷 · 五</a><a class="pill" href="lx5.html#q19">05 卷 · 19</a></div><p>先画区域。第 03 卷把均匀分布和协方差放在一起考。</p>
+<div class="same"><b>最大似然估计　5/5 套　10～14 分</b><br><a class="pill" href="lx1.html#q18">01 卷 · 七</a><a class="pill" href="lx2.html#q19">02 卷 · 六</a><a class="pill" href="lx3.html#q20">03 卷 · 20</a><a class="pill" href="lx4.html#q19">04 卷 · 六</a><a class="pill" href="lx5.html#q20">05 卷 · 20</a></div><p>先写单个样本的密度，再乘起来。第 03 卷还要判断无偏性。</p>
+<div class="same"><b>假设检验　5/5 套　10～15 分</b><br><a class="pill" href="lx1.html#q19">01 卷 · 八</a><a class="pill" href="lx2.html#q20">02 卷 · 七</a><a class="pill" href="lx3.html#q21">03 卷 · 21</a><a class="pill" href="lx4.html#q20">04 卷 · 七</a><a class="pill" href="lx5.html#q21">05 卷 · 21</a></div><p>先分清检验均值还是方差。第 03、05 卷还结合了区间估计。</p>
+<div class="same"><b>二维离散联合分布　4/5 套　10～14 分</b><br><a class="pill" href="lx1.html#q16">01 卷 · 五</a><a class="pill" href="lx2.html#q17">02 卷 · 四</a><a class="pill" href="lx3.html#q18">03 卷 · 18</a><a class="pill" href="lx4.html#q17">04 卷 · 四</a></div><p>固定要保留的变量，把另一个变量的概率加起来。第 05 卷第 18 题换成了相关变量的线性组合。</p>
+<h3>按老师的建议做一次限时训练</h3>
+<p><b>先独立重做例题。</b>　第 37 节 11:00，老师建议基础薄弱的同学先读课本，再重做例题。可先遮住解答，只写“已知什么、要求什么、要用什么条件”。如果连第一行都写不出，先回对应小节看一个例子，再合上重做。</p>
+<p><b>选一近一远两套真题，再选一到两套模拟卷。</b>　第 37 节 07:00–08:20、10:20–11:00，老师按两小时考试建议整套连续做完。到 120 分钟停笔，再核对答案。下面选卷是一个示例，可按已做情况换卷。</p>
+<div class="same"><a class="pill" href="exam5.html">2025–26 B 卷</a><a class="pill" href="exam2.html">2023–24 A 卷</a><a class="pill" href="lx3.html">练习卷 03</a><a class="pill" href="lx5.html">练习卷 05</a></div>
+<p><b>订正时圈出第一处错误。</b>　区域没画对，回 0.3。变量或分布选错，重写题目的随机变量。分位数查错，先画出尾部。时间不够，隔天把没做完的一道题单独重做，再换一套整卷检测。</p>
+<section class="coach"><h3>从一道题的第一行开始</h3><p>遇到生题，先写随机变量代表什么，再写它的范围与已知条件。遮住解法，试写下一行。卡住时只展开第一步。做完再换一个数字、边界或独立条件，检查自己的方法是否仍成立。</p>
+<div class="tbl"><table><tr><th>看到的题目</th><th>先做的事</th><th>练习入口</th></tr><tr><th>首次成功</th><td>固定最后一次</td><td><a href="ch2.html#class06">几何分布</a></td></tr><tr><th>二维密度</th><td>画区域，固定一个变量</td><td><a href="ch3.html#class20">三角形</a></td></tr><tr><th>求和的分布</th><td>改写不等式</td><td><a href="ch3.html#class26">卷积</a></td></tr><tr><th>和的方差</th><td>列出五个矩</td><td><a href="ch4.html#class28">同题续算</a></td></tr><tr><th>平均数的极限</th><td>圈出独立和矩条件</td><td><a href="ch5.html#class31">三条定律</a></td></tr><tr><th>离差平方和</th><td>找中心与自由度</td><td><a href="ch6.html#s6e">抽样分布</a></td></tr><tr><th>估计量好不好</th><td>分清三个标准</td><td><a href="ch7.html#class38">相合性</a></td></tr><tr><th>是否达标</th><td>圈备择方向</td><td><a href="ch8.html#class42">单侧与双侧</a></td></tr></table></div></section>
 
-<div class="marks"><button class="mark" data-id="0d" data-flag="star"></button><button class="mark" data-id="0d" data-flag="review"></button><button class="mark" data-id="0d" data-flag="master"></button></div></article></div>
+<div class="marks"><button class="mark" data-id="0f" data-flag="star"></button><button class="mark" data-id="0f" data-flag="review"></button><button class="mark" data-id="0f" data-flag="master"></button></div>
+<h2 id="s0g"><span class="n">0.6</span>混合练习 · 先自己选方法</h2>
+<p>第 06 节约 09:40，老师建议先合上书回忆。学完对应章节再做下面的练习。每题先写模型与条件，再列式，最后检查结果。错题只记第一处出错的原因，第二天换一张纸重做。</p>
+<section class="coach"><b>练习 1</b>　某次独立测试通过率为 0.3。第 5 次恰好是第 2 次通过，求概率。<details class="deriv"><summary>只看第一步</summary><p>把最后一次先固定。</p></details><details class="deriv"><summary>核对推导与答案</summary><p>前四次恰中一次。\(C_4^1(0.3)^2(0.7)^3=0.12348\)。若写成 \(C_5^2\) 就把最后一次不通过也算进去了。　<a href="ch2.html#s2b">回对应小节</a></p></details></section>
+<section class="coach"><b>练习 2</b>　在 \(0&lt;x&lt;y&lt;1\) 上密度为 2，其余为 0。求 \(P(Y>2X)\)。<details class="deriv"><summary>只看第一步</summary><p>同时画出两条斜线，看看横切是否更方便。</p></details><details class="deriv"><summary>核对推导与答案</summary><p>固定 \(0&lt;y&lt;1\)，x 从 0 到 \(y/2\)，所以 \(\int_0^1\int_0^{y/2}2\,dx\,dy=1/2\)。若先对 y 积分，外层 x 的上限只有 1/2。　<a href="ch3.html#s3b">回对应小节</a></p></details></section>
+<section class="coach"><b>练习 3</b>　两变量方差为 4、9，和的方差为 7。求相关系数。<details class="deriv"><summary>只看第一步</summary><p>未知的量藏在交叉项中。</p></details><details class="deriv"><summary>核对推导与答案</summary><p>\(7=4+9+2C\)，所以 \(C=-3\)，\(\rho=-3/(2\cdot3)=-0.5\)。　<a href="ch4.html#s4h">回对应小节</a></p></details></section>
+<section class="coach"><b>练习 4</b>　独立同分布的测量值均值 3，方差 4。问样本平均的概率极限，再估算 100 次之和超过 320 的概率。<details class="deriv"><summary>只看第一步</summary><p>第一问要一个数，第二问要一个尾部面积。</p></details><details class="deriv"><summary>核对推导与答案</summary><p>大数定律给出极限 3。和的均值为 300、标准差为 20，用中心极限定理估得 \(1-\Phi(1)\approx0.1587\)。只有两个矩不能保证此近似一定精确。　<a href="ch5.html#s5c">回对应小节</a></p></details></section>
+<section class="coach"><b>练习 5</b>　正态样本容量 12，总体方差 4。离差平方和除以 4 与直接对已知均值作差平方求和后除以 4，各服从什么分布？<details class="deriv"><summary>只看第一步</summary><p>看中心有没有由样本估计。</p></details><details class="deriv"><summary>核对推导与答案</summary><p>前者以样本均值为中心，用 \(\chi^2(11)\)。后者用真均值，12 个独立标准正态平方相加，得到 \(\chi^2(12)\)。　<a href="ch6.html#s6e">回对应小节</a></p></details></section>
+<section class="coach"><b>练习 6</b>　独立样本来自密度 \(f(x)=2x/\theta^2\)，\(0&lt;x\le\theta\)，其余为零，\(\theta>0\)。求矩估计和最大似然估计。<details class="deriv"><summary>只看第一步</summary><p>前者先积分，后者先找可行范围。</p></details><details class="deriv"><summary>核对推导与答案</summary><p>\(E(X)=2\theta/3\)，故矩估计为 \(3\bar X/2\)。似然在 \(\theta\ge\max X_i\) 时正比于 \(\theta^{-2n}\)，递减，故最大似然估计为样本最大值。　<a href="ch7.html#s7b">回对应小节</a></p></details></section>
+<section class="coach"><b>练习 7</b>　正态总体标准差未知，样本量 10，均值 51，样本标准差 2。检验均值是否超过 50，水平 0.05。已知 \(t_{0.95}(9)=1.8331\)。<details class="deriv"><summary>只看第一步</summary><p>先写备择方向，再判断分母用哪个标准差。</p></details><details class="deriv"><summary>核对推导与答案</summary><p>\(H_0:\mu\le50,H_1:\mu>50\)。边界下用自由度 9 的 t。拒绝域 \(t\ge1.8331\)，观测值 \((51-50)/(2/\sqrt{10})\approx1.581\)。不拒绝，尚无充分证据认为均值超过 50。　<a href="ch8.html#s8c">回对应小节</a></p></details></section>
+
+<div class="marks"><button class="mark" data-id="0g" data-flag="star"></button><button class="mark" data-id="0g" data-flag="review"></button><button class="mark" data-id="0g" data-flag="master"></button></div></article></div>
 <script src="assets/katex/katex.min.js"></script><script src="assets/katex/auto-render.min.js"></script><script src="assets/common.js?v=20261218"></script><script src="assets/prob.js?v=20261218"></script><script src="assets/ch0.js?v=20261218"></script>
-<script>initPage(1)</script><script src="assets/lessons.js?v=20261218"></script><script src="assets/study.js?v=20261218"></script></body></html>
+<script>initPage(1)</script><script src="assets/lessons.js?v=6690580"></script><script src="assets/study.js?v=6690580"></script></body></html>

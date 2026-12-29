@@ -1,20 +1,20 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>假设检验 · 概率论与数理统计 B</title>
-<link rel="stylesheet" href="assets/katex/katex.min.css"><link rel="stylesheet" href="assets/style.css?v=20261222math"><link rel="stylesheet" href="assets/study.css?v=20261218"></head>
+<link rel="stylesheet" href="assets/katex/katex.min.css"><link rel="stylesheet" href="assets/style.css?v=20261222math"><link rel="stylesheet" href="assets/study.css?v=6690580"></head>
 <body data-page="ch8"><div class="layout"><nav class="toc"></nav><article><div class="eyebrow">教材第 8 章　/　练习卷导学</div><h1>假设检验</h1><p class="lead">假设检验用样本判断关于总体的一个说法是否可信：先假定原假设成立，构造一个统计量；如果样本算出的统计量落在“原假设成立时很难出现”的区域，就拒绝原假设。练习卷每份都有一道 10～15 分的检验大题，涉及 \(u\) 检验、\(t\) 检验和 \(\chi^2\) 检验三种，选择题还考两类错误和检验水平。</p><div class="panelStudy"><div id="continue"></div><details id="studyPanel"><summary>小节检索与收藏　<span id="progress"></span></summary><input type="search" id="studySearch" aria-label="搜索全书小节" placeholder="搜小节、定义或例题，如 无偏"><div><button data-mode="all" class="on">全部</button><button data-mode="star">收藏</button><button data-mode="review">待复习</button><button data-mode="master">已掌握</button><small id="studyCount"></small></div><div id="studyResults"></div><small class="notice">收藏与自评留在本机浏览器。点击已选按钮可取消。</small></details></div>
 <div class="key"><b>本章学习目标</b><br>① 能按“假设、统计量、拒绝域、计算、结论”五步写出完整的检验。② 会根据题意确定单侧还是双侧、拒绝域在哪一边。③ 会选 \(u\)、\(t\)、\(\chi^2\) 统计量并查对分位数。④ 能说清第一类、第二类错误，会算给定拒绝域下犯错误的概率。</div>
 <h2 id="s8a"><span class="n">8.1</span>检验的思路与两类错误</h2>
 <div class="small">教材 §8.1 p.193</div>
-<p>检验的基本原理是<b>小概率事件在一次试验中几乎不会发生</b>。假定原假设 \(H_0\) 成立，算出某个统计量；如果它的值在 \(H_0\) 下出现的概率不超过 \(\alpha\)（显著性水平，常取 0.05 或 0.01），就认为 \(H_0\) 不可信，拒绝它，接受备择假设 \(H_1\)。所有会导致拒绝的统计量取值组成<b>拒绝域</b>。</p>
-<p>答题按五步写，每一步都有分：</p>
+<p>先按备择假设规定什么样的结果算极端，再选出<b>拒绝域</b>。原假设成立时，统计量落入整个拒绝域的概率应不超过显著性水平 \(\alpha\)。观察值落入该域就拒绝 \(H_0\)，否则不拒绝。连续变量恰好等于某个数的概率总是 0，所以不能拿一个点的概率来判断。未能拒绝也不表示已经证明原假设为真。</p>
+<p>答题可按五步组织：</p>
 <div class="formula boxed">\[\text{① 写出 }H_0,\ H_1;\quad\text{② 选统计量并写出它在 }H_0\text{ 下的分布;}\quad\text{③ 写出拒绝域;}\quad\text{④ 代入数据计算;}\quad\text{⑤ 判断并用题目的语言下结论}.\]</div>
 <p>检验根据的是样本，结论可能出错，错误分两类：</p>
 <div class="tbl"><table>
 <tr><th></th><th>\(H_0\) 实际为真</th><th>\(H_0\) 实际为假</th></tr>
-<tr><td>拒绝 \(H_0\)</td><td>第一类错误（弃真），概率 \(\alpha\)</td><td>正确</td></tr>
+<tr><td>拒绝 \(H_0\)</td><td>第一类错误（弃真），概率至多 \(\alpha\)</td><td>正确</td></tr>
 <tr><td>接受 \(H_0\)</td><td>正确</td><td>第二类错误（取伪），概率 \(\beta\)</td></tr>
 </table></div>
-<p>\(\alpha=P\{\text{拒绝 }H_0\mid H_0\text{ 真}\}\)，\(\beta=P\{\text{接受 }H_0\mid H_1\text{ 真}\}\)。样本量 \(n\) 固定时，缩小拒绝域使 \(\alpha\) 减小，但接受域变大，\(\beta\) 随之增大；两者不能同时减小，要同时减小只能增大 \(n\)（练习卷 05 第 10 题）。</p>
+<p>若真实参数为 \(\theta\)，在原假设范围内要求 \(P_\theta\{\text{拒绝 }H_0\}\le\alpha\)。在备择范围内，第二类错误概率为 \(\beta(\theta)=P_\theta\{\text{不拒绝 }H_0\}\)。题中的“接受”按不拒绝理解。固定样本量和同一统计量时，缩小拒绝域会减少错拒风险，却可能增加漏判风险。增加样本量有助于兼顾两者。</p>
 <div class="ex"><div class="exh"><span class="tag">例 1</span>练习卷 03 第 21 题 (3)：成绩 \(X\sim N(\mu,8^2)\)，\(n=16\)。检验 \(H_0:\mu=60,\ H_1:\mu=63\)，拒绝域取 \(W=\{\bar x>62\}\)。求犯第一类错误的概率。</div>
 <details class="figfold" open><summary>配图：两种假设下 \(\bar X\) 的分布（含解答数值）</summary><div class="panel fig"><svg id="ferr" class="wide" viewBox="0 0 440 220"></svg><div class="cap">\(\bar X\) 的标准差 \(\frac{8}{\sqrt{16}}=2\)。左曲线是 \(H_0\) 下的 \(N(60,2^2)\)，右曲线是 \(H_1\) 下的 \(N(63,2^2)\)。红色：\(H_0\) 真却落入拒绝域，\(\alpha=0.1587\)；琥珀：\(H_1\) 真却没落入拒绝域，\(\beta=\Phi(-0.5)\approx0.3085\)。把分界线 62 右移，红色变小、琥珀变大。</div></div></details>
 <div class="reveal"><div class="rs">第一类错误是“\(H_0\) 真但拒绝了”：\(\alpha=P\{\bar X>62\mid\mu=60\}\)。</div>
@@ -37,10 +37,17 @@
 <div class="reveal"><div class="rs">① \(H_0:\mu=500,\ H_1:\mu\ne500\)。② \(\sigma\) 已知，\(U=\frac{\bar X-500}{10/\sqrt6}\overset{H_0}{\sim}N(0,1)\)。</div>
 <div class="rs">③ 双侧，\(\alpha=0.01\)，拒绝域 \(|u|\ge u_{0.995}=2.575\)。</div>
 <div class="rs">④ \(u=\frac{510-500}{10/\sqrt6}=\sqrt6\approx2.449\)。</div>
-<div class="rs">⑤ \(2.449&lt;2.575\)，不落入拒绝域，接受 \(H_0\)，认为仪器没有系统误差。若取 \(\alpha=0.05\)，\(2.449>1.96\) 就要拒绝：结论依赖于检验水平。</div></div></div>
+<div class="rs">⑤ \(2.449&lt;2.575\)，不落入拒绝域，不拒绝 \(H_0\)，尚无充分证据认为仪器有系统误差。若取 \(\alpha=0.05\)，\(2.449>1.96\) 就要拒绝：结论依赖于检验水平。</div></div></div>
 <div class="ex"><div class="exh"><span class="tag">例 4</span>练习卷 05 第 21 题 (2)：\(X\sim N(\mu,29^2)\)，\(n=25\)，\(\bar x=170\)。若 \(\mu=172\) 为合格，在 \(\alpha=0.05\) 下检验这批钢卷是否合格。</div>
 <div class="reveal"><div class="rs">\(H_0:\mu=172,\ H_1:\mu\ne172\)；\(u=\frac{170-172}{29/5}\approx-0.345\)。</div>
-<div class="rs">拒绝域 \(|u|\ge u_{0.975}=1.96\)；\(|-0.345|&lt;1.96\)，接受 \(H_0\)，认为合格。与 7.4 节例 8 对照：区间 \((158.632,181.368)\) 包含 172，结论一致。</div></div></div>
+<div class="rs">拒绝域 \(|u|\ge u_{0.975}=1.96\)；\(|-0.345|&lt;1.96\)，不拒绝 \(H_0\)，尚无充分证据认为均值偏离规定值。与 7.4 节例 8 对照：区间 \((158.632,181.368)\) 包含 172，结论一致。</div></div></div>
+<section class="coach" id="class41"><div class="small">课堂方法　<a href="replay.html#l41">第 41 节 · 38:20</a></div><h3>为什么单侧检验只需在原假设边界标临界值</h3>
+<p>正态总体，标准差 \(\sigma\) 已知，检验 \(H_0:\mu\le\mu_0\) 对 \(H_1:\mu>\mu_0\)。若真实均值偏大，样本均值也容易偏大，所以拒绝域画在右边。</p>
+<div class="mathline">\[U=\frac{\bar X-\mu_0}{\sigma/\sqrt n}=\frac{\bar X-\mu}{\sigma/\sqrt n}+\frac{\mu-\mu_0}{\sigma/\sqrt n}.\]</div>
+<p>第一项服从标准正态，第二项在原假设范围内不大于零。整体越向左移，越难超过右边同一个门槛。因此错拒概率最大的位置是 \(\mu=\mu_0\)。在边界把右尾面积定为 \(\alpha\)，就得到 \(U\ge u_{1-\alpha}\)。</p>
+<figure class="pdraw"><svg role="img" aria-label="右边门槛不动。蓝色曲线比绿色曲线更靠左，落到门槛右边的面积就更小。" viewBox="0 0 360 166"><path d="M12 135H348" fill="none" stroke="#6b8a8a" stroke-width="2"/><path d="M261 135L260.6 106.6L263.1 108.8L265.5 111.0L268.0 113.0L270.4 114.9L272.9 116.7L275.3 118.4L277.8 120.0L280.2 121.4L282.7 122.7L285.1 124.0L287.6 125.1L290.0 126.1L292.5 127.1L294.9 128.0L297.4 128.8L299.8 129.5L302.3 130.1L304.7 130.7L307.2 131.2L309.6 131.7L312.1 132.1L314.5 132.5L317.0 132.8L319.4 133.1L321.9 133.3L324.3 133.6L326.8 133.8L329.2 133.9L331.7 134.1L334.1 134.2L336.6 134.3L339.0 134.4L341.5 134.5L343.9 134.6L344 135Z" fill="#f6be9a" stroke="none" stroke-width="2"/><path d="M26.00 134.25 L29.10 134.09 L32.20 133.90 L35.30 133.67 L38.40 133.39 L41.50 133.07 L44.60 132.70 L47.70 132.26 L50.80 131.75 L53.90 131.17 L57.00 130.50 L60.10 129.73 L63.20 128.85 L66.30 127.85 L69.40 126.73 L72.50 125.47 L75.60 124.07 L78.70 122.50 L81.80 120.77 L84.90 118.86 L88.00 116.77 L91.10 114.49 L94.20 112.02 L97.30 109.35 L100.40 106.49 L103.50 103.43 L106.60 100.18 L109.70 96.76 L112.80 93.16 L115.90 89.41 L119.00 85.52 L122.10 81.51 L125.20 77.41 L128.30 73.24 L131.40 69.03 L134.50 64.82 L137.60 60.63 L140.70 56.51 L143.80 52.49 L146.90 48.61 L150.00 44.91 L153.10 41.43 L156.20 38.20 L159.30 35.25 L162.40 32.63 L165.50 30.36 L168.60 28.46 L171.70 26.96 L174.80 25.88 L177.90 25.22 L181.00 25.00 L184.10 25.22 L187.20 25.88 L190.30 26.96 L193.40 28.46 L196.50 30.36 L199.60 32.63 L202.70 35.25 L205.80 38.20 L208.90 41.43 L212.00 44.91 L215.10 48.61 L218.20 52.49 L221.30 56.51 L224.40 60.63 L227.50 64.82 L230.60 69.03 L233.70 73.24 L236.80 77.41 L239.90 81.51 L243.00 85.52 L246.10 89.41 L249.20 93.16 L252.30 96.76 L255.40 100.18 L258.50 103.43 L261.60 106.49 L264.70 109.35 L267.80 112.02 L270.90 114.49 L274.00 116.77 L277.10 118.86 L280.20 120.77 L283.30 122.50 L286.40 124.07 L289.50 125.47 L292.60 126.73 L295.70 127.85 L298.80 128.85 L301.90 129.73 L305.00 130.50 L308.10 131.17 L311.20 131.75 L314.30 132.26 L317.40 132.70 L320.50 133.07 L323.60 133.39 L326.70 133.67 L329.80 133.90 L332.90 134.09 L336.00 134.25" fill="none" stroke="#137462" stroke-width="2"/><path d="M26.00 124.33 L29.10 122.79 L32.20 121.09 L35.30 119.21 L38.40 117.15 L41.50 114.91 L44.60 112.47 L47.70 109.84 L50.80 107.01 L53.90 103.98 L57.00 100.77 L60.10 97.38 L63.20 93.81 L66.30 90.08 L69.40 86.22 L72.50 82.23 L75.60 78.14 L78.70 73.98 L81.80 69.78 L84.90 65.56 L88.00 61.37 L91.10 57.23 L94.20 53.20 L97.30 49.29 L100.40 45.55 L103.50 42.03 L106.60 38.75 L109.70 35.75 L112.80 33.07 L115.90 30.73 L119.00 28.77 L122.10 27.20 L125.20 26.04 L128.30 25.30 L131.40 25.01 L134.50 25.15 L137.60 25.73 L140.70 26.74 L143.80 28.16 L146.90 29.99 L150.00 32.20 L153.10 34.77 L156.20 37.65 L159.30 40.84 L162.40 44.28 L165.50 47.94 L168.60 51.79 L171.70 55.79 L174.80 59.89 L177.90 64.07 L181.00 68.28 L184.10 72.49 L187.20 76.67 L190.30 80.79 L193.40 84.81 L196.50 88.73 L199.60 92.51 L202.70 96.13 L205.80 99.59 L208.90 102.87 L212.00 105.96 L215.10 108.86 L218.20 111.56 L221.30 114.07 L224.40 116.38 L227.50 118.50 L230.60 120.44 L233.70 122.21 L236.80 123.80 L239.90 125.24 L243.00 126.52 L246.10 127.67 L249.20 128.68 L252.30 129.58 L255.40 130.37 L258.50 131.06 L261.60 131.66 L264.70 132.18 L267.80 132.62 L270.90 133.01 L274.00 133.34 L277.10 133.62 L280.20 133.86 L283.30 134.06 L286.40 134.23 L289.50 134.37 L292.60 134.48 L295.70 134.58 L298.80 134.66 L301.90 134.73 L305.00 134.78 L308.10 134.83 L311.20 134.86 L314.30 134.89 L317.40 134.91 L320.50 134.93 L323.60 134.95 L326.70 134.96 L329.80 134.97 L332.90 134.98 L336.00 134.98" fill="none" stroke="#365eaa" stroke-width="2"/><path d="M261 60V139" fill="none" stroke="#a44707" stroke-width="2"/><text x="102" y="18" text-anchor="middle" font-size="14" fill="#365eaa">均值更小</text><text x="210" y="18" text-anchor="middle" font-size="14" fill="#137462">零假设边界</text><text x="302" y="84" text-anchor="middle" font-size="14" fill="#a44707">错拒区域</text><text x="261" y="154" text-anchor="middle" font-size="14" fill="#1b393e">1.645</text></svg><figcaption>右边门槛不动。蓝色曲线比绿色曲线更靠左，落到门槛右边的面积就更小。</figcaption></figure>
+<p>例题给出 \(\sigma=4,n=16,\mu_0=100,\bar x=102,\alpha=0.05\)。先算标准误 \(4/4=1\)。统计量为 2，超过 1.645，拒绝原假设，有证据认为均值大于 100。</p>
+<div class="tryme"><b>合上例题，自己试</b>　若同一组数据改问均值是否低于 100，检验水平仍为 0.05，结论怎样写？<details class="deriv"><summary>只看第一步</summary><p>先改备择，再改拒绝域方向。</p></details><details class="deriv"><summary>核对推导与答案</summary><p>\(H_1:\mu&lt;100\)，拒绝域是 \(u\le-1.645\)。观测值仍为 2，不拒绝原假设，证据不足以认为均值低于 100。</p></details></div></section>
 <div class="same"><b>练习卷同类题</b><a class="pill" href="lx4.html#q20">练习卷 04 · 七</a><a class="pill" href="lx5.html#q21">练习卷 05 · 21</a></div>
 <div class="same"><b>历年真题</b><a class="pill" href="exam1.html#q22">2020–21 · 1 · B / 六 双侧均值检验</a><a class="pill" href="exam2.html#q17">2023–24 · 1 · A / 八 方差区间与均值检验</a><a class="pill" href="exam3.html#q22">2024–25 · 2 · A / 九 均值提高</a><a class="pill" href="exam5.html#q21">2025–26 · 1 · B / 21 钢卷直径</a></div>
 <div class="marks"><button class="mark" data-id="8b" data-flag="star"></button><button class="mark" data-id="8b" data-flag="review"></button><button class="mark" data-id="8b" data-flag="master"></button></div>
@@ -60,12 +67,19 @@
 <div class="reveal"><div class="rs">① \(H_0:\mu\ge21\)（合格），\(H_1:\mu&lt;21\)（不合格）。</div>
 <div class="rs">② \(\sigma^2\) 未知，\(T=\frac{\bar X-21}{S/\sqrt{16}}\overset{H_0}{\sim}t(15)\)。③ 左侧检验，拒绝域 \(t\le t_{0.05}(15)=-t_{0.95}(15)=-1.7531\)。</div>
 <div class="rs">④ \(t=\frac{20-21}{4/4}=-1\)。</div>
-<div class="rs">⑤ \(-1>-1.7531\)，不落入拒绝域，接受 \(H_0\)，认为这批食品的维生素 C 含量合格。样本均值 20 虽然低于 21，但偏低的程度在随机波动的范围内。</div></div></div>
+<div class="rs">⑤ \(-1>-1.7531\)，不落入拒绝域，不拒绝 \(H_0\)，尚无充分证据认为平均含量不足。样本均值 20 虽然低于 21，但偏低的程度在随机波动的范围内。</div></div></div>
 <div class="ex"><div class="exh"><span class="tag">例 6</span>练习卷 03 第 21 题 (2)：\(n=16\)，\(\bar x=62.5\)，\(s=11\)。在 \(\alpha=0.05\) 下，能否认为全体考生的平均成绩至少为 64 分。</div>
 <div class="reveal"><div class="rs">“至少为 64 分”是要检验的说法，放在 \(H_0\)：\(H_0:\mu\ge64,\ H_1:\mu&lt;64\)。</div>
 <div class="rs">\(t=\frac{62.5-64}{11/\sqrt{16}}=\frac{-1.5}{2.75}\approx-0.545\)；拒绝域 \(t\le-1.7531\)。</div>
-<div class="rs">不拒绝 \(H_0\)，可以认为平均成绩至少 64 分。</div></div></div>
+<div class="rs">不拒绝 \(H_0\)，尚无充分证据认为平均成绩低于 64 分。</div></div></div>
 <div class="myth"><b>常见误区：</b>单侧检验用了 \(t_{1-\frac\alpha2}\)，或者拒绝域放错了边。先写 \(H_1\)，拒绝域永远在 \(H_1\) 所指的那一侧；单侧只在一边留 \(\alpha\)，分位数是 \(t_{1-\alpha}\) 或 \(t_\alpha\)。</div>
+<section class="coach" id="class42"><div class="small">课堂方法　<a href="replay.html#l42">第 42 节 · 28:20</a></div><h3>先圈备择方向，再翻卷首数据</h3>
+<p>正态总体方差未知。样本量 \(n=10\)，显著性水平 \(\alpha=0.05\)。先在草稿上写自由度 9，再看备择中均值和目标值的大小关系。图上橙线表示拒绝域，长度为示意。</p>
+<figure class="pdraw"><svg role="img" aria-label="右侧只看过大的值，左侧只看过小的值，双侧才把两端合在一起。" viewBox="0 0 360 162"><text x="42" y="35" text-anchor="middle" font-size="14" fill="#1b393e">右侧</text><path d="M92 30H336" fill="none" stroke="#557677" stroke-width="2"/><path d="M265 30H336" fill="none" stroke="#b24918" stroke-width="7"/><text x="212" y="20" text-anchor="middle" font-size="13" fill="#1b393e">上尾 0.05</text><path d="M214 26v8" fill="none" stroke="#466" stroke-width="2"/><text x="42" y="90" text-anchor="middle" font-size="14" fill="#1b393e">左侧</text><path d="M92 85H336" fill="none" stroke="#557677" stroke-width="2"/><path d="M92 85H151" fill="none" stroke="#b24918" stroke-width="7"/><text x="212" y="75" text-anchor="middle" font-size="13" fill="#1b393e">下尾 0.05</text><path d="M214 81v8" fill="none" stroke="#466" stroke-width="2"/><text x="42" y="145" text-anchor="middle" font-size="14" fill="#1b393e">双侧</text><path d="M92 140H336" fill="none" stroke="#557677" stroke-width="2"/><path d="M92 140H129" fill="none" stroke="#b24918" stroke-width="7"/><text x="212" y="130" text-anchor="middle" font-size="13" fill="#1b393e">两端各 0.025</text><path d="M214 136v8" fill="none" stroke="#466" stroke-width="2"/><path d="M299 140H336" fill="none" stroke="#b24918" stroke-width="7"/></svg><figcaption>右侧只看过大的值，左侧只看过小的值，双侧才把两端合在一起。</figcaption></figure>
+<p>若 \(H_1:\mu>\mu_0\)，用 \(T=(\bar X-\mu_0)/(S/\sqrt n)\)，取 \(t_{0.95}(9)=1.8331\)。课堂给出的观测值约为 3.2973，落在右边拒绝域，拒绝 \(H_0\)。</p>
+<p>若 \(H_1:\mu&lt;\mu_0\)，临界值变成 \(-1.8331\)。若 \(H_1:\mu\ne\mu_0\)，则比较 \(|t|\) 和 \(t_{0.975}(9)\approx2.2622\)。最后用题目里的单位和方向写结论。</p>
+<p><b>改问方差怎么办？</b> 用<a href="#s8d">8.4</a>的卡方统计量。双侧仍然各留 0.025，但分布不对称，必须查两个不同的分位数。</p>
+<div class="tryme"><b>合上例题，自己试</b>　仍取 9 个自由度，观测值 \(t=-2.0\)，水平 0.05。依次按左侧、右侧、双侧判断。<details class="deriv"><summary>只看第一步</summary><p>分别比较 −1.8331、1.8331 和绝对值门槛 2.2622。</p></details><details class="deriv"><summary>核对推导与答案</summary><p>左侧拒绝，因为 \(-2&lt;-1.8331\)。右侧不拒绝。双侧也不拒绝，因为 \(2&lt;2.2622\)。应在看到数据之前按题意确定备择方向。</p></details></div></section>
 <div class="same"><b>练习卷同类题</b><a class="pill" href="lx1.html#q19">练习卷 01 · 八</a><a class="pill" href="lx3.html#q21">练习卷 03 · 21</a></div>
 <div class="same"><b>历年真题</b><a class="pill" href="exam1.html#q22">2020–21 · 1 · B / 六 双侧均值检验</a><a class="pill" href="exam2.html#q17">2023–24 · 1 · A / 八 方差区间与均值检验</a><a class="pill" href="exam3.html#q22">2024–25 · 2 · A / 九 均值提高</a><a class="pill" href="exam5.html#q21">2025–26 · 1 · B / 21 钢卷直径</a></div>
 <div class="marks"><button class="mark" data-id="8c" data-flag="star"></button><button class="mark" data-id="8c" data-flag="review"></button><button class="mark" data-id="8c" data-flag="master"></button></div>
@@ -79,7 +93,7 @@
 <div class="reveal"><div class="rs">① \(H_0:\sigma^2=0.02,\ H_1:\sigma^2\ne0.02\)。② \(\chi^2=\frac{(n-1)S^2}{0.02}\overset{H_0}{\sim}\chi^2(5)\)。</div>
 <div class="rs">③ 拒绝域 \(\chi^2\le\chi^2_{0.025}(5)=0.831\) 或 \(\chi^2\ge\chi^2_{0.975}(5)=12.833\)。</div>
 <div class="rs">④ 由 6.2 节例 2，\(\bar x=4.7\)，\(s^2=0.032\)；\(\chi^2=\frac{5\times0.032}{0.02}=8\)。</div>
-<div class="rs">⑤ \(0.831&lt;8&lt;12.833\)，接受 \(H_0\)，可以认为方差为 0.02。</div></div></div>
+<div class="rs">⑤ \(0.831&lt;8&lt;12.833\)，不拒绝 \(H_0\)，尚无充分证据认为方差偏离 0.02。</div></div></div>
 <p><b>三种检验汇总</b>（正态总体，显著性水平 \(\alpha\)，双侧）：</p>
 <div class="tbl"><table>
 <tr><th>检验对象</th><th>条件</th><th>统计量</th><th>\(H_0\) 下的分布</th><th>拒绝域</th></tr>
@@ -87,6 +101,7 @@
 <tr><td>\(\mu\)</td><td>\(\sigma^2\) 未知</td><td>\(\frac{\bar X-\mu_0}{S/\sqrt n}\)</td><td>\(t(n-1)\)</td><td>\(|t|\ge t_{1-\frac\alpha2}(n-1)\)</td></tr>
 <tr><td>\(\sigma^2\)</td><td>\(\mu\) 未知</td><td>\(\frac{(n-1)S^2}{\sigma_0^2}\)</td><td>\(\chi^2(n-1)\)</td><td>\(\chi^2\le\chi^2_{\frac\alpha2}(n-1)\) 或 \(\chi^2\ge\chi^2_{1-\frac\alpha2}(n-1)\)</td></tr>
 </table></div>
+<details class="deriv"><summary>双侧拒绝域的两条线怎么从面积推出来？</summary><p>正态样本下，若原假设为 \(\sigma^2=\sigma_0^2\)，则 \(Q=(n-1)S^2/\sigma_0^2\) 服从自由度 \(n-1\) 的卡方分布。过小和过大都与原假设不符。将错拒概率 \(\alpha\) 平分给两个不相交的尾部，左端满足 \(P(Q&lt;q_L)=\alpha/2\)，右端满足 \(P(Q>q_R)=\alpha/2\)。故按左侧记号查 \(\alpha/2\) 与 \(1-\alpha/2\)。</p><p>例如 \(n=6,\alpha=0.05\)，两端为 0.831 和 12.833。若 \(Q=0.6\)，它比左端更小，也应拒绝。</p></details>
 <div class="same"><b>练习卷同类题</b><a class="pill" href="lx2.html#q20">练习卷 02 · 七</a></div>
 <div class="same"><b>历年真题</b><a class="pill" href="exam4.html#q21">2024–25 · 2 · B / 八 身高区间与方差</a></div>
 <div class="marks"><button class="mark" data-id="8d" data-flag="star"></button><button class="mark" data-id="8d" data-flag="review"></button><button class="mark" data-id="8d" data-flag="master"></button></div>
@@ -95,4 +110,4 @@
 <div class="q" data-a="0" data-hint="接受 H0 时可能犯哪一类错误。"><div class="qt">某次检验的结论是接受 \(H_0\)，则可能犯的错误是（　）。</div><div class="opts"><button>第二类错误</button><button>第一类错误</button><button>两类都可能</button><button>不可能犯错误</button></div><div class="qex">第一类错误发生在拒绝 \(H_0\) 时；接受 \(H_0\) 只可能“取伪”。</div></div>
 </article></div>
 <script src="assets/katex/katex.min.js"></script><script src="assets/katex/auto-render.min.js"></script><script src="assets/common.js?v=20261218"></script><script src="assets/prob.js?v=20261218"></script><script src="assets/ch8.js?v=20261218"></script>
-<script>initPage(9)</script><script src="assets/lessons.js?v=20261218"></script><script src="assets/study.js?v=20261218"></script></body></html>
+<script>initPage(9)</script><script src="assets/lessons.js?v=6690580"></script><script src="assets/study.js?v=6690580"></script></body></html>

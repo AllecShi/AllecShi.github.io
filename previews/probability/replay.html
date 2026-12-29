@@ -1,0 +1,203 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>课堂方法与讲义对照 · 概率论与数理统计 B</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#152d32;line-height:1.8;font:16px/1.85 "Microsoft YaHei",SimHei,SimSun}header{background:#103339;color:#fff;padding:36px max(18px,calc(50% - 500px))}main{max-width:1036px;margin:auto;padding:0 18px 60px}h1{font-size:clamp(25px,4vw,42px);margin:10px 0;line-height:1.4}h2{margin:34px 0 14px;font-size:24px}h3{margin:14px 0 6px;line-height:1.55;font-size:20px}p{margin:6px 0 12px}header p{color:#daeeea;max-width:860px}header small{color:#97e0c4;letter-spacing:2px}a{color:#006b63;text-underline-offset:4px;text-decoration-thickness:1px}article,section{background:#fff;border:1px solid #d6e1dd;border-radius:14px;padding:22px 26px;margin:14px 0;break-inside:avoid}article{border-left:4px solid #0a7869}article h3{margin-top:0}strong,.meta b{color:#00675e}.meta,nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}.meta{font-size:14px;color:#506367}.meta b{font-size:16px}.meta em{font-style:normal;margin-left:auto;background:#f7efdc;color:#835208;border-radius:16px;padding:0 10px}.source{font-size:14px}.change{background:#edf6f3;border-radius:6px;padding:10px 14px;margin:8px 0 14px}.time{text-decoration:none;border:1px solid #add1ca;border-radius:30px;padding:1px 12px}
+details{border-top:1px dashed #cddcd8;padding:10px 0 0}details p{margin:8px 0 0}summary{cursor:pointer;color:#1b4964}input,button,select{font:inherit;background:white;border:1px solid #bccdc8;border-radius:8px;min-height:42px;padding:4px 10px;color:#193539;max-width:100%}button{cursor:pointer}input{flex:1;min-width:125px}nav{position:sticky;top:0;background:#f6f5effa;padding:10px 0;z-index:2;border-bottom:1px solid #d5dcd8}#count{font-size:14px}section{scroll-margin-top:140px}footer,.muted{font-size:14px;color:#435c61}svg{max-width:100%;height:auto;display:block;margin:10px auto}svg text{font-family:"Microsoft YaHei",SimHei,SimSun}#jump{display:flex;flex-wrap:wrap;gap:6px}#jump a{text-decoration:none;padding:2px 8px;background:#e6f0ec;border-radius:6px}a:hover{color:#964701}
+@media(max-width:650px){article,section{padding:16px}main{padding:0 12px 25px}nav,.meta{gap:6px}input{flex-basis:100%}select,button{font-size:14px}.meta em{margin:0}header{padding:22px 16px}}@media print{nav,#jump{display:none}header{background:white;color:black}header p,header small{color:#333}details>p{display:block}section{page-break-inside:avoid}} section:target{border-color:#07856d;box-shadow:0 0 0 2px #07856d20}nav{scroll-margin-top:12px}body{overflow-wrap:anywhere}
+</style>
+<header><small>概率论与数理统计 B　 /　 课堂对照笔记</small><h1>跟着课堂方法练题</h1><a href="ch0.html#s0f" style="color:#aff0da">返回 0.5　期末怎么准备</a><p>按回放编号查课堂方法，再回到对应小节做一道题。建议按“读题 → 写出事件或统计量 → 核对条件 → 计算”练习，答完再展开解析。</p></header><main><h2>按课堂方法调整复习顺序</h2>
+<article><h3>先看期末提示，再查每节的方法</h3>
+<p>已在本地讲义第 0 章新增 <a href="ch0.html#s0f">0.5 期末怎么准备</a>。其中列出五套练习卷的 19 个题号入口。各节下方可直接打开对应正文。绿色框保留对原版讲义的改进建议，便于核对改动。</p>
+<p><strong>第 40 节 06:20。</strong> 本学期没有另划范围。老师建议借模拟卷看题型与难度。练习卷里五套都有二维连续、最大似然估计和假设检验大题。<strong>第 3 章导语已更正</strong>，二维离散联合分布大题只有前四套都有，第 05 卷第 18 题考线性组合，未给联合分布表。</p>
+<p><strong>先练能独立写下第一行。</strong> <a href="#l04">古典概型</a>写等可能样本点，<a href="#l14">函数变换</a>写事件，<a href="#l21">边缘密度</a>写全域积分，<a href="#l28">协方差</a>列出三个期望，<a href="#l42">检验</a>先写备择方向。基础薄弱时按<a href="#l37">第 37 节</a>建议先把例题重做，再用两小时做整卷。</p>
+<p><strong>按题型查新增内容。</strong> 第 3 章补联合分布函数、二维积分与卷积。第 5 章并排写三条大数定律。第 6 章加入 F 表倒数换序。第 7 章补相合性，链接回依概率收敛。双总体可作选读，<a href="#l39">第 39 节末</a>老师明确表示是否考还不确定。</p>
+<p class="muted">平台共 42 段。第 22 至 24 段未识别到本课程授课，已排除。其余 39 段共约 32.5 小时，含课间及相邻回放重叠。逐段转写后复听关键处并核对板书。下方每节选一处代表性方法。请按节次和时间到课程平台回听。课堂举例和自行拟题均不代表本次命题。</p></article>
+<h2>三处容易误解的表述 · 正文已更正</h2>
+<p>以下是逐页核对后建议的替换文字。可先用这三条检查自己的草稿，再看后面的课堂例题。</p>
+<article><h3><a href="ch3.html#s3a">3.1　边缘分布要沿哪个方向加？</a></h3><p>原版开头把按行加写成求 X 的边缘概率，例 1、例 2 的表头却是横向排 X，纵向排 Y。两张表恰好对称，照错方向加也很难发现。</p><p class="change"><strong>新版要点</strong>　要留下谁，就固定谁的值，把另一个变量所有可能的概率相加。按本节例 1、例 2 的表头，固定 X 是选一列向下加，固定 Y 是选一行横着加。</p>
+<svg viewBox="0 0 370 176" role="img" aria-label="非对称联合分布表。固定横向的 X 等于 1，向下相加得到 0.6。固定纵向的 Y 等于 1，横向相加得到 0.7。" width="430"><rect width="80" height="128" x="174" y="4" rx="8" fill="#cef0e3"/><rect width="351" height="39" x="8" y="88" rx="7" fill="#f2bd714d"/><path d="M8 45H358M8 130H358M94 5V167M259 5V167" stroke="#90aaa4"/><g text-anchor="middle" font-size="15" fill="#152d32"><text x="133" y="30">X=0</text><text x="214" y="30">X=1</text><text x="310" y="30">行和</text><text x="50" y="73">Y=0</text><text x="50" y="113">Y=1</text><text x="50" y="158">列和</text><text x="133" y="73">0.1</text><text x="214" y="73">0.2</text><text x="310" y="73">0.3</text><text x="133" y="113">0.3</text><text x="214" y="113">0.4</text><text x="310" y="113" fill="#995414" font-weight="bold">0.7</text><text x="133" y="158">0.4</text><text x="214" y="158" fill="#00665b" font-weight="bold">0.6</text><text x="310" y="158">1</text></g></svg><p>这张自拟表故意让两边和不同。P{X=1}=0.2+0.4=0.6，P{Y=1}=0.3+0.4=0.7。</p></article>
+<article><h3><a href="ch3.html#s3b">3.2　求区域概率时，积分边界还由事件决定</a></h3><p>“积分上下限全由……支撑决定”容易漏掉题目限制。对照<a href="#l20">第 20 节</a>的 X&gt;Y。</p><p class="change"><strong>新版要点</strong>　先画密度所在区域，再画事件。只在两者重叠的部分积分。要求边缘密度时，先固定保留的那个变量，沿另一个变量的方向把可取部分积完。</p></article>
+<article><h3><a href="ch4.html#s4a">4.1　乘积的期望何时可以拆开？</a></h3><p>“只有乘积需要独立”容易被读成独立是必要条件。现已与 4.5 及 4.7 互链。</p><p class="change"><strong>新版要点</strong>　在二阶矩有限时，独立足以推出 E(XY)=E(X)E(Y)。这个等式等价于协方差为零，一般推不出独立。题目未给独立性或不相关性时，先从联合分布求 E(XY)。</p><p>例如 X 在 −1、0、1 三个值上等可能，Y=X²。E(X)=E(XY)=0，但知道 X=0 就能确定 Y=0，而 P{Y=0} 只有 1/3。</p></article>
+<h2>先弄清两种常见题型</h2>
+<article><h3>1.2　把“等多久”画成面积</h3><p>第 02 节约 10:40。两人各自在一小时内独立均匀到达。横轴为甲到达的分钟数，纵轴为乙到达的分钟数。先检查正方形里的等面积区域是否等可能，才能用面积之比。</p>
+<svg viewBox="0 0 460 260" width="510" role="img" aria-label="见面条件是两人到达时差不超过十五分钟。正方形中去掉两个直角三角形。"><path fill="#f6dfbb" d="M44 16H252V224H44Z"/><path fill="#9dd9c9" d="M44 224L96 224L252 68V16H200L44 172Z"/><path stroke="#006b63" stroke-width="2" fill="none" d="M44 172L200 16M96 224L252 68M44 16H252V224H44Z"/><path stroke="#446d70" stroke-dasharray="5 5" d="M44 224L252 16"/><g fill="#173b41" font-size="14"><text x="21" y="21">60</text><text x="21" y="176">15</text><text x="32" y="242">0</text><text x="89" y="242">15</text><text x="241" y="242">60</text><text x="269" y="226">甲</text><text x="4" y="18">乙</text><text x="76" y="66">乙晚到</text><text x="157" y="192">甲晚到</text><text x="128" y="126" fill="#003b35">能见面</text><text x="275" y="62">两个角的直角边</text><text x="275" y="88">60 − 15 = 45</text><text x="275" y="134">相遇的概率</text><text x="275" y="159">1 − 45² / 60²</text><text x="275" y="192" font-size="24" fill="#006b63">= 7/16</text></g></svg>
+<p>若到达时间有明显集中时段，就需要考虑密度。此时可以接到 3.2 的区域积分。</p></article>
+<article><h3>1.4　两两独立与相互独立</h3><p>第 05 节约 23:20。三个事件要验证三对事件各自的乘法等式，还要验证三件事同时发生的等式。讲义已有结论，建议在其后放入下面第 05 节的反例，让读者亲自算出 1/4 和 1/8 的区别。</p></article>
+<h2>老师的卷面顺序，拿一道课堂题练</h2>
+<article><h3>第 21 节　从图中读出边缘密度</h3>
+<p><a href="#l21">25:40 老师解释第一行</a>。题设在 0&lt;y&lt;x&lt;1 有 f(x,y)=4.8y(2−x)，其他地方为 0。求 f<sub>X</sub>(x)，再求 P{X&lt;1/2}。</p>
+<p><strong>① 写通式。</strong> f<sub>X</sub>(x)=∫<sub>−∞</sub><sup>+∞</sup> f(x,y)dy。想留下 x，就把 y 积掉。</p>
+<svg viewBox="0 0 410 222" width="500" role="img" aria-label="单位正方形对角线下方的三角形。左边固定横坐标竖切，右边固定纵坐标横切。"><g fill="#d2eee4" stroke="#287568" stroke-width="1.4"><path d="M26 168H176V18Z"/><path d="M236 168H386V18Z"/></g><path d="M26 12V168H185 M236 12V168H395" fill="none" stroke="#234245"/><path stroke="#b35b12" stroke-width="5" d="M120 168V74M298 106H386"/><path d="M236 106H298V168" stroke="#557778" stroke-dasharray="4 4" fill="none"/><g fill="#173b41" font-size="14"><text x="10" y="18">y</text><text x="218" y="18">y</text><text x="190" y="171">x</text><text x="397" y="171">x</text><text x="14" y="183">0</text><text x="222" y="183">0</text><text x="172" y="184">1</text><text x="380" y="184">1</text><text x="76" y="66">y=x</text><text x="259" y="93">x=y</text><text x="115" y="184">x</text><text x="219" y="111">y</text><text x="22" y="211">留 x　从 0 积到 x</text><text x="236" y="211">留 y　从 y 积到 1</text></g></svg>
+<p><strong>② 限缩范围。</strong> 左图橙线下端是 0，上端是 x。对 y 积分时 (2−x) 当常数。于是 4.8(2−x)∫₀ˣ y dy=2.4x²(2−x)。</p>
+<p><strong>③ 写全答案。</strong> 当 0&lt;x&lt;1 时，f<sub>X</sub>(x)=2.4x²(2−x)，其余为 0。</p>
+<p><strong>④ 核对并继续。</strong> 从 0 积到 t 得 2.4(2t³/3−t⁴/4)，其中 0≤t≤1。代 t=1 得 1，代 t=1/2 得 13/80。右图留作反向自测，点开第 21 节核对。</p></article>
+<article><h3>第 26 节　由同一张区域图理解卷积</h3><p>令 Z=X+Y。先写 F<sub>Z</sub>(z)=P{X+Y≤z}。固定 y，事件变成 x≤z−y。先对 x 从 −∞ 积到 z−y，再对所有 y 积分。对 z 求导时，内层的上限导数为 1，在常规连续条件下得到 f<sub>Z</sub>(z)=∫ f(z−y,y)dy。</p><p>若 X、Y 独立，才可据此将被积函数写成 f<sub>X</sub>(z−y)f<sub>Y</sub>(y)。用<a href="#l26">第 26 节的自测</a>体验 z 跨过 1 时为什么分段。若已知独立正态，按 3.5 直接写和的分布即可。</p></article>
+<h2>把易混的条件并排放</h2>
+<article><h3>5.2　读完题，先圈独立、同分布、矩条件</h3><p>对照<a href="#l31">第 31 节</a>。以下是课堂所用的充分条件。记 X̄ₙ 为前 n 项的平均值。依概率收敛到 a 的含义是，对每一个固定的 ε&gt;0，P{∣X̄ₙ−a∣≥ε} 都趋于 0。建议用这句话替换“几乎一定很接近”，避免把两种收敛混在一起。</p>
+<p><strong>切比雪夫大数定律。</strong> 各项独立，期望存在，方差都有同一个有限上界 C。允许分布不同。均值与各项期望的平均值之差依概率趋于 0。由于 Var(X̄ₙ)≤nC/n²=C/n，偏差至少为 ε 的概率至多为 C/(nε²)。若各项均值都相同，极限就是共同均值。</p>
+<p><strong>伯努利大数定律。</strong> 做独立重复试验，单次成功概率都是 p。把成功记 1、失败记 0。样本均值就是成功频率，依概率趋于 p。这里每一项方差都是 p(1−p)。</p>
+<p><strong>辛钦大数定律。</strong> 独立同分布且绝对一阶矩有限，样本均值依概率趋于总体均值。不要求方差有限。若给出的是“和超过阈值的概率约为多少”，还要看是否满足中心极限定理的条件。</p>
+<p class="change">变式　令独立的 Xᵢ 以相同概率取 ±1（奇数项）或 ±2（偶数项）。分布不同，均值都为 0，方差最多是 4。用第一条，偏离 0 至少 ε 的概率不超过 4/(nε²)，故均值依概率趋于 0。</p></article>
+<h2>逐节对照</h2><p class="muted">时间指每段回放里的大致位置，可能相差约 20 秒。本页只记录课堂笔记及时间，不含视频和原始转写。讲义链接可离线打开。自测均为整理或自拟，题解可点开。</p><div id="jump"><a href="#l01">01</a><a href="#l02">02</a><a href="#l03">03</a><a href="#l04">04</a><a href="#l05">05</a><a href="#l06">06</a><a href="#l07">07</a><a href="#l08">08</a><a href="#l09">09</a><a href="#l10">10</a><a href="#l11">11</a><a href="#l12">12</a><a href="#l13">13</a><a href="#l14">14</a><a href="#l15">15</a><a href="#l16">16</a><a href="#l17">17</a><a href="#l18">18</a><a href="#l19">19</a><a href="#l20">20</a><a href="#l21">21</a><a href="#l25">25</a><a href="#l26">26</a><a href="#l27">27</a><a href="#l28">28</a><a href="#l29">29</a><a href="#l30">30</a><a href="#l31">31</a><a href="#l32">32</a><a href="#l33">33</a><a href="#l34">34</a><a href="#l35">35</a><a href="#l36">36</a><a href="#l37">37</a><a href="#l38">38</a><a href="#l39">39</a><a href="#l40">40</a><a href="#l41">41</a><a href="#l42">42</a></div><nav><input id="q" aria-label="检索" placeholder="查方法、题型或节次"><select id="unit" aria-label="章节"><option value="">全部章节</option><option value="1">第 1 章</option><option value="2">第 2 章</option><option value="3">第 3 章</option><option value="4">第 4 章</option><option value="5">第 5 章</option><option value="6">第 6 章</option><option value="7">第 7 章</option><option value="8">第 8 章</option></select><select id="kind" aria-label="改进类型"><option value="">全部类型</option><option>保留并练</option><option>补专题</option><option>补反例</option><option>补推导</option><option>补步骤</option></select><button type="button">重置</button><span id="count" aria-live="polite"></span></nav><section id="l01" data-ch="1" data-cat="补步骤">
+ <div class="meta"><b>第 01 节</b><span>09/21　周一第 3 节</span><span class="time">19:40</span><em>补步骤</em></div>
+ <h3>把事件当作集合来算</h3><p>老师先把数的大小关系和集合的包含关系并列，再讲事件运算。39 分钟左右转到古典概型的两个前提。</p><a class="source" href="ch1.html#class01">打开第 1 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>1.1 有翻译表。表前加一道只画集合的题，先写样本点，再判断谁包含谁。</p>
+ <details><summary>自测　掷骰子，A 为出现 6，B 为出现偶数。谁发生必然推出谁？</summary><p>A={6}，B={2,4,6}。A⊂B，所以 A 发生推出 B 发生，反推不成立。</p></details></section><section id="l02" data-ch="1" data-cat="补专题">
+ <div class="meta"><b>第 02 节</b><span>09/21　周一第 4 节</span><span class="time">10:40</span><em>补专题</em></div>
+ <h3>会面问题从时间差画出面积</h3><p>先讲概率与面积成比例的条件，再把一小时内两人的到达时间放到两根坐标轴上。12:40 将“等 15 分钟”翻译成时间差。</p><a class="source" href="ch1.html#class02">打开第 1 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>1.2 讲有限等可能，缺几何概率。这里先画带状区域，到 3.2 再用联合密度复算。</p>
+ <details><summary>自测　两人独立、均匀地在一小时内到达，等 15 分钟。见面概率多大？</summary><p>以分钟为单位。正方形边长 60，绝对差 ∣x−y∣≤15 以外是两块直角三角形，直角边 45。故概率为 1−(45/60)²=7/16。把等待改成 10 分钟得 11/36。</p></details></section><section id="l03" data-ch="1" data-cat="补步骤">
+ <div class="meta"><b>第 03 节</b><span>09/21　周一第 5 节</span><span class="time">19:00</span><em>补步骤</em></div>
+ <h3>先缩小可能结果，再算条件概率</h3><p>老师用骰子举例，已知点数为偶数，就只剩 2、4、6。35:00 后再区分从原因推结果与从结果倒查原因。</p><a class="source" href="ch1.html#class03">打开第 1 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>1.3 有乘法公式和抽签例题。先加一个已知条件会改变分母的例子，接到 1.5 的概率树。</p>
+ <details><summary>自测　已知骰子掷出偶数，点数为 2 的概率是多少？反过来呢？</summary><p>在偶数中，2 占 1/3。已知点数是 2，则它一定是偶数，反向的条件概率为 1。</p></details></section><section id="l04" data-ch="1" data-cat="保留并练">
+ <div class="meta"><b>第 04 节</b><span>09/28　周一第 3 节</span><span class="time">23:00</span><em>保留并练</em></div>
+ <h3>同一棵概率树可以回答两个问题</h3><p>不同等级种子的发芽率对应不同分支。29:00 左右换成诊断例题，先把实际问题写成事件，再分清所求方向。11:20 还回顾了概率公理。</p><a class="source" href="ch1.html#class04">打开第 1 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>1.5 已经有五步法与概率树。增加“只写已知与所求”的练习，不需要再抄一遍公式。</p>
+ <details><summary>自测　两类种子各占一半，发芽率为 0.8、0.6。抽一粒会发芽的概率？已发芽时属于第一类的概率？</summary><p>先把两条路径加起来，0.5×0.8+0.5×0.6=0.7。再用第一条路径除以总概率，0.4/0.7=4/7。数据为自拟。</p></details></section><section id="l05" data-ch="1" data-cat="补反例">
+ <div class="meta"><b>第 05 节</b><span>09/28　周一第 4 节</span><span class="time">23:00</span><em>补反例</em></div>
+ <h3>三个事件要核对四条等式</h3><p>老师把三对组合逐一列出，再单独检查三个同时发生。31:00 又把“恰有一人命中”拆成两种互斥情形。</p><a class="source" href="ch1.html#class05">打开第 1 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>1.4 已写明条件，缺一道能推翻错误直觉的反例。让学生先判两两独立，再判相互独立。</p>
+ <details><summary>自测　抛两枚独立公平硬币，A 为第一枚正面，B 为第二枚正面，C 为两枚相同。三者相互独立吗？</summary><p>每个概率为 1/2，任意两件同时发生均为 1/4。三件同时发生只有正正，概率为 1/4，和 1/8 不同。所以只两两独立。</p></details></section><section id="l06" data-ch="2" data-cat="补步骤">
+ <div class="meta"><b>第 06 节</b><span>09/28　周一第 5 节</span><span class="time">13:40</span><em>补步骤</em></div>
+ <h3>先固定成功位置，再考虑有几种选法</h3><p>用 n 个位置解释指定的 k 次成功。09:40 至 11:00 还建议合上书回想章、节、概念，想不起来再定点翻书。</p><a class="source" href="ch2.html#class06">打开第 2 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>把 1.4 的独立性和 2.2 的二项分布连起来。章末先问选法，再展开算式。</p>
+ <details><summary>自测　独立试验 5 次，每次成功率 p。只有第 1、3 次成功，和恰好成功 2 次，差在哪里？</summary><p>前者只有一种排列，概率 p²(1−p)³。后者有 10 个互斥的位置组合，所以要乘 10。</p></details></section><section id="l07" data-ch="2" data-cat="保留并练">
+ <div class="meta"><b>第 07 节</b><span>10/12　周一第 3 节</span><span class="time">20:00</span><em>保留并练</em></div>
+ <h3>用集合差推区间概率</h3><p>老师让同学把区间事件写成两个嵌套事件的差。23:00 转向一个点的概率，提醒端点不能随意变。</p><a class="source" href="ch2.html#class07">打开第 2 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>公式和跳跃图已有。补一组只改端点的题，把“是否取到该点”连到图上的实心点。</p>
+ <details><summary>自测　设 P{X=0}=0.4，P{X=1}=0.6。求 P{0&lt;X≤1} 与 P{0≤X≤1}。</summary><p>前者 F(1)−F(0)=0.6，后者 F(1)−F(0−)=1。正好多了点 0 的概率。</p></details></section><section id="l08" data-ch="2" data-cat="补专题">
+ <div class="meta"><b>第 08 节</b><span>10/12　周一第 4 节</span><span class="time">08:00</span><em>补专题</em></div>
+ <h3>几何分布从第一次成功开始数</h3><p>老师建议记试验模型，强调取值从 1 开始。先明确随机变量记的是试验序号，还是成功次数。</p><a class="source" href="ch2.html#class06">打开第 2 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>2.2 有第 n 次恰为第 k 次成功的通式，缺少“几何分布”这个检索名称。把 k=1 单独写成一行。</p>
+ <details><summary>自测　每次独立命中的概率为 0.2。第一次在第 3 次命中，与前 3 次恰好中一次，概率相同吗？</summary><p>前者顺序固定，0.8²×0.2=0.128。后者成功可以排在三个位置，概率 0.384。</p></details></section><section id="l09" data-ch="2" data-cat="保留并练">
+ <div class="meta"><b>第 09 节</b><span>10/12　周一第 5 节</span><span class="time">12:00</span><em>保留并练</em></div>
+ <h3>灯泡寿命先算尾概率</h3><p>老师先从密度求分布函数，再将寿命超过 t 写成 1−F(t)。17:00 左右从灯泡现在还亮着谈剩余寿命。</p><a class="source" href="ch2.html#class09">打开第 2 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>2.4 已有无记忆性。可把 0.1 的参数提醒搬到例题边上，辨认题面给的是率还是平均寿命。</p>
+ <details><summary>自测　平均寿命为 10 小时的指数模型下，已用 3 小时仍正常，再用 2 小时仍正常的概率？</summary><p>率为 1/10。以存活 3 小时为条件，概率为 exp(−5/10)÷exp(−3/10)=exp(−0.2)。这一简化依赖指数模型。</p></details></section><section id="l10" data-ch="2" data-cat="保留并练">
+ <div class="meta"><b>第 10 节</b><span>10/19　周一第 3 节</span><span class="time">19:40</span><em>保留并练</em></div>
+ <h3>根据模型先写取值，再写概率</h3><p>老师比较了泊松分布和二项分布能取的值，也提醒要熟悉常见分布律。</p><a class="source" href="ch2.html#class06">打开第 2 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>保留 2.2 的表格，把分布名、取值范围、概率公式分三次揭示，助于主动回忆。</p>
+ <details><summary>自测　X 服从 B(5,0.4)，Y 服从 P(2)，两者均值都为 2。分别取 6 的概率呢？</summary><p>X 最大为 5，所以为 0。Y 能取任一非负整数，概率为 2⁶e⁻²/6!。</p></details></section><section id="l11" data-ch="2" data-cat="保留并练">
+ <div class="meta"><b>第 11 节</b><span>10/19　周一第 4 节</span><span class="time">25:20</span><em>保留并练</em></div>
+ <h3>从新变量的分布函数起笔</h3><p>课堂先写 Fᵧ(y)=P{Y≤y}，把条件换成关于 X 的不等式，最后才求导。</p><a class="source" href="ch2.html#class11">打开第 2 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>2.7 已有分布函数法。把单调变换和一对多的原像放在一起，先问“有几段满足条件”。</p>
+ <details><summary>自测　X 在 (−1,1) 上均匀，Y=X²。0&lt;y&lt;1 时怎样写概率？</summary><p>−√y≤X≤√y，所以 Fᵧ(y)=√y，区间内密度为 1/(2√y)。区间左侧分布函数为 0，右侧为 1。</p></details></section><section id="l12" data-ch="4" data-cat="补推导">
+ <div class="meta"><b>第 12 节</b><span>10/19　周一第 5 节</span><span class="time">40:00</span><em>补推导</em></div>
+ <h3>二项均值怎样从求和式中算出</h3><p>老师从 k 乘组合数入手，拆出一个 n 和一个 p，将余下的和改写成总概率 1。30:00 左右的泊松分布也用了移指标的方法。</p><a class="source" href="ch4.html#class12">打开第 4 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>2.2 给出了均值。建议链接到 4.1，提供求和与指示变量两条路线，比较每步需要什么条件。</p>
+ <details><summary>自测　如何用一次代数变形得到 E(X)=np？</summary><p>k C(n,k)=n C(n−1,k−1)。去掉 k=0 的零项，提取 np 后令 j=k−1，余下是 B(n−1,p) 全部分布律之和。</p></details></section><section id="l13" data-ch="4" data-cat="补步骤">
+ <div class="meta"><b>第 13 节</b><span>10/26　周一第 3 节</span><span class="time">18:40</span><em>补步骤</em></div>
+ <h3>分清求分布与求平均值</h3><p>同样出现 X²，求分布时先把不等式改成关于 X 的事件。算期望时则对照原变量取值与对应概率。</p><a class="source" href="ch4.html#class13">打开第 4 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>4.1 已说明不必先求分布，建议在公式上方放一组同材料、不同问法的辨析。补充有限期望要求绝对可积或绝对收敛。</p>
+ <details><summary>自测　X 在 (−1,1) 上均匀，能不求 Y=X² 的密度直接求 E(Y) 吗？</summary><p>可以。对原密度积分，E(Y)=∫₋₁¹ x²/2 dx=1/3。对照第 11 节，可用 Y 的密度再验算。</p></details></section><section id="l14" data-ch="2" data-cat="保留并练">
+ <div class="meta"><b>第 14 节</b><span>10/26　周一第 4 节</span><span class="time">07:52</span><em>保留并练</em></div>
+ <h3>变换题先写事件，不强背反函数公式</h3><p>老师解释单调变换有快捷公式，但变换形式多，建议沿着求分布函数、再求导的程序。</p><a class="source" href="ch2.html#class11">打开第 2 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>把 2.7 的分布函数法置于首选位置。图上从 y 画水平线，看 x 轴上对应哪一段，再写积分限。</p>
+ <details><summary>自测　X 在 (0,1) 上均匀，Y=1−2X。求 Fᵧ(y) 的中间一段。</summary><p>−1&lt;y&lt;1 时，P{1−2X≤y}=P{X≥(1−y)/2}=(1+y)/2。除以负数须翻转不等号。两端补 0、1。</p></details></section><section id="l15" data-ch="4" data-cat="补步骤">
+ <div class="meta"><b>第 15 节</b><span>10/26　周一第 5 节</span><span class="time">39:00</span><em>补步骤</em></div>
+ <h3>算完二阶矩，再写方差</h3><p>板书以泊松分布为例。老师强调二阶矩算完还要写出方差公式，尤其要区分 E(X²) 和 [E(X)]²。</p><a class="source" href="ch4.html#class15">打开第 4 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>4.2 公式已有。加一行中间量和末行复核，让学生练习展示算式。</p>
+ <details><summary>自测　设 X 服从 P(3)，已知 E[X(X−1)]=9，求 E(X²) 和 Var(X)。</summary><p>X²=X(X−1)+X，所以 E(X²)=9+3=12。Var(X)=12−3²=3。</p></details></section><section id="l16" data-ch="4" data-cat="补专题">
+ <div class="meta"><b>第 16 节</b><span>11/02　周一第 3 节</span><span class="time">43:00</span><em>补专题</em></div>
+ <h3>用标准积分认出伽马函数</h3><p>先讨论积分是否收敛，再把 x 的幂乘指数衰减的积分换成标准形式。板书用 λx 换元，第 17 节开头接着用递推式。</p><a class="source" href="ch4.html#class16">打开第 4 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>在 4.1 后放可折叠的补充推导。写明 α 是形状、λ 是率，同时提示指数分布对应 α=1。课堂涉及不等于考试必出。</p>
+ <details><summary>自测　密度为 λᵅxᵅ⁻¹exp(−λx)/Γ(α)，x&gt;0，α、λ 为正。求期望的换元是什么？</summary><p>令 t=λx。多乘的 x 带出 1/λ，其余积分为 Γ(α+1)。故期望为 Γ(α+1)/[λΓ(α)]=α/λ。方差可再求二阶矩得到 α/λ²。</p></details></section><section id="l17" data-ch="2" data-cat="补推导">
+ <div class="meta"><b>第 17 节</b><span>11/02　周一第 4 节</span><span class="time">20:00</span><em>补推导</em></div>
+ <h3>几何分布的二阶矩从哪里来</h3><p>老师提醒级数起点容易错，先算 E(X²)，再减去均值的平方。对从 1 开始计数的几何分布，板书最终得到 (1−p)/p²。</p><a class="source" href="ch4.html#class17">打开第 4 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>补一张从等比级数求导得到矩的练习卡。题面要注明 X 从 1 开始。</p>
+ <details><summary>自测　独立重复试验中，X 为首次成功的序号，成功率 p&gt;0。为什么 E(X)=1/p？</summary><p>置 q=1−p。对 ∑qᵏ=1/(1−q) 从 k=0 开始逐项求导，乘 p，得 p/(1−q)²=1/p。再求 E[X(X−1)]=2q/p²，可得 Var(X)=q/p²。</p></details></section><section id="l18" data-ch="2" data-cat="补步骤">
+ <div class="meta"><b>第 18 节</b><span>11/02　周一第 5 节</span><span class="time">12:20</span><em>补步骤</em></div>
+ <h3>反查分位数要找表中夹住目标的两个数</h3><p>老师以 0.95 为例，先找 1.64、1.65 两个相邻点。随后把给定中心面积的问题转化为左侧面积。</p><a class="source" href="ch2.html#class18">打开第 2 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>保留新版的左侧记号 uₚ。2.6 补上正查和反查的方向，给出表值夹逼，再链接 6.4。F(xₚ)=p 适用于本节连续例题，离散情形应选满足 F(x)≥p 的最小取值。</p>
+ <details><summary>自测　标准正态表给出 Φ(1.64)=0.9495、Φ(1.65)=0.9505，u₀.₉₅ 约是多少？它围出的中心面积是多少？</summary><p>取两点的中间值约 1.645。左侧 0.95，右尾 0.05，对称地再扣去左尾 0.05，区间 [−1.645,1.645] 的面积约 0.90。</p></details></section><section id="l19" data-ch="3" data-cat="补专题">
+ <div class="meta"><b>第 19 节</b><span>11/09　周一第 3 节</span><span class="time">24:00</span><em>补专题</em></div>
+ <h3>从一维区间差到二维矩形概率</h3><p>老师把矩形事件分两次作差，目标是完全用联合分布函数表示概率。</p><a class="source" href="ch3.html#class19">打开第 3 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>3.3 用到了 F(x,y)，建议在 3.1 之前先定义它，讲清矩形四个角的符号。再过渡到 3.2 的密度积分。</p>
+ <details><summary>自测　F(x,y)=P{X≤x,Y≤y}。如何算 P{a&lt;X≤b,c&lt;Y≤d}？</summary><p>F(b,d)−F(a,d)−F(b,c)+F(a,c)。从大矩形扣左条、下条，重叠的左下角被扣两次，所以加回。此式无须独立。</p></details></section><section id="l20" data-ch="3" data-cat="补步骤">
+ <div class="meta"><b>第 20 节</b><span>11/09　周一第 4 节</span><span class="time">35:00</span><em>补步骤</em></div>
+ <h3>事件和密度各画一次，重叠部分才积分</h3><p>老师问 X&gt;Y 落在对角线哪一侧，接着把半平面与密度非零的区域叠起来，再看按哪一方向积分。19:40 也强调了区域概率的积分表达式。</p><a class="source" href="ch3.html#class20">打开第 3 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>将 3.2 开头“积分上下限全由……支撑决定”限定在求边缘密度的语境。区域概率还要和题设事件取交集。</p>
+ <details><summary>自测　在单位正方形上均匀，求 P{X&gt;Y}。固定 x 怎样写内层？</summary><p>0&lt;x&lt;1 时，y 从 0 走到 x，内层 ∫₀ˣ 1 dy=x。外层 ∫₀¹ x dx=1/2。若把内层上界写成 1，算出的就是整个正方形的概率。</p></details></section><section id="l21" data-ch="3" data-cat="补步骤">
+ <div class="meta"><b>第 21 节</b><span>11/09　周一第 5 节</span><span class="time">25:40</span><em>补步骤</em></div>
+ <h3>先写通式，再画图，最后补零</h3><p>老师先写对 y 从负无穷到正无穷积分，再看固定 x 的线段。约 29:20 提醒不要只写有效区间里的式子。</p><a class="source" href="ch3.html#class20">打开第 3 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>3.2 已有图。把“通式 → 对照图限缩 → 分段 → 归一化”变成可单独评分的四步自检。</p>
+ <details><summary>自测　密度在 0&lt;y&lt;x&lt;1 为 4.8y(2−x)，其他地方为零。求 Y 的边缘密度时 x 怎么走？</summary><p>固定 0&lt;y&lt;1，x 从 y 走到 1。fᵧ(y)=4.8y∫ᵧ¹(2−x)dx=4.8y(3/2−2y+y²/2)，其余为零。对 y 从 0 积到 1 恰为 1。</p></details></section><section id="l25" data-ch="3" data-cat="保留并练">
+ <div class="meta"><b>第 25 节</b><span>11/23　周一第 3 节</span><span class="time">06:20</span><em>保留并练</em></div>
+ <h3>课堂第四章对应讲义第三章</h3><p>老师说二维随机变量内容多，考试中所占分值较大，建议多花时间。约 31:40 通过比较二维正态密度和两个边缘密度的乘积，说明独立与 ρ=0 的关系。</p><a class="source" href="ch3.html#class25">打开第 3 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>在 3.4 结论前突出“联合正态”。先做 3.1、3.2、3.3，再看 3.4，每一步都问当前已知条件。这里不推断具体分值。</p>
+ <details><summary>自测　只知道 X、Y 各自正态且相关系数为 0，足够判独立吗？</summary><p>不够。令 X 为标准正态，独立的符号变量 B 等可能取 ±1，取 Y=BX。Y 仍为标准正态且 E(XY)=0，但二者绝对值相同。若另有联合正态条件，才可直接用本节判据。</p></details></section><section id="l26" data-ch="3" data-cat="补推导">
+ <div class="meta"><b>第 26 节</b><span>11/23　周一第 4 节</span><span class="time">23:00</span><em>补推导</em></div>
+ <h3>和的密度为什么会出现 z−y</h3><p>老师从分布函数中的半平面出发，换元后调整积分次序，再用独立性把联合密度拆开。随后说明独立正态相加的结论。</p><a class="source" href="ch3.html#class26">打开第 3 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>在 3.5 的独立正态速算法旁补一页和的密度。标注 z 暂时固定、y 是积分变量。先用均匀分布看清上下限，再读正态推导。</p>
+ <details><summary>自测　两个独立 U(0,1) 变量相加。和为 z 时，y 的范围满足什么？</summary><p>需同时满足 0&lt;y&lt;1 与 0&lt;z−y&lt;1。交集为 max(0,z−1)&lt;y&lt;min(1,z)。0&lt;z&lt;1 时长度为 z，1≤z&lt;2 时为 2−z，其他为 0。密度图下两块三角形面积合计为 1。</p></details></section><section id="l27" data-ch="4" data-cat="保留并练">
+ <div class="meta"><b>第 27 节</b><span>11/23　周一第 5 节</span><span class="time">35:40</span><em>保留并练</em></div>
+ <h3>选择填空先找可用的性质</h3><p>老师指出小题也涉及计算，熟悉性质可以缩短计算时间。此前刚对比过独立时和与差的方差。</p><a class="source" href="ch4.html#class27">打开第 4 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>每道完整例题后加一个只改条件的小问。先圈已知，再决定是否要算协方差。</p>
+ <details><summary>自测　Var(X)=4、Var(Y)=9 且 X、Y 独立。Var(X−Y) 是多少？若改为 Cov(X,Y)=2 呢？</summary><p>独立时协方差为零，答案 13。改条件后答案 4+9−2×2=9。负号影响交叉项，平方项仍相加。</p></details></section><section id="l28" data-ch="4" data-cat="补步骤">
+ <div class="meta"><b>第 28 节</b><span>11/30　周一第 3 节</span><span class="time">06:20</span><em>补步骤</em></div>
+ <h3>二维函数的期望和方差要连起来练</h3><p>老师提醒这类计算常作为大题。约 24:00 演示求 E(X) 可以直接对联合密度积分，约 26:20 提醒检查独立条件。</p><a class="source" href="ch4.html#class28">打开第 4 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>把 3.2 的题直接续问 E(X)、E(XY)、Cov(X,Y)、Var(X+Y)，并链接 4.8。求均值时先选边缘路线还是联合路线。</p>
+ <details><summary>自测　在 0&lt;y&lt;x&lt;1 上 f=2，其他地方为 0。不求边缘密度，怎么算 E(XY)？</summary><p>在 x 从 0 到 1 的外层中，内层 ∫₀ˣ 2xy dy=x³，外层得 1/4。再算 E(X)=2/3、E(Y)=1/3，故协方差为 1/4−2/9=1/36。</p></details></section><section id="l29" data-ch="4" data-cat="保留并练">
+ <div class="meta"><b>第 29 节</b><span>11/30　周一第 4 节</span><span class="time">44:00</span><em>保留并练</em></div>
+ <h3>老师具体点到了习题 4.7 第 2 题</h3><p>老师用这道题说明零相关推不出独立，并提到算出边缘密度再比较。约 40:00 还介绍了协方差矩阵。</p><a class="source" href="ch4.html#class29">打开第 4 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>原有菱形拖图、对称抵消、事件反例和密度判别都值得保留。把密度比较紧接边缘计算，再列事件法为第二条路。协方差矩阵可放选读。</p>
+ <details><summary>自测　在菱形 ∣x∣+∣y∣≤1 内均匀分布。怎样用一整块区域证明不独立？</summary><p>在 (1/2,1)×(1/2,1) 内联合密度恒为 0，边缘密度乘积 (1−x)(1−y) 却为正。这块区域面积大于 0，足以否定独立。只拿一个点的密度值作比较一般不充分。</p></details></section><section id="l30" data-ch="5" data-cat="保留并练">
+ <div class="meta"><b>第 30 节</b><span>11/30　周一第 5 节</span><span class="time">19:20</span><em>保留并练</em></div>
+ <h3>切比雪夫不等式怎样从积分看出来</h3><p>老师先限制在偏差足够大的那部分上积分，比较平方与阈值平方，再把非负积分放大到全域。</p><a class="source" href="ch5.html#class30">打开第 5 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>5.1 的折叠推导已经包含主线。请在每个不等号旁自行写上原因，再练从“至少偏这么远”换为“落在范围内”。</p>
+ <details><summary>自测　已知均值 10、方差 4。能保证 P{6&lt;X&lt;14} 至少为多少？</summary><p>外部事件是 ∣X−10∣≥4，概率至多为 4/16=1/4。取补集得到下界 3/4。这里得到的是保证值，不能直接说概率等于 3/4。</p></details></section><section id="l31" data-ch="5" data-cat="补专题">
+ <div class="meta"><b>第 31 节</b><span>12/07　周一第 3 节</span><span class="time">13:40</span><em>补专题</em></div>
+ <h3>三条大数定律，哪条不要求方差有限</h3><p>老师逐项比较是否同分布、期望是否存在、方差是否有公共上界。08:20 讲公共上界，15:00 讲同分布时可放宽方差要求。</p><a class="source" href="ch5.html#class31">打开第 5 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>5.2 的独立同分布且方差有限版本可保留为易证特例。补上切比雪夫的一般形式、伯努利频率和辛钦版本的条件对照。</p>
+ <details><summary>自测　独立同分布，期望存在且有限，方差无限，样本均值能否依概率收敛到期望？</summary><p>能，用辛钦大数定律。不能沿用 5.2 里把有限方差除以 n 的证明，也不能直接套 5.3 的有限方差中心极限定理。</p></details></section><section id="l32" data-ch="5" data-cat="保留并练">
+ <div class="meta"><b>第 32 节</b><span>12/07　周一第 4 节</span><span class="time">20:40</span><em>保留并练</em></div>
+ <h3>先把应用题里的随机变量找出来</h3><p>老师用实际问题说明先判断哪个量随机、服从什么分布，计算步骤才能确定。约 13:20 解释离散计数的连续性修正。</p><a class="source" href="ch5.html#class32">打开第 5 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>5.7 的成绩与合格人数两层模型、修正前后对照都可保留。补一道只问变量、分布、边界的题，让学生先不开表。</p>
+ <details><summary>自测　独立抽检 200 件，每件不合格概率 0.1。求不合格件数超过 25 的概率时，修正后的下界是多少？</summary><p>令 K 为不合格件数，K 服从 B(200,0.1)。K&gt;25 即 K≥26，故下界为 25.5。用均值 20、方差 18 的正态分布近似，取右尾 1−Φ(5.5/√18)。</p></details></section><section id="l33" data-ch="6" data-cat="补专题">
+ <div class="meta"><b>第 33 节</b><span>12/07　周一第 5 节</span><span class="time">29:20</span><em>补专题</em></div>
+ <h3>卡方分位数超过表格行数时怎么办</h3><p>老师按课堂手边的附表说明，自由度超出表中 45 行时可用近似。约 26:40 对比了给定点求概率和给定概率找点。</p><a class="source" href="ch6.html#class33">打开第 6 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>6.4 的左右尾换算保留。在表后补一句“先看表头概率方向，再看自由度”。课堂大自由度近似可放选读，表格有值时优先按题给值。</p>
+ <details><summary>自测　按左侧记号，求自由度 ν=50 的卡方分布 0.95 分位数。没有对应行，怎样粗估？</summary><p>课堂近似为 χ²ₚ(ν)≈[uₚ+√(2ν−1)]²/2。代入 u₀.₉₅≈1.645，得 (1.645+√99)²/2≈67.22。45 是课堂所用表的行数界限，近似本身没有这样的硬分界。</p></details></section><section id="l34" data-ch="6" data-cat="补步骤">
+ <div class="meta"><b>第 34 节</b><span>12/14　周一第 3 节</span><span class="time">14:50</span><em>补步骤</em></div>
+ <h3>三大抽样分布要会查分位数</h3><p>老师讲完卡方的均值、方差，特别提醒查表，随后依次提到卡方、t、F。不能由这句话推出三个分布各出一题。</p><a class="source" href="ch6.html#class33">打开第 6 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>在 6.4 的正态、t、卡方例子后补 F 表的两个自由度及倒数换序。题目给的左侧表和右尾表分开演示。</p>
+ <details><summary>自测　按左侧定义，如何把 F 分布的 0.025 分位数换成 0.975 分位数？</summary><p>若 W 服从 F(m,n)，则 1/W 服从 F(n,m)。故 F₀.₀₂₅(m,n)=1/F₀.₉₇₅(n,m)。取倒数的同时交换两个自由度，不能用正负对称。</p></details></section><section id="l35" data-ch="6" data-cat="补专题">
+ <div class="meta"><b>第 35 节</b><span>12/14　周一第 4 节</span><span class="time">21:40</span><em>补专题</em></div>
+ <h3>从单个总体转到两个独立正态样本</h3><p>第 35 节先看两样本均值之差，再加上总体方差相同这一条件，约 26:00 得到合并样本方差构成的 t 统计量。</p><a class="source" href="ch6.html#class35">打开第 6 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>在 6.5 后加可选分支。两个独立正态样本、方差相同但未知，才用这里的合并方差做法。与 6.3 的 F 构造并排对照。</p>
+ <details><summary>自测　两组样本量 8 和 12，样本方差 4 和 9，满足合并条件。合并方差和自由度是多少？</summary><p>自由度为 7+11=18。合并方差为 (7×4+11×9)/18=127/18。均值差的标准误为 √[(127/18)(1/8+1/12)]。不能直接把两个样本方差相加除以 2。</p></details></section><section id="l36" data-ch="7" data-cat="补步骤">
+ <div class="meta"><b>第 36 节</b><span>12/14　周一第 5 节</span><span class="time">14:40</span><em>补步骤</em></div>
+ <h3>拿样本矩替换总体矩，再解参数</h3><p>老师先用总体矩和参数的关系说明矩估计，约 35:40 转向似然函数，讨论哪一方是变化的量。</p><a class="source" href="ch7.html#class36">打开第 7 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>把 6.2 的样本方差与 7.1 的样本二阶中心矩放在同一组数据下。新增“求估计量”和“求估计值”两种提问。</p>
+ <details><summary>自测　三个观测值为 1、2、3。估计总体方差时，二阶中心矩法和无偏样本方差分别得多少？</summary><p>平均为 2，离差平方和为 2。矩法用 2/3，样本方差用 2/(3−1)=1。估计量含随机样本符号，代入数据得到的具体数值叫估计值。</p></details></section><section id="l37" data-ch="7" data-cat="补步骤">
+ <div class="meta"><b>第 37 节</b><span>12/21　周一第 3 节</span><span class="time">10:20</span><em>补步骤</em></div>
+ <h3>先做例题，再用两小时检验独立解题能力</h3><p>07:00 起老师建议比较历年题型，10:20 起讲限时方法和基础薄弱时的顺序。约 32:00 回到似然函数的书写。</p><a class="source" href="ch7.html#class37">打开第 7 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>第 0 章补复习安排。7.2 先独立写单次密度、全样本乘积和参数范围，才允许点开求导。</p>
+ <details><summary>自测　X 来自 U(0,θ)，样本值为正，为什么不能只对 θ 的负 n 次幂求导找零点？</summary><p>还要有样本可取的约束。用包含右端点的常规密度版本时，θ≥最大观测值，在该区间似然递减，最大值在左边界。若用严格开端点版本，边界需说明按上确界约定处理。</p></details></section><section id="l38" data-ch="7" data-cat="补专题">
+ <div class="meta"><b>第 38 节</b><span>12/21　周一第 4 节</span><span class="time">30:40</span><em>补专题</em></div>
+ <h3>无偏、有效之外，老师还讲了相合性</h3><p>约 08:00 列出三项评选标准，约 33:00 要求能解释依概率收敛，随后联系第五章的大数定律。</p><a class="source" href="ch7.html#class38">打开第 7 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>在 7.3 增加相合性，回链 5.2。无偏看固定样本量的期望，有效性在同样无偏的前提下比较方差，相合看样本量增大后的概率。</p>
+ <details><summary>自测　独立同分布样本均值为 μ，方差为正且有限。用第一个观测值估计 μ，无偏吗？相合吗？</summary><p>E(X₁)=μ，故无偏。增加样本量时它始终只用第一个数，分布不会集中。存在 ε&gt;0 使 P{∣X₁−μ∣≥ε}&gt;0 且不随 n 变，故不相合。样本均值则既无偏又相合。</p></details></section><section id="l39" data-ch="7" data-cat="保留并练">
+ <div class="meta"><b>第 39 节</b><span>12/21　周一第 5 节</span><span class="time">39:40</span><em>保留并练</em></div>
+ <h3>方差区间的两个分位数为什么换了位置</h3><p>老师分别写出两端尾概率，约 44:00 用 0.025 和 0.975 讲查表。45:00 明确说两个正态总体本次是否考还不确定。</p><a class="source" href="ch7.html#class39">打开第 7 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>保留 7.5 的推导。让学生先用普通数字验证倒数改序，再做 95% 区间。双总体可加一页备查。</p>
+ <details><summary>自测　若 3≤12/σ²≤8 且 σ² 为正，怎样解？</summary><p>先取倒数得 1/8≤σ²/12≤1/3，故 1.5≤σ²≤4。较大的卡方分位数在下限的分母。</p></details></section><section id="l40" data-ch="7" data-cat="补专题">
+ <div class="meta"><b>第 40 节</b><span>12/28　周一第 3 节</span><span class="time">27:20</span><em>补专题</em></div>
+ <h3>两个独立总体的方差比用 F</h3><p>老师先讲两个正态总体的均值差，继而以两组样本方差构造 F 变量。约 06:20 说明建议通过模拟卷比较题型和难度。</p><a class="source" href="ch7.html#class40">打开第 7 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>在单总体方差区间之后放两样本选读。第一组写在分子，自由度也按同一顺序。再复习 6.3 的倒数性质。</p>
+ <details><summary>自测　样本量分别为 8、12，样本来自相互独立的正态总体。估计 σ₁²/σ₂² 时，枢轴量是什么？</summary><p>令 R=S₁²/S₂²，θ=σ₁²/σ₂²。则 R/θ 服从 F(7,11)。左侧分位数记为 qₚ，95% 等尾置信区间为 [R/q₀.₉₇₅,R/q₀.₀₂₅]。</p></details></section><section id="l41" data-ch="8" data-cat="补推导">
+ <div class="meta"><b>第 41 节</b><span>12/28　周一第 4 节</span><span class="time">38:20</span><em>补推导</em></div>
+ <h3>单侧拒绝域为什么可以用边界求</h3><p>老师反复解释要在原假设为真的条件下控制错拒概率，约 40:00 在分子中加减真实均值。</p><a class="source" href="ch8.html#class41">打开第 8 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>在 8.2 与 8.3 之间补一段右侧检验的边界论证，让学生先写备择方向再定位拒绝域。</p>
+ <details><summary>自测　正态总体方差已知，H₀ 为 μ≤μ₀，H₁ 为 μ&gt;μ₀。为什么按 μ₀ 计算临界值？</summary><p>统计量 U=(X̄−μ₀)/(σ/√n) 等于标准正态变量加 (μ−μ₀)/(σ/√n)。在原假设下平移量非正，右尾最大出现在 μ=μ₀。取 u₁₋α 作临界值就能将错拒概率控制在 α 以内。</p></details></section><section id="l42" data-ch="8" data-cat="保留并练">
+ <div class="meta"><b>第 42 节</b><span>12/28　周一第 5 节</span><span class="time">28:20</span><em>保留并练</em></div>
+ <h3>从备择方向、自由度定位卷首给的数</h3><p>老师在右侧 t 检验中提醒 n=10 要找 t 的左侧 0.95 分位数、自由度 9，并将观测值与 1.8331 比较。约 41:00 又讲到卡方双侧拒绝域。</p><a class="source" href="ch8.html#class42">打开第 8 章对应例题与自测 →</a>
+ <p class="change"><strong>原版对照　</strong>把卷首“待查数据”遮住再做。先写目标分布、自由度、左侧概率，最后对照卷首找数。加一道把右侧改成左侧的变式。</p>
+ <details><summary>自测　右侧 t 检验的观测值为 3.2973，临界值为 1.8331，怎样结论？若是左侧呢？</summary><p>右侧时 3.2973&gt;1.8331，拒绝 H₀。改为同显著性水平的左侧检验，临界值是 −1.8331，观测值不在拒绝域，不拒绝 H₀。不要把单侧统计量一律取绝对值。</p></details></section><footer>核对底本为《概率论与数理统计 B》练习卷导学版，课程回放对照底本为 70d0ac4。章节号依讲义，节次依点播平台。语音由本地模型按时间段转写，结合重点片段的原声、画面及数学核算整理。口语与符号均做了规范化处理，不作逐字引文。课堂强调程度不能单独确定考试范围。</footer></main>
+
+<script>
+const el=s=>document.querySelector(s),a=[...document.querySelectorAll('section')],q=el('#q'),u=el('#unit'),k=el('#kind');
+function filter(){let n=0;for(const x of a){x.hidden=!!((u.value&&u.value!==x.dataset.ch)||(k.value&&k.value!==x.dataset.cat)||!x.textContent.toLowerCase().includes(q.value.trim().toLowerCase()));if(!x.hidden)n++}el('#count').textContent=n+' / '+a.length+' 节'}
+function reset(){q.value=u.value=k.value='';filter()}
+el('nav button').onclick=reset;document.querySelectorAll('a[href^="#l"]').forEach(a=>a.onclick=reset);
+q.oninput=u.onchange=k.onchange=filter;filter()
+</script></html>

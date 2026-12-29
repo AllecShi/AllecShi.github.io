@@ -182,3 +182,35 @@ document.querySelectorAll('.hwcheck').forEach(f=>{
  input.oninput=()=>{out.textContent=''}
 })
 })()
+
+// 课堂图解。几何计算使用原始数值，只在输出时取舍小数。
+;(() => {
+  const fmt = n => Number(n.toFixed(4))
+  const graphs = {
+    meet(draw, minutes) {
+      const s = 3 * minutes
+      draw('.meeting-band').setAttribute('d', 'M26 192H'+(26+s)+'L206 '+(12+s)+'V12H'+(206-s)+'L26 '+(192-s)+'Z')
+      return '等待 '+minutes+' 分钟，角的直角边为 '+(60-minutes)+' 分钟，见面概率为 '+fmt(1-(1-minutes/60)**2)
+    },
+    cut(draw, value) {
+      const x = 30 + 183*value/100, y = 185 - 168*value/100
+      draw('.vs').setAttribute('d','M'+x+' 185V'+y)
+      draw('.hs').setAttribute('d','M'+x+' '+y+'H213')
+      const s = value/100
+      return '固定 x = '+s+' 时，y 从 0 到 '+s+'。固定 y = '+s+' 时，x 从 '+s+' 到 1。'+((value===0||value===100)?'端点只展示边界极限。':'')
+    },
+    sum(draw, value) {
+      const z = value/100, lo = Math.max(0,z-1), hi = Math.min(z,1)
+      draw('.diag').setAttribute('d','M'+(21+152*lo)+' '+(166-152*hi)+'L'+(21+152*hi)+' '+(166-152*lo))
+      draw('.pick').setAttribute('cx',212+66*z)
+      draw('.pick').setAttribute('cy',166-142*(hi-lo))
+      return 'z = '+z+'，积分下限 '+fmt(lo)+'，上限 '+fmt(hi)+'，密度为 '+fmt(hi-lo)
+    }
+  }
+  document.querySelectorAll('.pdraw input[data-graph]').forEach(input => {
+    const fig = input.closest('figure'), draw = s => fig.querySelector(s)
+    function render() { draw('output').textContent = graphs[input.dataset.graph](draw,Number(input.value)) }
+    input.addEventListener('input',render)
+    render()
+  })
+})()
