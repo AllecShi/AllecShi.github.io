@@ -36,3 +36,34 @@
 .lab:target,.roll:has(:target),details[id^=hw7]:target{outline:2px solid var(--accent);outline-offset:4px;border-radius:10px}
 .arr-ink{stroke:var(--ink);stroke-width:1.45;fill:none}
 @media(max-width:670px){.classFront{grid-template-columns:1fr;gap:5px;padding:15px}.quick{grid-template-columns:repeat(2,minmax(0,1fr))}.quick a{font-size:13px;padding:7px 5px;text-align:center}.again,.myth{padding:10px 11px}}
+
+
+
+.outlineHead{margin:15px 0}
+.outlineHead b{color:var(--accent);font-size:1.12em}
+.examMap{display:grid;grid-template-columns:max-content minmax(0,1fr);border-top:2px solid var(--accent);margin:16px 0;align-items:stretch}
+.examMap>a,.examMap>div{padding:13px 10px;border-bottom:1px solid var(--line);font-size:.94em;line-height:1.85}
+.examMap>a{font-weight:700;color:var(--accent);background:var(--accent-soft);text-decoration:none}
+.examMap>a:hover{ text-decoration:underline}
+.examMap>div a{white-space:normal}
+.learn-home .lead>a{white-space:nowrap;display:inline-block}
+.paperJump,.paperTools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.paperJump a,.paperTools a{background:var(--surface);border-radius:6px;padding:6px 11px;font-size:14px;font-weight:700;text-decoration:none;border:1px solid var(--line)}
+.paperTools{position:sticky;top:0;z-index:4;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.paperTools a{font:600 14px var(--f-mono);padding:6px 9px}
+.paperTools a[data-rate=yes],.paperJump a:first-child{color:var(--surface);background:var(--accent)}
+.paperTools a[data-rate=redo]{color:var(--amber);background:var(--warn-soft);border-color:var(--amber)}
+.paperTools a:hover,.paperJump a:hover{border-color:var(--accent)}
+#paperTally{font-size:13px;color:var(--ink2);margin-left:auto}
+.exh select{font:14px var(--f-body);color:var(--ink);margin-left:auto;border-radius:6px;border:1px solid var(--line);padding:5px;background:var(--surface)}
+#talks,#outline{scroll-margin-top:78px}
+.lab[id^=paper]{scroll-margin-top:92px}
+@media(max-width:700px){
+ .examMap{display:block}
+ .examMap>a,.examMap>div{display:block;padding:8px 10px}
+ .paperTools{top:43px;gap:4px;padding:6px 0}
+ .paperTools a{padding:4px 6px;font-size:13px}
+ #paperTally{flex-basis:68%;margin-left:0;margin-right:auto}
+ .lab[id^=paper]{scroll-margin-top:145px}
+}
+@media print{.paperTools,.exh select,#training,.paperJump{display:none}}

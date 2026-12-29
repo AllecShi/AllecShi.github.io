@@ -71,7 +71,8 @@ var SITES = [
     desc: '从第 0 章的读图、期末提示和闭卷练习开始，串起十章电路图、推导和作业例题。39 节课堂笔记可按日期、题号或知识点查找。',
     chapters: [
       {label: '第 0 章', title: '读图、列式与期末练习', file: 'ch0.html'},
-      {label: '期末提示', title: '老师的期末提示', file: 'ch0.html#exam'},
+      {label: '期末提示', title: '八题分布与课堂提示', file: 'ch0.html#exam'},
+      {label: '限时练习', title: '八道大题与逐步图解', file: 'ch0.html#drill'},
       {label: '回放笔记', title: '39 节课堂对照', file: 'replay.html'},
       {label: '第 1 章', title: '半导体二极管及其基本应用电路', file: 'ch1.html'},
       {label: '第 2 章', title: '双极结型晶体管及其放大电路',   file: 'ch2.html'},

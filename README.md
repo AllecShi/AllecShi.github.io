@@ -71,7 +71,8 @@
 | 章节 | 页面 |
 |---|---|
 | 第 0 章 | [读图、列式与期末练习](https://allecshi.github.io/previews/analog/ch0.html) |
-| 期末提示 | [老师的期末提示](https://allecshi.github.io/previews/analog/ch0.html#exam) |
+| 期末提示 | [八题分布与课堂提示](https://allecshi.github.io/previews/analog/ch0.html#exam) |
+| 限时练习 | [八道大题与逐步图解](https://allecshi.github.io/previews/analog/ch0.html#drill) |
 | 回放笔记 | [39 节课堂对照](https://allecshi.github.io/previews/analog/replay.html) |
 | 第 1 章 | [半导体二极管及其基本应用电路](https://allecshi.github.io/previews/analog/ch1.html) |
 | 第 2 章 | [双极结型晶体管及其放大电路](https://allecshi.github.io/previews/analog/ch2.html) |
@@ -135,7 +136,7 @@
 | 试卷 5 | [2025–26 第一学期 B 卷](https://allecshi.github.io/previews/probability/exam5.html) |
 
 ## 维护方式
-- 模拟电子技术基础的公开预览位于 previews/analog/。只同步讲义页面、配套脚本和样式、公式字体及正文引用的课件图。原始课件、录音录像、原始转写和播放地址不在预览范围内。
+- 模拟电子技术基础的公开预览位于 previews/analog/。只同步讲义页面、配套脚本和样式、公式字体及正文引用的课件图。原始课件、录音录像、原始转写和播放地址不在预览范围内。旧路径 analog/ 只作跳转，保留章节和小节锚点。
 - 概率论与数理统计 B 的在线预览位于 previews/probability/。更新时仅同步发布版首页、登记表中列出的 HTML 页面及其依赖的脚本、样式和公式字体。保留原仓库的访问设置，勿加入原始教材、试卷或答案文件。
 
 - 讲义登记表是 `sites.js`，网页 `index.html` 和本 README 都从它读取。
