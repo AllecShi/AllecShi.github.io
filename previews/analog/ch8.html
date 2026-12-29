@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第8章 功率放大电路 · 模电讲义</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css?v=20261222g">
+<link rel="stylesheet" href="assets/study.css?v=20261221b">
+<link rel="stylesheet" href="assets/class.css?v=20261229d">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="本章目录"></nav>
+<article>
+<div class="eyebrow">第 8 章 · 课件 23 页</div>
+<h1>功率放大电路</h1>
+<p class="lead">让 \(8\,\Omega\) 的扬声器得到 \(9\,\mathrm W\) 的正弦功率，需要多大的电压和电流？从 \(P_o=U_o^2/R_L\) 算出有效值 \(U_o=\sqrt{9\times8}\approx8.49\,\mathrm V\)，峰值 \(U_{om}=\sqrt2\,U_o=12\,\mathrm V\)，电流峰值达到 \(12/8=1.5\,\mathrm A\)。前级提供电压信号，末级功率管从电源取出这股电流，送到负载。<a class="src" data-s="1"></a></p>
+
+<h2 id="req"><span class="n">8.1</span>功放的特点与分析方法</h2>
+<p>沿电流路径分析功放，先找负载电流从哪里来，再算一个周期内电源、负载和管子各承担多少功率。电压或电流大到让管子进入饱和或截止，波形就会削顶。此时用负载线找极限，用实际波形算平均功率。<a class="src" data-s="2"></a> <a class="src" data-s="3"></a> <a class="src" data-s="4"></a></p>
+<div class="tbl"><table>
+<thead><tr><th>量</th><th>从电路求值</th></tr></thead>
+<tbody>
+<tr><td>输出功率 \(P_o\)</td><td>负载瞬时功率 \(u_o i_L\) 的周期平均值。纯电阻上为 \(U_o^2/R_L\)，\(U_o\) 是有效值。</td></tr>
+<tr><td>电源功率 \(P_V\)</td><td>把各路电源电压的大小乘以各自的平均供电电流，再相加。</td></tr>
+<tr><td>管耗 \(P_{T1}\)</td><td>取一只管子两端的压降乘以流过它的电流，再求周期平均。两管总管耗记为 \(P_T\)。</td></tr>
+<tr><td>效率 \(\eta\)</td><td>\(P_o/P_V\)。电源给出 \(10\,\mathrm W\)，负载得到 \(7\,\mathrm W\)，则效率为 70%，其余 \(3\,\mathrm W\) 在电路中转化为热。</td></tr>
+</tbody></table></div>
+
+<h2 id="class"><span class="n">8.1</span>工作方式：甲类、乙类、甲乙类</h2>
+<p>把输入信号置零，集电极电流就是静态电流 \(I_{CQ}\)。再加上正弦信号，沿一个周期看<b>单只管子</b>的集电极电流 \(i_C\) 有多长时间大于零，这段时间对应的相位角叫导通角。<a class="src" data-s="5"></a> <a class="src" data-s="6"></a></p>
+<div class="panel fig"><svg id="cls3" class="power wide" viewBox="0 0 458 352" role="img" aria-label="甲类、甲乙类与乙类的单管电流及导通角"></svg>
+<div class="cap">三行对应同一个周期。甲类的电流谷底仍高于零。甲乙类在负半周中间截止一段。乙类在整个负半周截止，静态电流为零。</div></div>
+<p>甲类靠持续的偏置电流保持整周期导通。乙类用两只互补管各承担半个周期，静态功耗很小。甲乙类给两管保留少量静态电流，让交接时有一段共同导通的时间。</p>
+
+<h2 id="classA"><span class="n">8.1</span>甲类功放：射极输出器</h2>
+<p>第 2 章的<a href="ch2.html#todo">射极跟随器</a>从基极输入、发射极输出。这里在发射极 E 下方接一个恒流源，始终向下抽取 \(I_{\rm BIAS}\)。集电极接正电源，负载 \(R_L\) 接在 E 和地之间。<a class="src" data-s="7"></a></p>
+<div class="panel fig"><svg id="aCir" class="power wide" viewBox="0 0 444 315" role="img" aria-label="甲类射极输出器，发射极电流在 E 点分给恒流源和负载"></svg>
+<div class="cap">输入 \(u_I=0.6\,\mathrm V+u_i\) 含直流偏置。取 \(U_{BE}\approx0.6\,\mathrm V\)，有 \(u_o=u_I-U_{BE}\approx u_i\)。输出电压跟随输入，基极只需提供 \(i_B=i_E/(1+\beta)\) 的电流。</div></div>
+<h3>从 E 点求正负两侧的摆幅</h3>
+<p>按图中箭头列电流方程。正半周，发射极要同时给恒流源和负载供电。负半周，电流从地经 \(R_L\) 流回 E，\(i_L\) 为负。</p>
+\[i_E=I_{\rm BIAS}+i_L=I_{\rm BIAS}+\frac{u_o}{R_L}\]
+<div class="step swing-step"><b>① 正峰</b><div>管压降 \(u_{CE}=V_{CC}-u_o\)。降到饱和压降 \(U_{CES}\) 时，\(u_{o,\max}=V_{CC}-U_{CES}\)。</div></div>
+<div class="step swing-step"><b>② 负峰</b><div>当管子刚好截止，\(i_E=0\)。恒流源的电流全部由负载支路提供，\(0=I_{\rm BIAS}+u_{o,\min}/R_L\)，所以 \(u_{o,\min}=-I_{\rm BIAS}R_L\)。</div></div>
+<p>正弦波上下摆幅相同，取两边余量中较小的一个。使两边恰好相等，便能用最小的偏置电流获得最大对称摆幅。</p>
+\[\begin{aligned}
+ U_{om,\max}&=\min(V_{CC}-U_{CES},\,I_{\rm BIAS}R_L),\\
+ I_{\rm BIAS}&=\frac{V_{CC}-U_{CES}}{R_L}\quad\text{（两侧等幅时）}.
+\end{aligned}\]
+<h3>从各支路的平均电流算供电功率</h3>
+<p>正弦输出的平均值为零，所以 \(\overline{i_L}=0\)。忽略基极电流，正电源的平均电流 \(\overline{i_C}\approx\overline{i_E}=I_{\rm BIAS}\)。负电源支路的电流始终为 \(I_{\rm BIAS}\)。用正数 \(V_{EE}\) 表示负电源电压的大小，两路供电功率相加得 <a class="src" data-s="8"></a></p>
+\[P_V=(V_{CC}+V_{EE})I_{\rm BIAS}.\]
+<div class="ex"><div class="exh"><span class="tag">例 8.1</span>射极输出器的效率</div>
+<p>正负电源为 \(\pm15\,\mathrm V\)，\(R_L=8\,\Omega\)，\(U_{CES}=0.2\,\mathrm V\)。恒流源在负峰时仍能维持设定电流。求两侧等幅时的偏置电流、最大输出功率和效率。</p>
+<div class="fig"><svg id="aCirN" class="power wide" viewBox="0 0 444 315" role="img" aria-label="正负十五伏，八欧负载，偏置电流 1.85 安的甲类电路"></svg></div>
+<div class="reveal">
+<div class="rs"><b>定峰值。</b> 正峰为 \(15-0.2=14.8\,\mathrm V\)。负峰要到 \(-14.8\,\mathrm V\)，须有 \(I_{\rm BIAS}=14.8/8=1.85\,\mathrm A\)。</div>
+<div class="rs"><b>看两个极值。</b> \(i_L\) 在 \(\pm1.85\,\mathrm A\) 之间变化，\(i_C\approx1.85\,\mathrm A+i_L\)，于是 \(i_{C,\max}=3.70\,\mathrm A\)，负峰时 \(i_C\) 刚好降到零。
+<div class="fig"><svg id="aWave" class="power wide" viewBox="0 0 462 301" role="img" aria-label="甲类输出电压与同相的集电极电流，虚线为平均值"></svg></div></div>
+<div class="rs"><b>求负载功率。</b> \(U_o=14.8/\sqrt2\,\mathrm V\)，故 \(P_{om}=U_o^2/R_L=14.8^2/(2\times8)=13.69\,\mathrm W\)。</div>
+<div class="rs"><b>算效率。</b> 每路平均供电 \(15\times1.85=27.75\,\mathrm W\)，两路共 \(55.50\,\mathrm W\)，所以 \(\eta=13.69/55.50\approx24.7\%\)。</div>
+</div></div>
+<p>把饱和压降取零，两路等幅电源下 \(I_{\rm BIAS}=V_{CC}/R_L\)。将它代入供电功率，就能看出 25% 的来源。</p>
+\[\eta_{\max}=\frac{V_{CC}^2/(2R_L)}{2V_{CC}(V_{CC}/R_L)}=\frac14.\]
+<p>即使把输入信号撤掉，例 8.1 的两路电源仍提供 \(55.50\,\mathrm W\)。乙类电路用第二只管子承担负半周，可以省去这股持续的偏置电流。</p>
+
+<h2 id="ocl"><span class="n">8.2</span>乙类双电源互补对称电路（OCL）</h2>
+<p>上管 \(T_1\) 是 NPN 管，下管 \(T_2\) 是 PNP 管。基极接同一个输入，两管发射极在 O 点相连，直接驱动负载。输出端省去了耦合电容，这就是 OCL。先忽略发射结开启压降，观察两管怎样轮流供电。<a class="src" data-s="9"></a></p>
+<div class="tabs"><div class="tabbar"><button>静态</button><button>正半周</button><button>负半周</button></div>
+<div class="tab"><div class="panel fig"><svg id="oclQ" class="power wide" viewBox="0 0 450 377" role="img" aria-label="双电源乙类电路静态时两管截止"></svg>
+<div class="cap">输入为零，两只管子都截止。负载电流为零，故 O 点电位为零。按集电极电位减发射极电位，\(U_{CE1Q}=V_{CC}-0\)，\(U_{CE2Q}=-V_{CC}-0\)。<a class="src" data-s="10"></a></div></div></div>
+<div class="tab"><div class="panel fig"><svg id="oclP" class="power wide" viewBox="0 0 450 377" role="img" aria-label="正半周电流从正电源经上管和负载到地"></svg>
+<div class="cap">正半周 \(T_1\) 导通。电流从正电源经 \(T_1\)、O、\(R_L\) 流向地。取 \(u_o=+4\,\mathrm V\)，\(R_L=8\,\Omega\)，则 \(i_L=+0.5\,\mathrm A\)，\(i_{C1}\approx0.5\,\mathrm A\)。</div></div></div>
+<div class="tab"><div class="panel fig"><svg id="oclN" class="power wide" viewBox="0 0 450 377" role="img" aria-label="负半周电流从地经负载和下管流入负电源"></svg>
+<div class="cap">负半周 \(T_2\) 导通。\(i_L\) 的参考箭头仍向下，实际电流从地向上流过 \(R_L\)，再经 O、\(T_2\) 流向负电源。取 \(u_o=-4\,\mathrm V\)，\(R_L=8\,\Omega\)，则 \(i_L=-4/8=-0.5\,\mathrm A\)，\(i_{C2}\approx+0.5\,\mathrm A\)。<a class="src" data-s="11"></a></div></div></div></div>
+<h3>在 O 点把两路半波合起来</h3>
+<p>红箭头给出电流正方向。上管发射极电流流入 O，下管发射极电流和负载电流都取流出 O 为正。由节点电流定律，\(i_{E1}=i_{E2}+i_L\)。忽略两管基极电流，得到</p>
+\[i_L\approx i_{C1}-i_{C2},\qquad u_o=i_LR_L.\]
+<div class="panel fig"><svg id="oclWave" class="power wide" viewBox="0 0 462 422" role="img" aria-label="一个周期内负载正弦电流和上下管的两条半波电流"></svg>
+<div class="cap">取 \(U_{om}=8\,\mathrm V\)，\(R_L=8\,\Omega\)，电流峰值为 \(1\,\mathrm A\)。沿竖线读同一时刻。相位 \(\pi/2\) 时 \(i_L=(1-0)\,\mathrm A=1\,\mathrm A\)，相位 \(3\pi/2\) 时 \(i_L=(0-1)\,\mathrm A=-1\,\mathrm A\)。</div></div>
+<h3>用负载线求最大输出峰值 <a class="src" data-s="12"></a></h3>
+<p>正半周沿正电源、上管、负载走一圈，电源电压分给管子和负载，\(V_{CC}=u_{CE1}+i_{C1}R_L\)。解出纵坐标 \(i_{C1}\) 就能画线。</p>
+\[i_{C1}=\frac{V_{CC}}{R_L}-\frac{u_{CE1}}{R_L}\]
+<div class="panel fig"><svg id="oclLL" class="power wide" viewBox="0 0 472 332" role="img" aria-label="负载线截距、静态点 Q、饱和边界 A 和最大摆幅"></svg>
+<div class="cap">横轴截距为 \(V_{CC}\)，纵轴截距为 \(V_{CC}/R_L\)。沿负载线从 Q 向左上方移动，管压降减小，负载电压增大。到 A 点，管压降只剩 \(U_{CES}\)，下方双箭头就是负载可用的峰值。</div></div>
+\[U_{om,\max}=V_{CC}-U_{CES}\]
+<p>下管在负半周给出大小相同的负峰。例如电源为 \(\pm12\,\mathrm V\)，\(U_{CES}=1\,\mathrm V\)，则输出范围为 \(-11\sim+11\,\mathrm V\)，接 \(8\,\Omega\) 时电流峰值为 \(11/8=1.375\,\mathrm A\)。</p>
+
+<h2 id="calc"><span class="n">8.2</span>输出功率、管耗与效率</h2>
+<p>设 \(u_o=U_{om}\sin\theta\)，\(\theta=\omega t\)。下标 \(m\) 表示峰值，\(U_o=U_{om}/\sqrt2\) 表示有效值，\(P_{om}\) 表示最大不失真输出功率。上图的负载电流是完整正弦波，每管电流只有半波。求平均时分母都要用一个完整周期。</p>
+\[\overline{x}=\frac1T\int_0^T x(t)\,\mathrm dt
+=\frac1{2\pi}\int_0^{2\pi}x(\theta)\,\mathrm d\theta\]
+<p>换元时 \(T=2\pi/\omega\)，\(\mathrm dt=\mathrm d\theta/\omega\)，分子和分母中的 \(1/\omega\) 相消。</p>
+<h3>① 负载用有效值算功率 <a class="src" data-s="13"></a></h3>
+<p>\(p_o=u_o i_L=u_o^2/R_L\)。负半周电压、电流同时为负，乘积仍为正。由 \(\sin^2\theta=(1-\cos2\theta)/2\)，一周期内 \(\sin^2\theta\) 的平均值为 \(1/2\)。</p>
+\[\begin{aligned}
+ P_o&=\frac{U_{om}^2}{R_L}\,\overline{\sin^2\theta}
+      =\frac{U_{om}^2}{2R_L}=\frac{U_o^2}{R_L},\\
+ P_{om}&=\frac{(V_{CC}-U_{CES})^2}{2R_L}.
+\end{aligned}\]
+<h3>② 电源用平均电流算功率 <a class="src" data-s="16"></a></h3>
+<p>正电源只在 \(0\lt\theta\lt\pi\) 供电，后半周电流为零。把半个正弦波的面积平摊到 \(2\pi\)，得到</p>
+\[\begin{aligned}
+ \overline{i_{C1}}&=\frac1{2\pi}\int_0^\pi\frac{U_{om}}{R_L}\sin\theta\,\mathrm d\theta\\
+ &=\frac{U_{om}}{2\pi R_L}[-\cos\theta]_0^\pi
+ =\frac{U_{om}}{\pi R_L}.
+\end{aligned}\]
+<p>负电源在后半周供给相同的能量。两路各乘 \(V_{CC}\)，相加得到</p>
+\[P_V=2V_{CC}\overline{i_{C1}}=\frac{2V_{CC}U_{om}}{\pi R_L}.\]
+<h3>③ 单管管耗与两管总管耗 <a class="src" data-s="14"></a></h3>
+<p>扣除负载得到的功率，余下的由两管平分。于是</p>
+\[\begin{aligned}
+ P_T&=P_V-P_o,\\
+ P_{T1}=P_{T2}&=\frac{P_T}{2}
+ =\frac{V_{CC}U_{om}}{\pi R_L}-\frac{U_{om}^2}{4R_L}.
+\end{aligned}\]
+<p><b>从上管本身核对。</b> 正半周 \(u_{CE1}=V_{CC}-u_o\)，\(i_{C1}\approx u_o/R_L\)。负半周上管截止。记 \(J_1=\int_0^\pi\sin\theta\,\mathrm d\theta=2\)，用降幂公式算第二个积分。</p>
+\[J_2=\int_0^\pi\sin^2\theta\,\mathrm d\theta
+=\left[\frac\theta2-\frac{\sin2\theta}4\right]_0^\pi=\frac\pi2.\]
+\[\begin{aligned}
+P_{T1}&=\frac{1}{2\pi}\int_0^\pi u_{CE1}i_{C1}\,\mathrm d\theta\\
+ &=\frac{1}{2\pi R_L}\int_0^\pi(V_{CC}-u_o)u_o\,\mathrm d\theta\\
+ &=\frac{V_{CC}U_{om}J_1-U_{om}^2J_2}{2\pi R_L}\\
+ &=\frac{V_{CC}U_{om}}{\pi R_L}-\frac{U_{om}^2}{4R_L}.
+\end{aligned}\]
+<h3>④ 效率随输出幅度增大</h3>
+\[\eta=\frac{P_o}{P_V}=\frac{U_{om}^2}{2R_L}\cdot
+\frac{\pi R_L}{2V_{CC}U_{om}}=\frac\pi4\frac{U_{om}}{V_{CC}}\]
+<p>当 \(U_{om}=V_{CC}-U_{CES}\) 时效率最高。忽略饱和压降，最高效率为 \(\pi/4\approx78.5\%\)。输出峰值减半，负载功率降为四分之一，电源功率降为一半，效率也就减半。</p>
+<h3>⑤ 求每只管子最热时的输出幅度 <a class="src" data-s="15"></a></h3>
+<p>在小信号端，管压降大、电流小。接近满幅时，电流增大，管压降却变小。把单管管耗看成 \(U_{om}\) 的二次函数，求出两者乘积的周期平均值在哪一点最大。</p>
+\[\begin{aligned}
+ \frac{\mathrm dP_{T1}}{\mathrm dU_{om}}
+ &=\frac1{R_L}\left(\frac{V_{CC}}\pi-\frac{U_{om}}2\right),\\
+ \frac{\mathrm d^2P_{T1}}{\mathrm dU_{om}^2}&=-\frac1{2R_L}\lt0.
+\end{aligned}\]
+<p>导数从正变负，令一阶导数为零，得到 \(U_{om}=2V_{CC}/\pi\approx0.637V_{CC}\)。把它代回单管管耗式，得</p>
+\[\begin{aligned}
+ P_{T1m}&=\frac1{R_L}\left(\frac{2V_{CC}^2}{\pi^2}-\frac{4V_{CC}^2}{4\pi^2}\right)\\
+ &=\frac{V_{CC}^2}{\pi^2R_L}.
+\end{aligned}\]
+<p>忽略饱和压降，\(P_{om}=V_{CC}^2/(2R_L)\)，所以 \(P_{T1m}/P_{om}=2/\pi^2\approx0.203\)。这里的 \(0.203\) 对应一只管子。</p>
+<div class="panel power-demo">
+<div class="ctl"><label for="uom">输出峰值 \(U_{om}\)</label><input type="range" id="uom" min="0" max="12" step="0.01" value="7.64"><output id="ampValue" for="uom"></output></div>
+<div class="btns"><button type="button" data-amp="6">半幅</button><button type="button" data-amp="7.64">管耗最大</button><button type="button" data-amp="12">满幅</button></div>
+<svg id="pwrPlot" class="power wide" viewBox="0 0 460 324" role="img" aria-label="输出峰值从零到十二伏时，负载功率、电源功率与两管总管耗"></svg>
+<div id="pwrOut" aria-live="polite"><span>负载 \(P_o\)<b data-w></b></span><span>电源 \(P_V\)<b data-w></b></span><span>两管 \(P_T\)<b data-w></b></span><span>单管 \(P_{T1}\)<b data-w></b></span><span>效率 \(\eta\)<b data-w></b></span></div>
+<div class="cap">电源为 \(\pm12\,\mathrm V\)，负载为 \(8\,\Omega\)。移动竖线，对比红线和绿线之间的高度差与蓝线高度。这个差值最大时，两管合计消耗 \(3.65\,\mathrm W\)。</div></div>
+<h3>⑥ 从三个工作状态选择功率管 <a class="src" data-s="17"></a></h3>
+<p>输出到正峰时下管截止，下管集电极在 \(-V_{CC}\)，发射极在 \(+U_{om}\)。所以 \(|u_{CE2}|=V_{CC}+U_{om}\)，可接近 \(2V_{CC}\)。输出到负峰时，上管承担同样大小的电压。</p>
+<p>满幅时，导通管的峰值电流约为 \(V_{CC}/R_L\)。管耗则在约 \(0.637V_{CC}\) 处取最大值。分别用这三个极值核对击穿电压、允许电流和允许耗散功率。</p>
+<div class="ex"><div class="exh"><span class="tag">例 8.2</span>OCL 电路的指标与选管</div>
+<p>电源为 \(\pm12\,\mathrm V\)，\(R_L=8\,\Omega\)，忽略饱和压降。求满幅和半幅时的输出功率、电源功率与效率，再求每管最大管耗和选管条件。</p>
+<div class="fig"><svg id="pwrCases" class="power wide" viewBox="0 0 432 239" role="img" aria-label="输出峰值六伏、七点六四伏和十二伏时各项功率的分配"></svg>
+<div class="cap">左侧为输出峰值。每条的总长度表示电源功率，右侧是总数。蓝段在第二行最长。</div></div>
+<div class="reveal">
+<div class="rs"><b>满幅。</b> \(U_{om}=12\,\mathrm V\)。\(P_{om}=12^2/(2\times8)=9\,\mathrm W\)，\(P_V=2\times12^2/(8\pi)\approx11.46\,\mathrm W\)。效率 \(9/11.46\approx78.5\%\)，此时每管只耗散 \((11.46-9)/2=1.23\,\mathrm W\)。</div>
+<div class="rs"><b>半幅。</b> \(U_{om}=6\,\mathrm V\)。\(P_o=6^2/16=2.25\,\mathrm W\)，\(P_V=2\times12\times6/(8\pi)\approx5.73\,\mathrm W\)，\(\eta=2.25/5.73\approx39.3\%\)。</div>
+<div class="rs"><b>求最大管耗。</b> \(U_{om}=24/\pi\approx7.64\,\mathrm V\)，代入得 \(P_{T1m}=12^2/(8\pi^2)\approx1.824\,\mathrm W\)。此时 \(P_V=72/\pi^2\,\mathrm W\)，\(P_o=36/\pi^2\,\mathrm W\)，两者之差除以 2 正好是 \(18/\pi^2\,\mathrm W\)。</div>
+<div class="rs"><b>核对三个额定值。</b> 每管需满足 \(P_{CM}>18/\pi^2\,\mathrm W\)，\(|U_{(\mathrm{BR})CEO}|>2\times12=24\,\mathrm V\)，\(I_{CM}>12/8=1.5\,\mathrm A\)。</div>
+</div></div>
+<p>OCL 直接驱动负载，低频响应好，需要正、负两路电源。若把 \(8\,\Omega\) 换成 \(4\,\Omega\)，保持 \(12\,\mathrm V\) 峰值，电流就从 \(1.5\,\mathrm A\) 增至 \(3\,\mathrm A\)，要重新核对管子和电源能否供给这股电流。<a class="src" data-s="18"></a></p>
+
+<h2 id="heat"><span class="n">8.2+</span>满幅与最热是同一个工作点吗</h2>
+<div class="ex lab" id="realOCL"><div class="exh"><span class="tag">课堂变式</span>饱和压降给了 0.3 V，效率还能写 78.5% 吗 <a class="when" href="replay.html#r38">回放 38</a> <a class="when" href="replay.html#r39">回放 39</a></div>
+<p>沿用例 8.2 互补乙类 OCL 电路，电源 \(\pm12\,\mathrm V\)，\(R_L=8\,\Omega\)。只改变一项，两管饱和压降的绝对值均为 0.3 V。忽略交越失真和基极电流，求最大不失真正弦输出功率、相应效率与单管最大管耗。</p>
+<div class="panel fig"><svg id="pwrReal" data-lesson="pwrReal" class="wide" viewBox="0 0 602 254" role="img" aria-label="双电源乙类功放与单管耗散曲线"></svg><div class="cap">左图两管轮流向负载供电。右图横轴是输出峰值，纵轴是上管在一整个周期中的平均管耗。两处圆点对应最热和满幅。</div></div>
+<div class="reveal"><div class="rs"><b>定摆幅。</b>正峰时 \(12=u_{CE1}+u_o\)，负峰同理，所以上限是 \(U_m=12-0.3=11.7\,\mathrm V\)。正弦有效值是 \(11.7/\sqrt2\)。\(P_{om}=11.7^2/(2\times8)=8.56\,\mathrm W\)。</div>
+<div class="rs"><b>算电源功率。</b>每个电源只供半周，按整周期平均电流是 \(I_m/\pi\)。两路相加 \(P_V=2V_{CC}U_m/(\pi R_L)=11.17\,\mathrm W\)。此处的电源仍是 12 V，计算 \(\eta=P_o/P_V=(\pi/4)(11.7/12)=76.6\%\)。</div>
+<div class="rs"><b>用守恒检查。</b>每管满幅平均管耗为 \((11.173-8.556)/2=1.31\,\mathrm W\)。如果写成 2.62 W，算到的是两只管的总和。</div>
+<div class="rs"><b>寻找最热点。</b>在任意峰值 \(U\) 下，单管 \(P_T=(P_V-P_o)/2=V_{CC}U/(\pi R_L)-U^2/(4R_L)\)。令导数 \(V_{CC}/(\pi R_L)-U/(2R_L)=0\)，得 \(U=2V_{CC}/\pi=7.64\,\mathrm V\)。它小于 11.7 V，确实能达到，\(P_{T,\max}=V_{CC}^2/(\pi^2 R_L)=1.82\,\mathrm W\)。若峰值上限比这个驻点还低，就在可达区间的右端取最大值。</div>
+</div></div>
+<h3>从老师的换元步骤再推一遍 <a class="when" href="replay.html#r39">回放 39</a></h3>
+<p>上管导通时 \(u_{CE1}=V_{CC}-U\sin\omega t\)，\(i_{C1}=(U/R_L)\sin\omega t\)。下半周上管电流为零。做整周期平均，分母仍取 \(T\)，积分只需做到 \(T/2\)。令 \(x=\omega t\)，则 \(\mathrm dt=\mathrm dx/\omega\)，上限变成 \(\pi\)，且 \(\omega T=2\pi\)。</p>
+\[\begin{aligned}P_{T1}&=\frac1{2\pi R_L}\int_0^\pi (V_{CC}U\sin x-U^2\sin^2 x)\,\mathrm dx\\&=\frac{2V_{CC}U-(\pi/2)U^2}{2\pi R_L}.\end{aligned}\]
+<p>其中 \(\int_0^\pi\sin x\,\mathrm dx=2\)，\(\sin^2 x=(1-\cos2x)/2\) 在半周的积分为 \(\pi/2\)。结果应与功率守恒法相同。</p>
+<details class="again"><summary>再算一次　若换成单电源 12 V、静态中点 6 V 的理想对称 OTL，仍扣 0.3 V，求峰值与功率。</summary><div>中点到任一电源轨只剩 6 V，扣去饱和压降后是 5.7 V。中频忽略耦合电容压降，\(P_{om}=5.7^2/16\approx2.03\,\mathrm W\)。小心区分单电源总电压和双电源每侧电压。</div></details>
+
+<h2 id="otl"><span class="n">8.3</span>交越失真与甲乙类单电源互补电路（OTL）</h2>
+<h3>两只管子交接时的输出 <a class="src" data-s="19"></a></h3>
+<p>回到没有预偏置的 OCL 电路。把硅管导通压降取为 \(0.6\,\mathrm V\)。当两管都截止时，负载电流为零，O 点被 \(R_L\) 拉到地。输入要越过 \(+0.6\,\mathrm V\) 或 \(-0.6\,\mathrm V\) 才能让其中一管导通。</p>
+\[
+u_o\approx\begin{cases}
+ u_i-0.6\,\mathrm V & u_i>0.6\,\mathrm V,\\
+ 0 & |u_i|\le0.6\,\mathrm V,\\
+ u_i+0.6\,\mathrm V & u_i\lt-0.6\,\mathrm V.
+\end{cases}
+\]
+<div class="tabs"><div class="tabbar"><button>乙类 · 未加偏置</button><button>甲乙类 · 加偏置</button></div>
+<div class="tab"><div class="panel fig"><svg id="xover" class="power wide" viewBox="0 0 462 290" role="img" aria-label="输入为正弦波，输出过零时存在一段平台"></svg>
+<div class="cap">令 \(u_i=2\sin\theta\,\mathrm V\)。输入到 \(2\,\mathrm V\) 时输出只有 \(1.4\,\mathrm V\)。在 \(\pi\) 附近，两管都截止，输出短暂保持零，这段平台形成交越失真。</div></div></div>
+<div class="tab"><div class="panel fig"><svg id="xbias" class="power wide" viewBox="0 0 462 290" role="img" aria-label="理想预偏置补偿发射结压降，输出正弦波恢复"></svg>
+<div class="cap">让上管基极比输入高约 \(0.6\,\mathrm V\)，下管基极比输入低约 \(0.6\,\mathrm V\)。上管发射极电位约为 \((u_i+0.6)-0.6=u_i\)，下管则为 \((u_i-0.6)+0.6=u_i\)。图中画出两侧压降恰好抵消的情形。</div></div></div>
+</div>
+<p>在过零处给两管保留很小的静态电流，就能让导通时间略有重叠，减小交越失真。这是甲乙类偏置的作用。只用一路电源时，还需把输出的静态电位隔离在负载之外。</p>
+<h3>OTL 的两个调节量 <a class="src" data-s="20"></a> <a class="src" data-s="21"></a></h3>
+<div class="panel fig"><svg id="otlC" class="power wide" viewBox="0 0 456 424" role="img" aria-label="单电源 OTL，R3 调静态中点，R1 与两只二极管建立两基极间偏置"></svg>
+<div class="cap">从电源沿左侧支路向下读。\(R_3\) 接到 \(B_1\)，\(R_1\) 和两只二极管串在 \(B_1\) 与 \(B_2\) 之间，\(R_2\) 接地。两只管子的发射极在 A 点相连。\(C_L\) 左端接 A，右端接负载。</div></div>
+<p><b>调两基极的电位差。</b> 前面的波形用 \(0.6\,\mathrm V\) 估算刚开始导通的门槛。这里两管已有静态电流，每个发射结的正向压降按 \(0.7\,\mathrm V\) 估算。两基极之间要补足这两个压降。沿两条路径从 \(B_1\) 走到 \(B_2\)，有</p>
+\[\begin{aligned}
+U_{B_1B_2}&=U_{R_1}+U_{\mathrm{VD}1}+U_{\mathrm{VD}2}\\
+ &= (U_{B_1}-U_A)+(U_A-U_{B_2})\\
+ &=U_{BE1}+U_{EB2}\approx1.4\,\mathrm V.
+\end{aligned}\]
+<p>调节 \(R_1\) 改变两基极的电位差，进而改变静态电流。偏置过小，交接时仍会出现平台。偏置过大，静态时两管同时流过较大的电流，管耗增加。</p>
+<p><b>调 A 点的静态电位。</b> 调节 \(R_3\) 使 \(U_{AQ}=V_{CC}/2\)，A 点向上、向下各有半个电源电压的余量。静态时 \(C_L\) 隔断直流，负载端经 \(R_L\) 接地，因此</p>
+\[U_{C_L}=U_{AQ}-0=V_{CC}/2.\]
+<h3>从 A 点波形得到负载电压</h3>
+<p>中频时 \(C_L\) 足够大，一个周期内电容电压变化很小。按图中左正右负，\(u_{C_L}=u_A-u_o\)。所以</p>
+\[u_o=u_A-u_{C_L}\approx u_A-\frac{V_{CC}}2.\]
+<div class="panel fig"><svg id="otlWave" class="power wide" viewBox="0 0 462 314" role="img" aria-label="单电源十二伏，中点电压在二至十伏之间，负载电压在负四至正四伏之间"></svg>
+<div class="cap">取 \(V_{CC}=12\,\mathrm V\)。A 点在 \(6\,\mathrm V\) 两侧各摆动 \(4\,\mathrm V\)。上峰时负载电压 \(10-6=+4\,\mathrm V\)，下峰时 \(2-6=-4\,\mathrm V\)。电容两端的电压仍约为 \(6\,\mathrm V\)。</div></div>
+<p>正半周电流从正电源经 \(T_1\)、\(C_L\)、\(R_L\) 流向地，电容充电。负半周电容放电，电流从左极板经 \(T_2\) 到地，再从地向上流过 \(R_L\) 回到右极板。负载电流方向随之反转。</p>
+<p>上管饱和时 \(u_A\) 最高为 \(V_{CC}-U_{CES}\)，下管饱和时最低为 \(U_{CES}\)。各减去静态电位 \(V_{CC}/2\)，得到 <a class="src" data-s="22"></a></p>
+\[\begin{aligned}
+ U_{om,\max}&=\frac{V_{CC}}2-U_{CES},\\
+ P_{om}&=\frac{(V_{CC}/2-U_{CES})^2}{2R_L}.
+\end{aligned}\]
+<div class="ex"><div class="exh"><span class="tag">例 8.3</span>OTL 的输出功率和耦合电容</div>
+<p>单电源 \(12\,\mathrm V\)，负载 \(8\,\Omega\)。忽略饱和压降和静态小电流，求最大输出功率和每管最大管耗。若输出耦合支路的下限频率不高于 \(20\,\mathrm{Hz}\)，\(C_L\) 至少取多大？</p>
+<div class="fig"><svg id="otlN" class="power wide" viewBox="0 0 456 424" role="img" aria-label="OTL 静态时两基极为 6.7 伏和 5.3 伏，中点 6 伏，输出端为零"></svg></div>
+<div class="reveal">
+<div class="rs"><b>定静态电位。</b> \(U_{AQ}=12/2=6\,\mathrm V\)。每个发射结按 \(0.7\,\mathrm V\) 计，\(U_{B_1}=6+0.7=6.7\,\mathrm V\)，\(U_{B_2}=6-0.7=5.3\,\mathrm V\)。相减得 \(1.4\,\mathrm V\)。</div>
+<div class="rs"><b>求峰值和功率。</b> A 点可从 0 摆到 \(12\,\mathrm V\)，负载电压从 \(-6\) 摆到 \(+6\,\mathrm V\)。\(U_{om,\max}=6\,\mathrm V\)，故 \(P_{om}=6^2/(2\times8)=2.25\,\mathrm W\)。与例 8.2 相比，输出峰值减半，功率降为四分之一。</div>
+<div class="rs"><b>求单管管耗。</b> 上管导通时 \(u_{CE1}=12-u_A\approx6-u_o\)。这与双电源电路中的 \(V_{CC}-u_o\) 形式相同，故在单管最大管耗式中用 \(6\,\mathrm V\) 代替 \(V_{CC}\)，得 \(P_{T1m}\approx36/(8\pi^2)=0.456\,\mathrm W\)。</div>
+<div class="rs"><b>先列分压式。</b> 射极输出器的输出电阻远小于 \(8\,\Omega\)。交流通路里 \(C_L\) 与 \(R_L\) 串联，负载分到的电压比为
+\[\frac{\dot U_o}{\dot U_A}=\frac{R_L}{R_L+1/(j\omega C_L)}.\]
+幅值降到中频的 \(1/\sqrt2\) 时，容抗大小等于 \(R_L\)。令 \(1/(2\pi f_L C_L)=R_L\)，得 \(f_L=1/(2\pi R_LC_L)\)。</div>
+<div class="rs"><b>用下限频率求电容。</b>
+\[C_L\ge\frac{1}{2\pi\times8\times20}\,\mathrm F
+ \approx995\,\mu\mathrm F.\]
+取 \(1000\,\mu\mathrm F\)，回代得 \(f_L\approx19.9\,\mathrm{Hz}\)。这也解释了低阻负载为什么需要大容量的输出耦合电容。<a class="src" data-s="23"></a></div>
+</div></div>
+
+<h2 id="sum"><span class="n">小结</span>本章小结与自测</h2>
+<div class="tbl"><table><tbody>
+<tr><th>解题顺序</th><th>计算依据</th></tr>
+<tr><td>定静态点</td><td>双电源 OCL 的 O 点为零。单电源 OTL 的 A 点为 \(V_{CC}/2\)，电容右端为零。</td></tr>
+<tr><td>找峰值</td><td>从静态点向两侧量到饱和或截止边界，取较小值。功率用 \(P_o=U_{om}^2/(2R_L)\)。</td></tr>
+<tr><td>算供电</td><td>乙类 OCL 每路平均电流为 \(U_{om}/(\pi R_L)\)，故 \(P_V=2V_{CC}U_{om}/(\pi R_L)\)，\(\eta=P_o/P_V\)。</td></tr>
+<tr><td>查管耗</td><td>对称乙类每管耗散 \((P_V-P_o)/2\)。OCL 在 \(U_{om}=2V_{CC}/\pi\) 时，每管管耗最大，为 \(V_{CC}^2/(\pi^2R_L)\)。</td></tr>
+<tr><td>核对额定值</td><td>双电源 OCL 按 \(P_{CM}>P_{T1m}\)、\(|U_{(\mathrm{BR})CEO}|>2V_{CC}\)、\(I_{CM}>V_{CC}/R_L\) 选管。</td></tr>
+</tbody></table></div>
+<div class="q" data-a="2"><div class="qt">1. 乙类互补对称电路的理想最高效率为（　）。</div><div class="opts"><button>25%</button><button>50%</button><button>78.5%</button></div>
+<div class="qex">✓ 正确。\(\eta=\frac\pi4\cdot\frac{U_{om}}{V_{CC}}\)，\(U_{om}=V_{CC}\) 时为 \(\pi/4\)。</div></div>
+<div class="q" data-a="1"><div class="qt">2. OCL 电路 \(V_{CC}=15\,\mathrm V\)，\(R_L=8\,\Omega\)，每只管子的最大管耗约为（　）。</div><div class="opts"><button>14 W</button><button>2.85 W</button><button>7 W</button></div>
+<div class="qex">✓ 正确。\(P_{om}\approx225/16\approx14.1\,\mathrm W\)，\(P_{T1m}=\frac{225}{8\pi^2}\approx2.85\,\mathrm W\approx0.2P_{om}\)。</div></div>
+<div class="q" data-a="0"><div class="qt">3. 乙类互补电路产生交越失真的原因是（　）。</div><div class="opts"><button>晶体管发射结有死区电压，输入过零附近两管都截止</button><button>两管参数不对称</button><button>电源电压太低</button></div>
+<div class="qex">✓ 正确。所以要给两管预加约 1.4 V 的偏置，让它们工作在甲乙类。</div></div>
+<div class="q" data-a="1"><div class="qt">4. 单电源 OTL 电路的静态中点电位应调到（　）。</div><div class="opts"><button>0</button><button>\(V_{CC}/2\)</button><button>\(V_{CC}\)</button></div>
+<div class="qex">✓ 正确。这样两管承受的电压对称，\(C_L\) 上的 \(V_{CC}/2\) 在负半周充当电源。</div></div>
+<div class="q" data-a="2"><div class="qt">5. OCL 电路中，每只功率管的 \(|U_{(BR)CEO}|\) 至少应大于（　）。</div><div class="opts"><button>\(V_{CC}/2\)</button><button>\(V_{CC}\)</button><button>\(2V_{CC}\)</button></div>
+<div class="qex">✓ 正确。一只管子导通到峰值时，另一只截止管两端约为 \(2V_{CC}\)。</div></div>
+<p class="key">输出耦合电容和负载组成一阶高通。下一章用同样的分压方法分析滤波器，再用反馈条件确定振荡频率。 <a href="ch9.html#types">进入第 9 章 →</a></p>
+</article>
+</div>
+
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/auto-render.min.js"></script>
+<script src="assets/common.js?v=20261229d"></script>
+<script src="assets/ch8.js?v=20261222g"></script>
+<script>initPage(8);</script>
+<script src="assets/figures.js?v=20261229d" data-chapter="8"></script>
+<script src="assets/lessons.js?v=20261229d"></script>
+<script src="assets/study.js?v=20261214c"></script>
+<script src="assets/class.js?v=20261229d"></script>
+</body>
+</html>

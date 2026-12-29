@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模电讲义 · 目录</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css?v=20261222g">
+<link rel="stylesheet" href="assets/study.css?v=20261221b">
+<link rel="stylesheet" href="assets/class.css?v=20261229d">
+</head>
+<body>
+<div class="layout">
+<article>
+<div class="eyebrow">模拟电子技术基础 · 图解讲义</div>
+<h1>模电讲义</h1>
+<p class="lead">从一只二极管学到一台直流稳压电源。第一次接触电路可以从第 0 章开始。读图时先标电压极性和电流方向，算完再检查器件是否仍在假设的工作区。<br><a href="ch0.html#exam">老师的期末提示</a>　<a href="replay.html">39 节回放笔记</a>　<a href="ch0.html#drill">限时练习</a></p>
+
+<div class="classFront">
+<div><div class="eyebrow">2026 秋　·　课堂精讲</div><h2>从一张图开始练</h2>
+<p>读清输入、输出和电流方向，再独立算一道。对照回放时，可以按题号找到课堂讲法和完整推导。</p></div>
+<div class="quick"><a href="ch0.html#read">第 0 章　读图入门</a><a href="ch2.html#hw25">共射极　作业 2.5</a><a href="ch5.html#pairs">差分对　5.15～5.17</a><a href="ch7.html#hw">负反馈　课堂作业</a></div>
+</div>
+<div class="chgrid" id="chs"></div>
+
+<h2 id="how">使用说明</h2>
+<ul>
+<li>左侧目录列出全部章节，当前章会展开到各小节，点击即可跳转（手机上点左上角“目录”）。</li>
+<li>点“图中符号”查看元件和箭头的含义，点图可放大。<span class="src" style="cursor:default">课件 S48</span> 这样的页码可以打开课件原页。</li>
+<li>例题默认显示完整解答。想自己先算一遍，可以点“收起解答”，再逐步对照。点“推导过程”可查看公式的来由。</li>
+</ul>
+
+<h2 id="path">十章之间的联系</h2>
+<div class="panel fig"><svg id="road" class="wide" viewBox="0 0 680 208" role="img" aria-label="前六章建立放大模型，第七章研究反馈，后三章分别处理功率、信号和供电"></svg>
+<div class="cap">第 2、3 章分别用三极管和场效应管实现放大。第 4 章加入频率的影响，第 5、6 章从差分输入走到运放。掌握第 7 章的反馈分析后，可以分别研究负载需要的功率、信号需要的频率和整机需要的电源。</div></div>
+<h2 id="tips">用同一条电路检查三个问题</h2>
+<ul>
+<li><b>工作点</b>　断开交流信号，求静态电流和电压，核对导通、截止或放大条件。可从<a href="ch2.html#static">共射电路</a>开始。</li>
+<li><b>信号</b>　输入稍有变化时，哪些电流和电压会跟着变？画出<a href="ch3.html#ac">小信号模型</a>，再沿<a href="ch7.html#sign">反馈路径</a>追踪变化方向。</li>
+<li><b>限度</b>　把幅度或频率加大，检查<a href="ch4.html#multi">通频带</a>、<a href="ch8.html#calc">输出功率</a>和<a href="ch10.html#chip">电源压差</a>。这些条件决定了原来的计算还能不能用。</li>
+</ul>
+<p class="muted">本讲义按 2026 年课程课件编写。第 2 章前半配课件，后半结合课堂回放补全。作业格式见 <a class="src" data-s="1:3"></a>。</p>
+</article>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/auto-render.min.js"></script>
+<script src="assets/common.js?v=20261229d"></script>
+<script>
+(function(){
+document.getElementById('chs').innerHTML = CHAPTERS.map(function(c){
+  return '<a class="chcard" href="' + c.file + '"><div class="no">第 ' + c.n + ' 章 · ' + (c.n ? '课件 ' + c.slides + ' 页' : '预备知识与自测') + '</div><h3>' + c.title + '</h3><p>' + c.desc + '</p></a>'; }).join('');
+var s = new Sch('road');
+var labels = ['二极管','BJT 放大','FET 放大','频率响应','差分放大','集成运放','反馈分析','功率放大','信号处理','直流电源'];
+var nodes = [[62,50],[201,50],[340,50],[479,50],[618,50],[618,156],[479,156],[340,156],[201,156],[62,156]];
+nodes.forEach(function(pt,i){
+  var x=pt[0], y=pt[1];
+  if(i>0 && i<5) s.arrow(x-86,y,x-56,y,'','acc');
+  if(i===5) s.arrow(x,80,x,122,'','acc');
+  if(i===6) s.arrow(x+86,y,x+56,y,'','acc');
+  if(i>6) s.arrow(x,104,x,122,'','acc');
+  mk('rect',{x:x-52,y:y-28,width:104,height:56,rx:7,class:'body'},s.g);
+  s.text(x,y-5,'第 '+(i+1)+' 章','ts','middle'); s.text(x,y+16,labels[i],'tb','middle');
+});
+s.wire(479,128,479,104,62,104);
+s.node(340,104); s.node(201,104);
+initPage(-1);
+})();
+</script>
+<script src="assets/lessons.js?v=20261229d"></script>
+<script src="assets/study.js?v=20261214c"></script>
+<script src="assets/class.js?v=20261229d"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>课堂回放对照 · 模电讲义</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css?v=20261222g">
+<link rel="stylesheet" href="assets/study.css?v=20261221b">
+<link rel="stylesheet" href="assets/class.css?v=20261229d">
+</head>
+<body>
+<div class="layout">
+<article>
+<div class="eyebrow">模拟电子技术 D　·　2026 秋</div>
+<h1>逐节课堂对照</h1>
+<p class="lead">从 9 月 22 日第一节到 12 月 22 日第 39 节。每节挑一个时间点，记下做题动作，点题目链接回到对应推导。相邻回放有重叠，时间从各自开头计。</p>
+<div class="key"><b>先从期末复习开始</b>　<a href="ch0.html#exam">老师的期末提示</a>　<a href="#r38">第 38 节的大题提醒</a>　<a href="#r39">第 39 节的练题要求</a>　<a href="ch0.html#drill">闭卷练习</a></div>
+<p>笔记依据本地语音识别、重点片段复听与画面核对整理。时间按分、秒标示，为大致定位。课堂方法保留原有次序，配套的推导、校算和自拟变式在讲义中另行标注。第 9、10 章以课件为依据。</p>
+<div class="findRow"><input id="findLesson" type="search" placeholder="查找题号、日期、章节或关键词" aria-label="筛选回放笔记"><select id="chapterFilter" aria-label="按章节筛选"><option value="">所有章节</option><option value="1">第 1 章</option><option value="2">第 2 章</option><option value="3">第 3 章</option><option value="4">第 4 章</option><option value="5">第 5 章</option><option value="6">第 6 章</option><option value="7">第 7 章</option><option value="8">第 8 章</option></select><span id="found" aria-live="polite">39 节</span></div>
+<section class="roll" data-ch="1"><div class="stamp">09/22　09:45 开课　·　约 16:40</div><h3 id="r01"><span>01</span>　从考核说到电压放大模型</h3><p>先画输出端，把负载从放大器内部电压中分到的那一份算出来，再向前找信号源电压。</p><div class="rel"><a href="ch1.html#intro">第 1 章对应讲解 ↗</a>　开课时的成绩构成和往年卷面见 <a href="ch0.html#exam">第 0 章</a>。做题时保留输入、输出两次分压。</div></section>
+<section class="roll" data-ch="1"><div class="stamp">09/22　10:30 开课　·　约 12:20</div><h3 id="r02"><span>02</span>　串联分压与并联分流</h3><p>电压看本支路的串联电阻，电流看并联的另一条支路。忘记口诀就写同压或同流。</p><div class="rel"><a href="ch1.html#splitI">第 1 章对应讲解 ↗</a>　增加电流放大器算例，分别验算源端与负载端的分流。</div></section>
+<section class="roll" data-ch="1"><div class="stamp">09/22　11:15 开课　·　约 42:00</div><h3 id="r03"><span>03</span>　先断开二极管试算</h3><p>先求 P、N 开路电位，再按模型决定能否导通。约 23:40 还讲到室温热电压。</p><div class="rel"><a href="ch1.html#examples">第 1 章对应讲解 ↗</a>　例 1.4.1 单列开路时的 6 V 与导通后的实际管压。<a href="ch2.html#dynamic">26 mV 的单位换算</a></div></section>
+<section class="roll" data-ch="1"><div class="stamp">09/29　09:45 开课　·　约 26:20</div><h3 id="r04"><span>04</span>　从电压条件画单向限幅</h3><p>把门限画成水平线，求出它与正弦波的交点。相等处另查电流。</p><div class="rel"><a href="ch1.html#apps">第 1 章对应讲解 ↗</a>　补出 8 V 边界和 18 V 正弦输入，拖到恰好相切再看导通区间。</div></section>
+<section class="roll" data-ch="1"><div class="stamp">09/29　10:30 开课　·　约 11:20</div><h3 id="r05"><span>05</span>　双向限幅与数轴分段</h3><p>把两只管都断开试算，写出各自导通的不等式。24:40 左右再核对 P、N。</p><div class="rel"><a href="ch1.html#apps">第 1 章对应讲解 ↗</a>　增加 −3 V 与 +3 V 分段表，另算硅管的两个拐点。</div></section>
+<section class="roll" data-ch="1"><div class="stamp">09/29　11:15 开课　·　约 24:20</div><h3 id="r06"><span>06</span>　整流方向与稳压管考法</h3><p>桥式电路每半周换一对管，负载方向不变。稳压管要区分正向、反向未击穿、反向击穿。</p><div class="rel"><a href="ch1.html#zener">第 1 章对应讲解 ↗</a>　补上三种工作状态与反接时的限幅。往年出现频率见 <a href="ch0.html#exam">课堂提示</a>。</div></section>
+<section class="roll" data-ch="1"><div class="stamp">10/13　09:45 开课　·　约 39:10</div><h3 id="r07"><span>07</span>　稳压范围反求串联电阻</h3><p>38:00 左右提醒先读条件、电路和目标。先从负载算电流，再把稳压管的上下限分别加上去。</p><div class="rel"><a href="ch1.html#z15">第 1 章对应讲解 ↗</a>　习题 1.15 逐端点验证，滑动电阻会提示哪一边失效。</div></section>
+<section class="roll" data-ch="2"><div class="stamp">10/13　10:30 开课　·　约 36:40</div><h3 id="r08"><span>08</span>　从输入和负载辨认公共端</h3><p>把 b、c、e 三端各标一次，输入输出共用的那个端口决定组态。</p><div class="rel"><a href="ch2.html#struct">第 2 章对应讲解 ↗</a>　用 <a href="ch2.html#twoPorts">同图两路输出</a> 对比共射与共集。算完检查还没有使用的题设。</div></section>
+<section class="roll" data-ch="2"><div class="stamp">10/13　11:15 开课　·　约 37:00</div><h3 id="r09"><span>09</span>　BJT 先假设再验工作区</h3><p>在放大区试算，检查两个结的偏置和管压降。结论不符就换模型。</p><div class="rel"><a href="ch2.html#curves">第 2 章对应讲解 ↗</a>　把特性曲线与 <a href="ch2.html#satQ">饱和削顶例题</a> 对读，区分直流点与摆幅端点。</div></section>
+<section class="roll" data-ch="2"><div class="stamp">10/20　09:45 开课　·　约 28:20</div><h3 id="r10"><span>10</span>　直流与交流分图</h3><p>直流分析先处理电容，再确定偏置。35:40 起用中频近似画交流通路。</p><div class="rel"><a href="ch2.html#ce">第 2 章对应讲解 ↗</a>　把电源置零、电容短接与引脚替换写成 <a href="ch2.html#dynamic">重画步骤</a>。</div></section>
+<section class="roll" data-ch="2"><div class="stamp">10/20　10:30 开课　·　约 15:20</div><h3 id="r11"><span>11</span>　静态三量与电源接地</h3><p>先解输入回路得到基极电流，再用电流关系，最后由输出回路求管压降。</p><div class="rel"><a href="ch2.html#static">第 2 章对应讲解 ↗</a>　保留三步和 Q 点。对照 36:00 左右的交流通路，直流电源对交流为地。</div></section>
+<section class="roll" data-ch="2"><div class="stamp">10/20　11:15 开课　·　约 25:20</div><h3 id="r12"><span>12</span>　把微安换成毫安再代数</h3><p>算结电阻前统一单位。毫伏除以毫安才直接得到欧姆。</p><div class="rel"><a href="ch2.html#dynamic">第 2 章对应讲解 ↗</a>　用 40 μA 和 0.040 mA 两种写法交叉检查，说明千倍误差来自哪里。</div></section>
+<section class="roll" data-ch="2"><div class="stamp">10/27　09:45 开课　·　约 32:40</div><h3 id="r13"><span>13</span>　输入、输出和电流关系联立</h3><p>沿输入回路、输出回路各列一个电压方程，再用电流关系消元。</p><div class="rel"><a href="ch2.html#static">第 2 章对应讲解 ↗</a>　分压偏置的 <a href="ch2.html#bias16">课堂例</a> 同列忽略和计入基极负载的结果。</div></section>
+<section class="roll" data-ch="2"><div class="stamp">10/27　10:30 开课　·　约 20:20</div><h3 id="r14"><span>14</span>　拿掉管子，保留三个引脚</h3><p>在 b 与 e 之间接输入电阻，从 c 到 e 画受控电流源，最后连回外电路。</p><div class="rel"><a href="ch2.html#dynamic">第 2 章对应讲解 ↗</a>　对照 <a href="ch2.html#partialE">部分旁路图</a> 检查受控源下端，避免把 e 直接接地。</div></section>
+<section class="roll" data-ch="2"><div class="stamp">10/27　11:15 开课　·　约 26:40</div><h3 id="r15"><span>15</span>　未旁路的射极电阻</h3><p>射极电流同时含基极和集电极电流，因此输入回路有放大后的射极电阻项。</p><div class="rel"><a href="ch2.html#todo">第 2 章对应讲解 ↗</a>　补出推导和输出测试法。要看输出电阻，先移去负载，把独立输入置零。</div></section>
+<section class="roll" data-ch="2"><div class="stamp">11/03　09:45 开课　·　约 29:57</div><h3 id="r16"><span>16</span>　分压偏置与源增益</h3><p>读上臂和下臂的真实阻值，先估静态，再求管子增益，最后计入源内阻。</p><div class="rel"><a href="ch2.html#bias16">第 2 章对应讲解 ↗</a>　课堂图上臂按 50 kΩ 重画，列出近似与计入分压负载时的差异。</div></section>
+<section class="roll" data-ch="2"><div class="stamp">11/03　10:30 开课　·　约 32:10</div><h3 id="r17"><span>17</span>　共基低输入电阻和两级连接</h3><p>从发射极看入，输入电流比基极电流大。44:10 左右接到共射级后看中间节点。</p><div class="rel"><a href="ch2.html#configs">第 2 章对应讲解 ↗</a>　补上共射接共基的中频图，明确谁是前一级负载。</div></section>
+<section class="roll" data-ch="2"><div class="stamp">11/03　11:15 开课　·　约 31:00</div><h3 id="r18"><span>18</span>　由两条负载线反推电路</h3><p>从截距还原电源和电阻。33:20 左右说明基区体电阻未给时的课堂取值。</p><div class="rel"><a href="ch2.html#graphQ">第 2 章对应讲解 ↗</a>　先读图再算 <a href="ch2.html#satQ">信号源有效值</a>，同时检查两侧失真余量。</div></section>
+<section class="roll" data-ch="2"><div class="stamp">11/10　09:45 开课　·　约 29:04</div><h3 id="r19"><span>19</span>　部分旁路与作业 2.5、2.10</h3><p>15:20 左右先判断哪段电阻还在。反求偏置时从目标管压降逆推，两个输出要分端口。</p><div class="rel"><a href="ch2.html#hw25">第 2 章对应讲解 ↗</a>　并列 0.6 V 与 0.7 V 两个口径，补 <a href="ch2.html#twoPorts">作业 2.10</a> 原图及小信号图。</div></section>
+<section class="roll" data-ch="3"><div class="stamp">11/10　10:30 开课　·　约 25:30</div><h3 id="r20"><span>20</span>　场效应管跨导从哪里来</h3><p>对输入电压求漏极电流的导数，代入已验证的工作点。</p><div class="rel"><a href="ch3.html#mosGain">第 3 章对应讲解 ↗</a>　补出系数定义、斜率和输出反相的例题，换电阻再验饱和条件。</div></section>
+<section class="roll" data-ch="4"><div class="stamp">11/10　11:15 开课　·　约 11:40</div><h3 id="r21"><span>21</span>　转折点与真实的衰减</h3><p>取电容或电阻两端作输出，分别写阻抗分压，先看频率的两个极限。</p><div class="rel"><a href="ch4.html#rcCheck">第 4 章对应讲解 ↗</a>　给出相同阻容的高、低通对照和两级串联的截止点。</div></section>
+<section class="roll" data-ch="5"><div class="stamp">11/17　09:45 开课　·　约 28:42</div><h3 id="r22"><span>22</span>　差模一半，共模一份</h3><p>将两个输入拆成一对大小相等、方向相反的量，再叠加同一共模量。</p><div class="rel"><a href="ch5.html#modes">第 5 章对应讲解 ↗</a>　37:00 左右的抑制比要先取绝对值。例 \(200/0.1=2000\)，约为 66 dB。<a href="ch5.html#hw517">单端输入还原检查</a></div></section>
+<section class="roll" data-ch="5"><div class="stamp">11/17　10:30 开课　·　约 26:05</div><h3 id="r23"><span>23</span>　差模半电路和共模两倍尾阻</h3><p>双端作差抵消每管输入的一半。38:50 左右再看共模时两管电流怎样相加。</p><div class="rel"><a href="ch5.html#hw515">第 5 章对应讲解 ↗</a>　用作业 5.15 和 <a href="ch5.html#hw516">5.16</a> 对照三处不同的二倍关系。</div></section>
+<section class="roll" data-ch="5"><div class="stamp">11/17　11:15 开课　·　约 27:20</div><h3 id="r24"><span>24</span>　恒流源、单端输入与双端输出</h3><p>尾电流先平分。输入一端接地时仍要拆出共模，输出最后才相减。</p><div class="rel"><a href="ch5.html#hw517">第 5 章对应讲解 ↗</a>　并列开路与跨接负载两问，再用单管电流复算。</div></section>
+<section class="roll" data-ch="6"><div class="stamp">11/24　09:45 开课　·　约 10:20</div><h3 id="r25"><span>25</span>　把运放相关题串起来</h3><p>把差分级、线性运算、非线性比较和反馈放在一起复习。先判断工作区。</p><div class="rel"><a href="ch6.html#ideal">第 6 章对应讲解 ↗</a>　用 <a href="ch0.html#drill">四类相邻练习</a> 连接各章。四类内容不能直接理解成第 6 章独占四题。</div></section>
+<section class="roll" data-ch="6"><div class="stamp">11/24　10:30 开课　·　约 32:20</div><h3 id="r26"><span>26</span>　同相比例与跟随器</h3><p>虚断先写同相点，虚短再找反相点。反馈支路上的电流由两个节点的压差决定。</p><div class="rel"><a href="ch6.html#prop">第 6 章对应讲解 ↗</a>　保留比例电路推导和跟随器这个极限情况，用 <a href="ch6.html#chain">两级例题</a> 检查中间级。</div></section>
+<section class="roll" data-ch="6"><div class="stamp">11/24　11:15 开课　·　约 39:00</div><h3 id="r27"><span>27</span>　两级同相串联也能减法</h3><p>对第二级分开看两个输入。电阻编号变化时，按节点重新列式。</p><div class="rel"><a href="ch6.html#chain">第 6 章对应讲解 ↗</a>　补一组数值，从第二级反馈电流复核结果并检验共模平移。</div></section>
+<section class="roll" data-ch="6"><div class="stamp">12/01　09:45 开课　·　约 22:20</div><h3 id="r28"><span>28</span>　积分的初值与饱和时刻</h3><p>先写初值和斜率，到输出极限时停止外推。40:50 左右结合微分器看斜率正负。</p><div class="rel"><a href="ch6.html#intdiff">第 6 章对应讲解 ↗</a>　补充到达负限幅的时间与互换阻容后的斜坡练习。</div></section>
+<section class="roll" data-ch="6"><div class="stamp">12/01　10:30 开课　·　约 27:10</div><h3 id="r29"><span>29</span>　进入比较器前先停用虚短</h3><p>检查是否开环或正反馈。先写同相和反相两个电位，再判哪一个大。</p><div class="rel"><a href="ch6.html#comp">第 6 章对应讲解 ↗</a>　保留单门限的两个方向，给出 <a href="ch6.html#swap">需要初态的对照题</a>。</div></section>
+<section class="roll" data-ch="6"><div class="stamp">12/01　11:15 开课　·　约 18:00</div><h3 id="r30"><span>30</span>　双门限的输入输出波形</h3><p>先写门限表达式，再代数值。参考端有电压时要把参考和输出两路贡献都算进去。</p><div class="rel"><a href="ch6.html#comp">第 6 章对应讲解 ↗</a>　在原例 2 后用 <a href="ch6.html#hysReview">换接变式</a> 追踪每次越线，区分穿越和保持。</div></section>
+<section class="roll" data-ch="6"><div class="stamp">12/08　09:45 开课　·　约 38:20</div><h3 id="r31"><span>31</span>　参考偏移、限幅与反馈题</h3><p>虚断与叠加先求阈值，40:40 左右讨论加稳压管。44:00 左右开始强调反馈类型。</p><div class="rel"><a href="ch6.html#swap">第 6 章对应讲解 ↗</a>　补出限幅后的电平及翻转点，衔接 <a href="ch7.html#fbPair">三项反馈判断</a>。</div></section>
+<section class="roll" data-ch="7"><div class="stamp">12/08　10:30 开课　·　约 40:00</div><h3 id="r32"><span>32</span>　反馈看净输入的变化</h3><p>把多级放大先看成一个整体，分出信号、反馈和净输入，在源信号不变时观察返回作用。</p><div class="rel"><a href="ch7.html#basic">第 7 章对应讲解 ↗</a>　对照 <a href="ch7.html#fbDouble">两种取样接法</a> 验证返回后输入差值的变化。</div></section>
+<section class="roll" data-ch="7"><div class="stamp">12/08　11:15 开课　·　约 36:20</div><h3 id="r33"><span>33</span>　辨认回到哪个输入端</h3><p>追返回线，确认和信号是否接在同一个节点。44:20 左右再用负载短路法判断取样。</p><div class="rel"><a href="ch7.html#serpar">第 7 章对应讲解 ↗</a>　补上纸面短路的边界，避免把取样电阻一起短掉。</div></section>
+<section class="roll" data-ch="7"><div class="stamp">12/15　09:45 开课　·　约 08:40</div><h3 id="r34"><span>34</span>　把瞬时极性标在图上</h3><p>从最左侧信号开始逐级标变化方向，经过反相级要变号，接线交叉先看节点。</p><div class="rel"><a href="ch7.html#sign">第 7 章对应讲解 ↗</a>　按 <a href="ch7.html#fbPair">判断顺序</a> 写证据，配 <a href="ch7.html#hw78">作业 7.8</a> 练识图。</div></section>
+<section class="roll" data-ch="7"><div class="stamp">12/15　10:30 开课　·　约 36:20</div><h3 id="r35"><span>35</span>　负反馈与输入电阻</h3><p>串联比较电压，并联比较电流。由输入端口的等效关系看电阻为什么变化。</p><div class="rel"><a href="ch7.html#effect">第 7 章对应讲解 ↗</a>　把电阻方向放回 <a href="ch7.html#fbDouble">数值题</a> 的第二问，区分环内和外接电阻。</div></section>
+<section class="roll" data-ch="7"><div class="stamp">12/15　11:15 开课　·　约 21:40</div><h3 id="r36"><span>36</span>　输出电阻与深度负反馈</h3><p>电压反馈使输出电阻变小，电流反馈使它变大。25:20 左右用反馈系数倒数求增益。</p><div class="rel"><a href="ch7.html#deep">第 7 章对应讲解 ↗</a>　补上量纲检查，跨导还要乘负载才能得到电压增益。</div></section>
+<section class="roll" data-ch="7"><div class="stamp">12/22　09:45 开课　·　约 24:00</div><h3 id="r37"><span>37</span>　先判组态，再算闭环量</h3><p>课上先做电压串联，接着约 39:20 看电流并联。输出电压和所画电流方向要对应。</p><div class="rel"><a href="ch7.html#fbDouble">第 7 章对应讲解 ↗</a>　用负载两端的电位差复核负号，重算课件 S44 所取方向。</div></section>
+<section class="roll" data-ch="7"><div class="stamp">12/22　10:30 开课　·　约 23:20</div><h3 id="r38"><span>38</span>　第七章作业与期末大题提示</h3><p>约 20:00 对照电流箭头，23:00 前后布置 7.5、7.7、7.8。随后点出第 7、8、9 章的大题，转入互补功放。</p><div class="rel"><a href="ch7.html#hw">第 7 章对应讲解 ↗</a>　作业已按题号跳转。<a href="ch0.html#exam">查阅期末提示</a>　<a href="ch8.html#class">比较各类导通角</a></div></section>
+<section class="roll" data-ch="8"><div class="stamp">12/22　11:15 开课　·　约 36:20</div><h3 id="r39"><span>39</span>　乙类管耗、实际效率与练题要求</h3><p>约 05:00 讲课后题范围，06:20 讲闭卷限时。21:20 起推单管积分，给出饱和压降时要扣除。</p><div class="rel"><a href="ch8.html#realOCL">第 8 章对应讲解 ↗</a>　补出变量、微分、上下限一起换的过程。<a href="ch0.html#exam">练题范围</a>　<a href="ch8.html#otl">单电源对照</a></div></section>
+<p class="muted">本页仅含自己的课堂笔记与正文链接。<a href="#findLesson">回到筛选</a>　<a href="index.html">讲义首页</a></p>
+</article></div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/auto-render.min.js"></script>
+<script src="assets/common.js?v=20261229d"></script>
+<script>initPage(-2);</script>
+<script src="assets/figures.js?v=20261229d" data-chapter="-2"></script>
+<script src="assets/lessons.js?v=20261229d"></script>
+<script src="assets/study.js?v=20261214c"></script>
+<script src="assets/class.js?v=20261229d"></script>
+</body></html>

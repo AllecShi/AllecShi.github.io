@@ -1,0 +1,38 @@
+/* 课堂精讲，中文正文与图注沿用微软雅黑。 */
+:root{--f-body:"Microsoft YaHei",SimHei,SimSun;--f-serif:var(--f-body)}
+.katex .cjk_fallback,.katex .cjk-fallback,svg[data-lesson] text,.findRow input,.findRow select,#training input,#training button{font-family:var(--f-body)}
+.classFront{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 22%,var(--line));padding:22px 24px;display:grid;grid-template-columns:1fr 188px;gap:20px;align-items:center;margin:20px 0 26px;border-radius:14px}
+.classFront h2{margin:6px 0;border:0;padding:0;font-size:1.38em}
+.classFront p{margin:6px 0;color:var(--ink2);font-size:15px}
+.quick{display:grid;gap:6px}
+.quick a{display:block;border-radius:7px;padding:7px 12px;font-size:14px;background:var(--surface);color:var(--accent);font-weight:700;text-decoration:none}
+.quick a:hover,.quick a:focus-visible{background:var(--accent);color:var(--surface)}
+.when{display:inline-block;padding:2px 6px;white-space:nowrap;color:var(--accent);border:1px solid var(--line);border-radius:5px;background:var(--surface);font-size:12px;line-height:1.65;vertical-align:middle;text-decoration:none;font-weight:500}
+.when:hover{text-decoration:underline}
+.myth,.again{padding:11px 16px;border-radius:8px;margin:15px 0}
+.myth{background:var(--warn-soft);border-left:3px solid var(--amber);color:var(--ink)}
+.again{border:1px solid var(--line);background:var(--surface)}
+.again summary{color:var(--accent);cursor:pointer;font-size:0.98em;font-weight:700;line-height:1.9}
+.again>div{padding-top:10px;margin-top:10px;border-top:1px dashed var(--line)}
+#crossRead,#zLive{font-weight:600;color:var(--accent);margin-top:6px}
+.ztest input[type=range]{width:min(100%,300px);flex:1 1 130px}
+#training{background:var(--surface2);padding:18px;border-radius:10px;margin:15px 0;font-size:15px}
+#training input{width:106px}
+.findRow input,.findRow select,#training input,#training button{border:1px solid var(--line);border-radius:6px;padding:7px 9px;font-size:14px;background:var(--surface);color:var(--ink)}
+#training button:not(:disabled):hover{border-color:var(--accent);cursor:pointer}
+#training button:disabled{opacity:.6}
+#training #start80{background:var(--accent);color:var(--surface)}
+#displayTime{font:700 22px var(--f-mono);color:var(--accent);margin-left:4px}
+#clockNote,#found{font-size:14px;color:var(--ink2)}
+.ty,.findRow{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.findRow input{min-width:110px;flex:1 1 260px}
+.roll{border-top:1px solid var(--line);padding:19px 0 20px}
+.roll h3{font-size:1.08em;margin:5px 0 7px;scroll-margin-top:112px}
+.roll h3 span,.stamp{color:var(--accent)}
+.stamp{font-size:13px;font-variant-numeric:tabular-nums}
+.roll p{margin:6px 0}
+.roll .rel{color:var(--ink2);font-size:0.92em}
+.lab[id],#chain,details[id^=hw7],#findLesson{scroll-margin-top:95px}
+.lab:target,.roll:has(:target),details[id^=hw7]:target{outline:2px solid var(--accent);outline-offset:4px;border-radius:10px}
+.arr-ink{stroke:var(--ink);stroke-width:1.45;fill:none}
+@media(max-width:670px){.classFront{grid-template-columns:1fr;gap:5px;padding:15px}.quick{grid-template-columns:repeat(2,minmax(0,1fr))}.quick a{font-size:13px;padding:7px 5px;text-align:center}.again,.myth{padding:10px 11px}}

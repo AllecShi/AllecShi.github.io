@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第9章 信号处理与信号产生电路 · 模电讲义</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css?v=20261222g">
+<link rel="stylesheet" href="assets/study.css?v=20261221b">
+<link rel="stylesheet" href="assets/class.css?v=20261229d">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="本章目录"></nav>
+<article>
+<div class="eyebrow">第 9 章 · 课件 42 页</div>
+<h1>信号处理与信号产生电路</h1>
+<p class="lead">这一章有两部分 <a class="src" data-s="1"></a>。前一半是<b>有源滤波器</b>：让有用频率的信号通过、把无用频率衰减掉，用到的是第 4 章的 RC 电路和第 6 章的同相比例放大。后一半是<b>正弦波振荡电路</b>：不加输入也能自己输出固定频率的正弦波，原理是第 7 章反馈里的“自激振荡”，只不过这次是有意让它发生。</p>
+<div class="key"><b>本章学习目标</b><br>① 理解各类滤波器的幅频特性，会推导一阶、二阶有源低通的传递函数，理解 \(\omega_c\)、\(Q\) 的含义　② 掌握正弦波振荡的相位平衡条件和幅值平衡条件，以及起振、稳幅的道理　③ 掌握 RC 文氏桥振荡电路的分析，了解 LC 和石英晶体振荡电路</div>
+
+<h2 id="types"><span class="n">9.1.1</span>滤波电路的功能与分类</h2>
+<p>滤波电路让有用频率的信号通过，同时抑制无用频率的信号，常用于信号处理、数据传送和抑制干扰 <a class="src" data-s="2"></a>。允许通过的频段叫<b>通带</b>，被抑制的频段叫<b>阻带</b>。按通带的位置分为五类 <a class="src" data-s="3"></a>：</p>
+<div class="panel fig"><svg id="ftypes" class="wide" viewBox="0 0 700 140" role="img" aria-label="五类滤波器"></svg>
+<div class="cap">虚线是理想特性（通带内增益不变，阻带内为零，边界陡直），实线是实际电路能做到的特性。全通滤波器对所有频率增益相同，只改变相位。</div></div>
+<p>只用 R、L、C 组成的叫无源滤波器；加上运放的叫<b>有源滤波器</b>。有源的好处：① 通带内可以有大于 1 的增益；② 运放输入电阻高、输出电阻低，接上负载后滤波特性基本不变；③ 不用电感，体积小。缺点是运放有带宽限制，不适合很高频率，也不能输出大功率（所以第 10 章电源滤波仍用电容、电感）。</p>
+<p>分析时用复频率 \(s\) 写传递函数 \(A(s)=U_o(s)/U_i(s)\)：电容的阻抗是 \(1/(sC)\)，令 \(s=j\omega\) 就得到频率响应。这里默认初始储能为零。一般的 \(s=\sigma+j\omega\) 还可描述衰减或增长。本节只求正弦稳态响应，取 \(\sigma=0\)，就回到了第 4 章的算法。</p>
+
+<h2 id="lp1"><span class="n">9.1.2</span>一阶有源低通滤波器</h2>
+<p>电路就是“无源 RC 低通 + 同相比例放大” <a class="src" data-s="4"></a>：</p>
+<div class="panel fig"><svg id="lp1C" class="wide" viewBox="0 0 470 274" role="img" aria-label="一阶有源低通"></svg></div>
+<p>运放同相端不取电流（虚断），RC 部分不受后级影响，是一个纯粹的 RC 分压：</p>
+\[\begin{aligned}
+U_p(s)&=\frac{1/(sC)}{R+1/(sC)}U_i(s)=\frac{1}{1+sRC}U_i(s)\\
+U_o(s)&=\left(1+\frac{R_f}{R_1}\right)U_p(s)\\
+A(s)&=\frac{U_o(s)}{U_i(s)}=\frac{A_0}{1+s/\omega_c},\\
+A_0&=1+\frac{R_f}{R_1},\qquad \omega_c=\frac{1}{RC}
+\end{aligned}\]
+<p>分母是 \(s\) 的一次式，所以叫一阶 <a class="src" data-s="5"></a>。\(A_0\) 是通带增益（\(\omega\to0\) 时的值），\(\omega_c\) 是特征角频率。令 \(s=j\omega\)，\(|A|/A_0=1/\sqrt{1+(\omega/\omega_c)^2}\)，与第 4 章的 RC 低通完全相同：\(\omega=\omega_c\) 处下降 3 dB，之后每十倍频下降 20 dB。</p>
+<div class="panel fig"><svg id="lp1B" class="wide" viewBox="0 0 620 230" role="img" aria-label="一阶低通波特图"></svg>
+<div class="cap">实线：实际幅频特性；虚线：折线近似。一阶滤波器过渡带的斜率只有 −20 dB/十倍频，离理想的陡直边界差得远，这是引入二阶滤波器的原因。</div></div>
+<div class="ex"><div class="exh"><span class="tag">例 9.1</span>一阶低通的截止频率</div>
+<p>\(R=10\,\mathrm{k\Omega}\)，\(C=0.1\,\mu\mathrm F\)，\(R_1=R_f=10\,\mathrm{k\Omega}\)。求通带增益、截止频率，以及 1.59 kHz 处的增益。</p>
+<div class="fig"><svg id="readLP1" class="wide readable" viewBox="0 0 452 278" role="img" aria-label="一阶低通的截止频率与十倍频增益"></svg><div class="cap">横轴每向右一格，频率乘 10。左侧红点是截止处的增益 \(2/\sqrt2\)，右侧红点是十倍频处的增益。</div></div>
+<div class="reveal">
+<div class="rs">\(A_0=1+\dfrac{10}{10}=2\)（6 dB）。</div>
+<div class="rs">\(f_c=\dfrac{1}{2\pi RC}=\dfrac{1}{2\pi\times10^4\times10^{-7}}\approx159\,\mathrm{Hz}\)。</div>
+<div class="rs">\(f=1.59\,\mathrm{kHz}\approx10f_c\)：\(|A|=\dfrac{2}{\sqrt{1+100}}\approx0.199\)。以通带增益 2 为基准，变化量为 \(20\lg(0.199/2)\approx-20\,\mathrm{dB}\)。</div>
+</div></div>
+
+<h2 id="lp2"><span class="n">9.1.3</span>二阶有源低通滤波器</h2>
+<p>用两节 RC，并把第一节的电容不接地，而是接到输出端 <a class="src" data-s="6"></a>：</p>
+<div class="panel fig"><svg id="lp2C" class="wide" viewBox="0 0 520 260" role="img" aria-label="二阶有源低通"></svg>
+<div class="cap">A 点到输出的电容在 \(\omega_c\) 附近把输出送回来，是正反馈，用来补偿两节 RC 在转折频率附近的过度衰减，使转折变陡；它在低频（电容开路）和高频（第二节电容把 \(u_p\) 短路到地）都不起作用。</div></div>
+<p>对 A 点和同相端各列一次 KCL，可得 <a class="src" data-s="7"></a>：</p>
+<div class="formula boxed">\[\begin{aligned}
+A(s)&=\frac{A_{uf}}{1+(3-A_{uf})sRC+(sRC)^2}\\
+&=\frac{A_0\,\omega_c^2}{s^2+(\omega_c/Q)s+\omega_c^2},\\
+A_0&=A_{uf}=1+\frac{R_f}{R_1},\\
+\omega_c&=\frac1{RC},\qquad Q=\frac1{3-A_{uf}}.
+\end{aligned}\]</div>
+<details class="deriv"><summary>推导过程：二阶低通的传递函数</summary>
+<p>记 \(x=sRC\)。同相端电压 \(U_p\)，A 点电压 \(U_A\)，输出 \(U_o=A_{uf}U_p\)。</p>
+<div class="step"><b>①</b><div>同相端（虚断，流进运放的电流为零）：从 A 点经 \(R\) 流来的电流全部流进下面的电容：\[\frac{U_A-U_p}{R}=U_p\,sC\ \Rightarrow\ U_A=(1+x)U_p\]</div></div>
+<div class="step"><b>②</b><div>A 点：从输入经 \(R\) 流进来的电流，分成流向输出的电容电流和流向同相端的电阻电流：\[\frac{U_i-U_A}{R}=(U_A-U_o)sC+\frac{U_A-U_p}{R}\]两边乘 \(R\)：\(U_i=U_A(2+x)-U_ox-U_p\)。</div></div>
+<div class="step"><b>③</b><div>代入 \(U_p=U_o/A_{uf}\)、\(U_A=(1+x)U_o/A_{uf}\)：\[\begin{aligned}
+U_i&=\frac{U_o}{A_{uf}}[(1+x)(2+x)-1]-U_o x\\
+&=\frac{U_o}{A_{uf}}[1+3x+x^2-A_{uf}x]\\
+&=\frac{U_o}{A_{uf}}[1+(3-A_{uf})x+x^2].
+\end{aligned}\]</div></div>
+<div class="step"><b>④</b><div>\(A(s)=\dfrac{U_o}{U_i}=\dfrac{A_{uf}}{1+(3-A_{uf})sRC+(sRC)^2}\)。分子分母同除以 \((RC)^2\) 并代入 \(\omega_c=1/RC\) 即得第二种写法，比较一次项系数得 \(\frac1Q=3-A_{uf}\)。</div></div>
+</details>
+<p>令 \(s=j\omega\)：\(\dfrac{A}{A_0}=\dfrac{1}{1-(\omega/\omega_c)^2+j\,\omega/(Q\omega_c)}\)。在 \(\omega=\omega_c\) 处实部抵消，\(|A|=QA_0\)，所以 \(Q\) 决定转折处的形状：</p>
+<details class="deriv"><summary>区分特征频率、峰值频率和截止频率</summary>
+<p>记 \(x=\omega/\omega_c\)。对分母取模再平方，得到 \(D=(1-x^2)^2+x^2/Q^2=1+(1/Q^2-2)x^2+x^4\)，而 \(|A|/A_0=1/\sqrt D\)。</p>
+<p>令 \(y=x^2\ge0\)，则 \(D\) 是开口向上的抛物线，顶点在 \(y=1-1/(2Q^2)\)。只有 \(Q>1/\sqrt2\) 时，顶点才在正频率，对应增益峰值。若 \(Q=1/\sqrt2\)，二次项消失，\(D=1+x^4\)，通带起点最平坦。</p>
+<p>相对直流下降约 \(3\,\mathrm{dB}\) 的半功率点由 \(D=2\) 决定。只有在最平坦的情形，它才恰好是 \(x=1\)。例如 \(Q=1\) 时峰值在 \(x\approx0.707\)，而半功率点在 \(x\approx1.272\)。</p></details>
+<ul>
+<li>\(Q=0.707\)（\(A_{uf}=1.586\)）：通带最平坦，\(\omega_c\) 处正好下降 3 dB，常用。</li>
+<li>\(Q>0.707\)：转折处出现峰；\(Q\lt0.707\)：转折变得平缓。</li>
+<li>\(\omega\gg\omega_c\) 时 \(|A|\approx A_0(\omega_c/\omega)^2\)，每十倍频下降 40 dB，比一阶陡一倍。</li>
+<li>\(A_{uf}\ge3\) 时 \(Q\to\infty\) 或为负，理想模型在等号处为临界振荡，超过时不稳定，不能再当稳定的滤波器用。所以必须 \(A_{uf}\lt3\)。</li>
+</ul>
+<details class="figfold demo"><summary>动手试：改变 \(A_{uf}\) 看 \(Q\) 和幅频特性</summary>
+<div class="panel"><div class="ctl"><label for="auf">\(A_{uf}\)</label><input type="range" id="auf" min="1" max="2.9" step="0.01" value="1.59"><output for="auf"></output></div>
+<div class="readout" id="lp2Out"></div>
+<svg id="lp2Q" class="wide" viewBox="0 0 620 240" role="img" aria-label="二阶低通幅频"></svg></div></details>
+<div class="ex"><div class="exh"><span class="tag">例 9.2</span>设计一个最平坦的二阶低通</div>
+<p>要求 \(f_c\approx1.6\,\mathrm{kHz}\)，\(Q=0.707\)。取 \(C=0.01\,\mu\mathrm F\)、\(R_1=10\,\mathrm{k\Omega}\)，求 \(R\) 和 \(R_f\)。</p>
+<div class="fig"><svg id="readLP2" class="wide readable" viewBox="0 0 452 278" role="img" aria-label="二阶低通的实际特征频率和半功率点"></svg><div class="cap">取 \(R=10\,\mathrm{k\Omega}\) 后，截止频率约 \(1.59\,\mathrm{kHz}\)。纵轴是增益，红点读数为 \(1.586/\sqrt2\approx1.12\)。</div></div>
+<div class="reveal">
+<div class="rs">\(R=\dfrac{1}{2\pi f_cC}=\dfrac{1}{2\pi\times1600\times10^{-8}}\approx9.95\,\mathrm{k\Omega}\)，取 \(10\,\mathrm{k\Omega}\)，\(f_c\approx1.59\,\mathrm{kHz}\)。</div>
+<div class="rs">\(Q=\dfrac{1}{3-A_{uf}}=0.707\ \Rightarrow\ A_{uf}=3-1.414=1.586\)，\(R_f=0.586R_1\approx5.86\,\mathrm{k\Omega}\)。</div>
+<div class="rs">验算：\(\omega=\omega_c\) 处 \(|A|=QA_0=0.707\times1.586\approx1.12\)，正好是通带 1.586 的 \(1/\sqrt2\)，即下降 3 dB。</div>
+</div></div>
+
+<h2 id="hp2"><span class="n">9.1.4</span>二阶有源高通滤波器</h2>
+<p>把低通选频网络中的电阻与电容互换，保留运放的电阻分压支路，就得到高通 <a class="src" data-s="8"></a>：</p>
+<div class="panel fig"><svg id="hp2C" class="wide" viewBox="0 0 520 260" role="img" aria-label="二阶有源高通"></svg></div>
+<p>记 \(x=sRC\)。低通推导用到的导纳比为 \(sC/(1/R)=x\)，互换后变为 \((1/R)/(sC)=1/x\)。把低通分母中的 \(x\) 换成 \(1/x\)，再将分子和分母同乘 \(x^2\)，得</p>
+\[A(s)=\frac{A_{uf}}{1+(3-A_{uf})/x+1/x^2}
+=\frac{A_{uf}x^2}{x^2+(3-A_{uf})x+1}.\]
+<p>用 \(x=s/\omega_c\) 还原成频率变量，便有</p>
+\[ A(s)=\frac{A_{uf}\,s^2}{s^2+\dfrac{\omega_c}{Q}s+\omega_c^2},\qquad \omega_c=\frac1{RC},\qquad Q=\frac{1}{3-A_{uf}} \]
+<p>\(\omega\to\infty\) 时 \(A\to A_{uf}\)；\(\omega\ll\omega_c\) 时 \(|A|\approx A_{uf}(\omega/\omega_c)^2\)，每十倍频上升 40 dB。\(\omega_c\)、\(Q\) 的公式和 \(A_{uf}\lt3\) 的要求都与低通相同。</p>
+
+<h2 id="bp"><span class="n">9.1.5</span>二阶有源带通滤波器</h2>
+<p>低通的截止频率 \(\omega_H\) 高于高通的截止频率 \(\omega_L\) 时，把两者串联，只有 \(\omega_L\sim\omega_H\) 之间的信号能同时通过，就是带通 <a class="src" data-s="9"></a>。实际电路把两节合在一个运放上 <a class="src" data-s="10"></a>：</p>
+<div class="panel fig"><svg id="bpC" class="wide" viewBox="0 0 540 260" role="img" aria-label="二阶有源带通"></svg>
+<div class="cap">输入的 \(R\) 和 M 点对地的 \(C\) 是低通部分；\(C_1\) 和 \(R_3\) 是高通部分；\(R_2\) 从输出接回 M 点，提供正反馈。</div></div>
+<div class="formula boxed">\[\begin{aligned}
+A(s)&=\frac{A_{uf}\,sRC}{1+(3-A_{uf})sRC+(sRC)^2}\\
+&=\frac{A_0\,s/(Q\omega_0)}{1+s/(Q\omega_0)+(s/\omega_0)^2},\\
+A_0&=\frac{A_{uf}}{3-A_{uf}},\\
+\omega_0&=\frac1{RC},\qquad Q=\frac1{3-A_{uf}}.
+\end{aligned}\]</div>
+<p>这个式子的性质 <a class="src" data-s="11"></a>：\(\omega\to0\) 时分子 \(\to0\)，\(\omega\to\infty\) 时分母的 \(s^2\) 项占优、\(A\to0\)，中间有峰。\(\omega=\omega_0\) 时 \((sCR)^2=-1\) 与 1 抵消，\(A(j\omega_0)=\dfrac{A_{uf}\,j}{(3-A_{uf})\,j}=A_0\)，是实数且最大，\(\omega_0\) 叫中心频率。增益降到 \(A_0/\sqrt2\) 的两个频率之差为通带宽度 \(BW=\omega_0/Q\)（推导见下）。\(Q\) 越大，通带越窄、选择性越好 <a class="src" data-s="12"></a>。</p>
+<div class="panel fig"><svg id="bpQ" class="wide" viewBox="0 0 620 230" role="img" aria-label="带通幅频与 Q"></svg><div class="cap">由外到内依次为 \(Q=0.5,1,2,5,10\)，粗线是 \(Q=2\)。横线是 −3 dB，它与曲线的两个交点之间就是通带。</div></div>
+<details class="deriv"><summary>推导过程：带通的传递函数和通带宽度</summary>
+<p>记 \(x=sRC\)，\(U_o=A_{uf}U_p\)。</p>
+<div class="step"><b>①</b><div>同相端：\(C_1\) 的电流全部流进 \(R_3=2R\)：\((U_M-U_p)sC=\dfrac{U_p}{2R}\ \Rightarrow\ U_M=U_p\dfrac{1+2x}{2x}\)。</div></div>
+<div class="step"><b>②</b><div>M 点：\(\dfrac{U_i-U_M}{R}=U_MsC+\dfrac{U_M-U_o}{R}+(U_M-U_p)sC\)，最后一项等于 \(\dfrac{U_p}{2R}\)。乘 \(R\)：\(U_i=U_M(2+x)-U_o+\dfrac{U_p}{2}\)。</div></div>
+<div class="step"><b>③</b><div>代入 \(U_p=U_o/A_{uf}\)：\[\begin{aligned}
+U_i&=\frac{U_o}{A_{uf}}\frac{(1+2x)(2+x)+x}{2x}-U_o\\
+&=\frac{U_o}{A_{uf}}\frac{1+3x+x^2}{x}-U_o\\
+&=\frac{U_o[1+(3-A_{uf})x+x^2]}{A_{uf}x}.
+\end{aligned}\]取倒数即得上面的 \(A(s)\)。</div></div>
+<div class="step"><b>④</b><div>令 \(s=j\omega\)、\(y=\omega/\omega_0\)：\(\dfrac{A}{A_0}=\dfrac{1}{1+jQ\left(y-\frac1y\right)}\)。\(|A|=A_0/\sqrt2\) 时 \(Q\left(y-\frac1y\right)=\pm1\)，两边同乘 \(y\)，得 \(y^2\mp y/Q-1=0\)。两个方程各有一个正根。
+\[\begin{aligned}
+ y_1&=\sqrt{1+1/(4Q^2)}-1/(2Q),\\
+ y_2&=\sqrt{1+1/(4Q^2)}+1/(2Q).
+\end{aligned}\]
+相减得 \(y_2-y_1=1/Q\)，故角频率带宽为 \(\omega_2-\omega_1=\omega_0/Q\)，换成赫兹是 \(f_2-f_1=f_0/Q\)。</div></div>
+</details>
+
+<h2 id="bs"><span class="n">9.1.6</span>二阶有源带阻滤波器</h2>
+<p>常用双 T 网络 <a class="src" data-s="13"></a>：上面一个 T 由两个 \(C\) 和接到输出的 \(R/2\) 组成（高通），下面一个 T 由两个 \(R\) 和接地的 \(2C\) 组成（低通）。在 \(\omega_0=1/RC\) 处两路信号到达同相端时大小相等、相位相反，正好抵消。</p>
+<div class="panel fig"><svg id="bsC" class="wide" viewBox="0 0 550 290" role="img" aria-label="双 T 带阻滤波器"></svg></div>
+\[\begin{aligned}
+A(j\omega)&=\frac{A_0[1-(\omega/\omega_0)^2]}{1-(\omega/\omega_0)^2+j\omega/(Q\omega_0)},\\
+A_0&=A_{uf},\qquad \omega_0=\frac1{RC},\\
+Q&=\frac{1}{2(2-A_{uf})}.
+\end{aligned}\]
+<details class="deriv"><summary>推导过程 · 双 T 网络的两个中点</summary>
+<p>记上方两电容的中点为 \(U_a\)，下方两电阻的中点为 \(U_b\)，令 \(x=sRC\)。两个中点分别列 KCL，并把方程同乘 \(R\)。</p>
+\[\begin{aligned}
+x(2U_a-U_i-U_p)+2(U_a-U_o)&=0,\\
+2U_b-U_i-U_p+2xU_b&=0.
+\end{aligned}\]
+<p>解出 \(U_a=[x(U_i+U_p)+2U_o]/[2(1+x)]\)，\(U_b=(U_i+U_p)/[2(1+x)]\)。同相输入端不分流，故 \(x(U_p-U_a)+(U_p-U_b)=0\)。代入这两个中点电压。</p>
+\[2(1+x)^2U_p=(1+x^2)(U_i+U_p)+2xU_o.\]
+<p>再把 \(U_o=A_{uf}U_p\) 代入，合并同类项得 \([1+2(2-A_{uf})x+x^2]U_p=(1+x^2)U_i\)。分母的一次项决定阻尼，分子则在 \(x=j\) 时恰好为零。</p></details>
+<p>\(\omega=\omega_0\) 时分子 \(1-1=0\)，增益为零，这就是阻带中心 <a class="src" data-s="14"></a>。\(Q\) 越大阻带越窄，要求 \(A_{uf}\lt2\)。</p>
+<div class="panel fig"><svg id="bsP" class="wide" viewBox="0 0 620 220" role="img" aria-label="带阻幅频"></svg></div>
+<div class="ex"><div class="exh"><span class="tag">例 9.3</span>滤除 50 Hz 工频干扰</div>
+<p>用双 T 带阻滤波器滤除 50 Hz 干扰，取 \(C=0.1\,\mu\mathrm F\)，求 \(R\)；要求 \(Q=2\)，求 \(A_{uf}\)。</p>
+<div class="fig"><svg id="readBS" class="wide readable" viewBox="0 0 452 278" role="img" aria-label="双 T 带阻滤波器的两个半功率点和零点"></svg><div class="cap">中心频率 \(50\,\mathrm{Hz}\) 处增益为零。取 \(Q=2\)，曲线在 \(39.0\,\mathrm{Hz}\) 和 \(64.0\,\mathrm{Hz}\) 两次经过 \(0.707\) 的水平线。</div></div>
+<div class="reveal">
+<div class="rs">\(R=\dfrac{1}{2\pi f_0C}=\dfrac{1}{2\pi\times50\times10^{-7}}\approx31.8\,\mathrm{k\Omega}\)；另两个元件为 \(R/2\approx15.9\,\mathrm{k\Omega}\)、\(2C=0.2\,\mu\mathrm F\)。</div>
+<div class="rs">\(Q=\dfrac{1}{2(2-A_{uf})}=2\ \Rightarrow\ A_{uf}=1.75\)，\(R_f=0.75R_1\)。阻带宽度 \(f_0/Q=25\,\mathrm{Hz}\)。</div>
+<div class="rs"><b>求阻带两侧的频率。</b> 令 \(y=f/f_0\)，把 \(s=j\omega\) 代入带阻传递函数，取模后得到
+\[\frac{|A|}{A_0}=\frac{|1-y^2|}{\sqrt{(1-y^2)^2+(y/Q)^2}}.\]
+令左边为 \(1/\sqrt2\)，两边平方并约去公因子，得 \(|1-y^2|=y/Q\)。中心频率左边取 \(1-y^2=y/Q\)，右边取 \(y^2-1=y/Q\)。各取一个正根，得到
+\[f_{L,H}=f_0\left(\sqrt{1+\frac1{4Q^2}}\mp\frac1{2Q}\right).\]
+代入 \(f_0=50\,\mathrm{Hz},Q=2\)，得到 \(39.04\,\mathrm{Hz}\) 和 \(64.04\,\mathrm{Hz}\)。两者之差为 \(25\,\mathrm{Hz}\)，几何平均值为 \(50\,\mathrm{Hz}\)。</div>
+</div></div>
+
+<h2 id="osc"><span class="n">9.2</span>正弦波振荡的条件</h2>
+<p>正弦波振荡电路是一个<b>没有输入信号、带选频网络的正反馈放大电路</b> <a class="src" data-s="16"></a>。先把反馈环在 1、2 两点断开：</p>
+<div class="panel fig"><svg id="oscBlk" class="wide" viewBox="0 0 560 230" role="img" aria-label="振荡电路方框图"></svg></div>
+<p>在 1 点加一个信号 \(\dot X_a\)，经放大和反馈回到 2 点：\(\dot X_f=\dot F\dot X_o=\dot A\dot F\dot X_a\)。如果 \(\dot X_f\) 与 \(\dot X_a\) 大小相等、相位相同，把 1、2 接上以后，反馈信号就能代替原来的输入，电路自己维持输出。所以振荡的条件是 <a class="src" data-s="17"></a>：</p>
+<div class="formula boxed">\[\begin{aligned}
+\dot A\dot F&=1,\\
+|\dot A\dot F|&=1\quad\text{（振幅平衡）},\\
+\varphi_a+\varphi_f&=2n\pi\quad\text{（相位平衡）}.
+\end{aligned}\]</div>
+<p>这与第 7 章的“自激振荡”是同一件事：负反馈电路里 \(1+\dot A\dot F=0\) 是要避免的故障，这里把反馈改成正反馈，有意让环路增益等于 1。</p>
+<ul>
+<li><b>选频网络</b>：相位条件只在一个频率 \(f_0\) 上满足，电路才输出单一频率的正弦波。这需要环路里有一个选频网络，振荡频率由它决定。</li>
+<li><b>起振</b>：电路接通时只有噪声和电源冲击，信号极小。必须 \(|\dot A\dot F|>1\)，信号才会一圈一圈地增大 <a class="src" data-s="23"></a>。</li>
+<li><b>稳幅</b>：幅度增大到一定程度后，要有非线性环节使 \(|\dot A\dot F|\) 降回 1，幅度才稳定 <a class="src" data-s="24"></a>。靠运放饱和来限幅也能停住，但波形会被削顶。</li>
+</ul>
+<p>所以正弦波振荡电路由四部分组成：放大电路、正反馈网络、选频网络、稳幅环节。按选频网络分类 <a class="src" data-s="18"></a>：RC 振荡电路（约 1 Hz～1 MHz）、LC 振荡电路（1 MHz 以上）、石英晶体振荡电路（频率最稳定）。</p>
+
+<h2 id="wien"><span class="n">9.2.1</span>RC 文氏桥振荡电路</h2>
+<p>放大电路是同相比例放大（\(\varphi_a=0\)），选频网络是 RC 串并联电路，兼作正反馈网络，接到同相端 <a class="src" data-s="20"></a>：</p>
+<div class="panel fig"><svg id="wienC" class="wide" viewBox="0 0 540 300" role="img" aria-label="文氏桥振荡电路"></svg></div>
+<h3>选频网络的频率特性 <a class="src" data-s="21"></a></h3>
+<p>\(Z_1=R+\dfrac1{j\omega C}\)（串联），\(Z_2=\dfrac{R}{1+j\omega RC}\)（并联）。反馈系数 \(\dot F_u=\dfrac{\dot U_f}{\dot U_o}=\dfrac{Z_2}{Z_1+Z_2}\)，先算它的倒数比较简单：</p>
+\[\begin{aligned}
+\frac1{\dot F_u}&=1+\frac{Z_1}{Z_2}\\
+&=1+\left(R+\frac1{j\omega C}\right)\frac{1+j\omega RC}R\\
+&=1+\left(1+\frac1{j\omega RC}\right)(1+j\omega RC)\\
+&=1+1+j\omega RC+\frac1{j\omega RC}+1\\
+&=3+j\left(\omega RC-\frac1{\omega RC}\right).
+\end{aligned}\]
+<p>令 \(\omega_0=1/RC\)：</p>
+<div class="formula boxed">\[ \dot F_u=\frac{1}{3+j\left(\dfrac{\omega}{\omega_0}-\dfrac{\omega_0}{\omega}\right)} \]</div>
+<p>\(\omega=\omega_0\) 时虚部为零，\(|\dot F_u|\) 最大，等于 \(\dfrac13\)，且 \(\varphi_f=0\)，\(\dot U_f\) 与 \(\dot U_o\) 同相 <a class="src" data-s="22"></a>；偏离 \(\omega_0\) 时幅度变小、相位偏开。</p>
+<div class="panel fig"><svg id="wienF" class="wide" viewBox="0 0 620 280" role="img" aria-label="RC 串并联网络频率特性"></svg></div>
+<h3>振荡频率与起振条件</h3>
+<ul>
+<li><b>相位</b> <a class="src" data-s="25"></a>：\(\varphi_a=0\)，只有在 \(\omega_0\) 处 \(\varphi_f=0\)，相位条件满足，振荡频率 \(f_0=\dfrac{1}{2\pi RC}\)。</li>
+<li><b>幅值</b>：\(f_0\) 处 \(F_u=\frac13\)，振幅平衡要求 \(A_{uf}F_u=1\)，即 \(A_{uf}=1+\dfrac{R_f}{R_1}=3\)，\(R_f=2R_1\)。</li>
+<li><b>起振</b>：要求 \(A_{uf}F_u>1\)，所以 \(R_f\) 略大于 \(2R_1\)。太大则幅度一直增长到饱和，波形削顶。</li>
+</ul>
+<details class="figfold demo"><summary>动手试：\(A_{uf}\) 小于、等于、大于 3 时的输出</summary>
+<div class="panel"><div class="ctl"><label for="wA">\(A_{uf}\)</label><input type="range" id="wA" min="2.85" max="3.2" step="0.01" value="3.05"><output for="wA"></output></div>
+<div class="readout" id="wienOut"></div>
+<svg id="wienD" class="wide" viewBox="0 0 640 230" role="img" aria-label="起振波形"></svg>
+<div class="cap">初始只有 0.5 V 的扰动。每个周期幅度乘以 \(e^{\pi(A_{uf}-3)}\)，这个指数由电路的特征方程 \((sRC)^2+(3-A_{uf})sRC+1=0\) 的根决定。</div></div></details>
+<h3>稳幅措施 <a class="src" data-s="26"></a></h3>
+<p>用非线性元件让负反馈的强弱随输出幅度自动调节。例如把 \(R_f\) 换成负温度系数的热敏电阻：</p>
+输出幅度增大时，流过 \(R_f\) 的电流增大，热敏电阻升温，阻值减小。同相增益 \(A_{uf}=1+R_f/R_1\) 随之降低。降到 3 时，\(A_{uf}F_u=3\times1/3=1\)，振幅稳定。
+<p>也常在 \(R_f\) 上并联两只反向并联的二极管：幅度大时二极管导通，等效 \(R_f\) 减小。</p>
+<div class="ex"><div class="exh"><span class="tag">例 9.4</span>文氏桥振荡电路的元件选择</div>
+<p>要求 \(f_0\approx1.6\,\mathrm{kHz}\)，取 \(C=0.01\,\mu\mathrm F\)、\(R_1=10\,\mathrm{k\Omega}\)，求 \(R\) 和 \(R_f\)。</p>
+<details class="figfold"><summary>配图：带数值的电路（含解答数值）</summary><div class="fig"><svg id="wienN" class="wide" viewBox="0 0 540 310" role="img" aria-label="例 9.4 数值"></svg></div></details>
+<div class="reveal">
+<div class="rs">\(R=\dfrac{1}{2\pi f_0C}\approx10\,\mathrm{k\Omega}\)，\(f_0=\dfrac{1}{2\pi\times10^4\times10^{-8}}\approx1.59\,\mathrm{kHz}\)。</div>
+<div class="rs">起振要求 \(R_f>2R_1=20\,\mathrm{k\Omega}\)，例如取 \(22\,\mathrm{k\Omega}\)（\(A_{uf}=3.2\)），并配稳幅环节使稳定时等效 \(R_f=20\,\mathrm{k\Omega}\)。</div>
+</div></div>
+
+<h2 id="phase"><span class="n">9.2.2</span>RC 移相式振荡电路</h2>
+<p>从右边的输出端沿上方三个电容向左读，依次经过 \(u_1、u_2、u_f\)。最后一只电阻接到反相输入端 N。N 点为虚地，所以这只电阻对移相网络相当于接地的 \(R\)。<a class="src" data-s="27"></a></p>
+<div class="panel fig"><svg id="phaseRC" class="wide readable" viewBox="0 0 482 323" role="img" aria-label="输出经三节电容串联电阻并联的移相网络送回反相输入端"></svg>
+<div class="cap">绿色箭头是读图顺序。反相放大器给出 \(U_o/U_f=-R_f/R\)。要让一周后的信号同相，三个 RC 节合起来也要反相。相邻两节相互加载，三个节点的电流要一起算。</div></div>
+<h3>从三个节点求振荡频率</h3>
+<p>记 \(x=sRC\)，用 \(U_1,U_2,U_f,U_o\) 表示图中各电压的变换量。先从最左端 \(U_f\) 列式。流过电容的电流等于流过输入电阻的电流，\(sC(U_2-U_f)=U_f/R\)。再依次对 \(U_2\) 和 \(U_1\) 用同样的方法列式。</p>
+\[\begin{aligned}
+ x(U_2-U_f)&=U_f,\\
+ x(U_1-U_2)&=U_2+x(U_2-U_f),\\
+ x(U_o-U_1)&=U_1+x(U_1-U_2).
+\end{aligned}\]
+<p>第一式给出 \(U_2=(1+1/x)U_f\)。第二式整理为 \(U_1=(2+1/x)U_2-U_f\)，第三式同理。依次代入可得</p>
+\[\begin{aligned}
+ U_1/U_f&=1+3/x+1/x^2,\\
+ U_o/U_f&=(2+1/x)U_1/U_f-U_2/U_f\\
+ &=1+6/x+5/x^2+1/x^3.
+\end{aligned}\]
+<p>令 \(x=jy\)，其中 \(y=\omega RC>0\)。要和反相放大器的负实数增益相等，虚部必须为零。</p>
+\[\frac{U_o}{U_f}=1-\frac5{y^2}+j\left(\frac1{y^3}-\frac6y\right)\]
+<p>解 \(1-6y^2=0\) 得 \(y=1/\sqrt6\)，于是 \(f_0=1/(2\pi\sqrt6\,RC)\)。代回实部得 \(1-5\times6=-29\)。网络返回的电压只剩输出的 \(1/29\)，起振时反相增益的大小要略大于 29，稳幅后回到 29。</p>
+<p>例如 \(R=10\,\mathrm{k\Omega}\)、\(C=10\,\mathrm{nF}\)，则 \(RC=10^{-4}\,\mathrm s\)，\(f_0\approx650\,\mathrm{Hz}\)。取 \(R_f=300\,\mathrm{k\Omega}\) 时，环路增益为 \(30/29>1\)，可以起振。</p>
+
+<h2 id="lc"><span class="n">9.2.3</span>LC 正弦波振荡电路</h2>
+<p>RC 振荡电路要产生高频，\(R\)、\(C\) 必须很小，而且运放带宽有限，所以 1 MHz 以上用 LC 并联谐振回路作选频网络，放大电路用分立晶体管。</p>
+<h3>LC 并联谐振回路 <a class="src" data-s="28"></a></h3>
+<div class="panel fig"><svg id="lcTank" class="wide" viewBox="0 0 400 220" role="img" aria-label="LC 并联回路"></svg>
+<div class="cap">\(R\) 是电感线圈的损耗电阻，通常很小。</div></div>
+\[\begin{aligned}
+Z&=\frac{(1/j\omega C)(R+j\omega L)}{1/(j\omega C)+R+j\omega L}\\
+&=\frac{L/C+R/(j\omega C)}{R+j[\omega L-1/(\omega C)]}\\
+&\approx\frac{L/C}{R+j[\omega L-1/(\omega C)]}\\
+&\quad(R\ll\omega L).
+\end{aligned}\]
+<p>在上述近似下，令 \(\omega L=1/(\omega C)\) 可消去分母的虚部，得到</p>
+\[ \omega_0=\frac1{\sqrt{LC}},\qquad f_0=\frac1{2\pi\sqrt{LC}},\qquad Z_0=\frac{L}{RC} \]
+<details class="deriv"><summary>计入线圈电阻后，电流与电压何时同相</summary>
+<p>以回路电压为参考，电流满足 \(\dot I_s=\dot I_C+\dot I_L\)，两支路的导纳相加得</p>
+\[\begin{aligned}
+Y&=j\omega C+\frac{1}{R+j\omega L}\\
+&=j\omega C+\frac{R-j\omega L}{R^2+\omega^2L^2}\\
+&=\frac R{R^2+\omega^2L^2}\\
+&\quad+j\left(\omega C-\frac{\omega L}{R^2+\omega^2L^2}\right).
+\end{aligned}\]
+<p>令虚部为零，除以非零的 \(\omega\)，得 \(C=L/(R^2+\omega^2L^2)\)。移项后 \(\omega_r=\sqrt{1/(LC)-(R/L)^2}\)。当 \(R^2\ll L/C\) 时，\(\omega_r\approx\omega_0\)。在 \(\omega_r\) 处，\(R^2+\omega_r^2L^2=L/C\)，此时 \(Y=RC/L\)，所以 \(Z=1/Y=L/(RC)\)。</p></details>
+<p>在上述高品质因数近似下，谐振时回路阻抗近似为纯电阻，幅值达到峰值。<b>品质因数</b> \(Q=\dfrac{\omega_0L}{R}=\dfrac{1}{\omega_0CR}\) 衡量回路损耗的大小，一般几十到几百 <a class="src" data-s="29"></a>。代入可得 \(Z_0=Q\omega_0L\)，以及</p>
+\[ |\dot I_C|=\omega_0C|\dot U_o|=\omega_0C\cdot Z_0|\dot I_s|=\omega_0C\cdot\frac{L}{RC}|\dot I_s|=Q|\dot I_s| \]
+<p>\(Q\gg1\) 时 \(|\dot I_C|\approx|\dot I_L|\gg|\dot I_s|\)：电流主要在 L、C 之间来回交换。\(Q\) 越大，谐振曲线越尖，选频性越好：</p>
+<div class="panel fig"><svg id="lcZ" class="wide" viewBox="0 0 720 200" role="img" aria-label="LC 回路谐振曲线"></svg><div class="cap">左：阻抗的模；右图的阻抗角在谐振点左侧为正，呈感性，在右侧为负，呈容性。细线 \(Q=10\)，粗线 \(Q=50\)。</div></div>
+<div class="ex"><div class="exh"><span class="tag">例 9.5</span>LC 回路的谐振参数</div>
+<p>\(L=100\,\mu\mathrm H\)，\(C=100\,\mathrm{pF}\)，线圈损耗电阻 \(R=10\,\Omega\)。求 \(f_0\)、\(Q\)、\(Z_0\)。</p>
+<div class="fig"><svg id="readLC" class="wide readable" viewBox="0 0 452 278" role="img" aria-label="品质因数为一百的 LC 回路的谐振曲线"></svg><div class="cap">横轴放大到谐振频率附近。峰值 \(100\,\mathrm{k\Omega}\) 的 \(1/\sqrt2\) 约为 \(70.7\,\mathrm{k\Omega}\)，此高度上两交点相隔约 \(1.5915\,\mathrm{MHz}/100=15.9\,\mathrm{kHz}\)。</div></div>
+<div class="reveal">
+<div class="rs">\(\omega_0=\dfrac{1}{\sqrt{10^{-4}\times10^{-10}}}=10^7\,\mathrm{rad/s}\)，\(f_0\approx1.59\,\mathrm{MHz}\)。</div>
+<div class="rs">\(Q=\dfrac{\omega_0L}{R}=\dfrac{10^7\times10^{-4}}{10}=100\)。</div>
+<div class="rs">\(Z_0=\dfrac{L}{RC}=\dfrac{10^{-4}}{10\times10^{-10}}=100\,\mathrm{k\Omega}\)（或 \(Q\omega_0L=100\times1\,\mathrm{k\Omega}\)）。</div>
+</div></div>
+<h3>三点式 LC 振荡电路 <a class="src" data-s="30"></a> <a class="src" data-s="31" data-correction="ratio31"></a></h3>
+<p>把谐振回路的三个端点分别接到晶体管的三个电极，叫三点式。画出交流通路（电源、旁路电容接地），晶体管接成共射：</p>
+<div class="grid2">
+<div class="panel fig"><svg id="tpL" viewBox="0 0 400 226" role="img" aria-label="电感三点式"></svg><div class="cap">电感三点式：c–e 间 \(L_1\)、b–e 间 \(L_2\)、c–b 间 \(C\)。</div></div>
+<div class="panel fig"><svg id="tpC" viewBox="0 0 400 226" role="img" aria-label="电容三点式"></svg><div class="cap">电容三点式：c–e 间 \(C_1\)、b–e 间 \(C_2\)、c–b 间 \(L\)。</div></div>
+</div>
+<p><b>判断能否振荡</b>：与发射极相连的两个电抗元件性质相同，c–b 之间的元件性质相反。道理是：谐振时回路电流在 c–e、b–e 两个同性电抗上产生的电压方向相反，b 端电压与 c 端反相；共射电路本身反相 180°，合起来正好 360°，满足相位条件。</p>
+<div class="tbl"><table>
+<thead><tr><th></th><th>电感三点式</th><th>电容三点式</th></tr></thead>
+<tbody>
+<tr><td>振荡频率</td><td>\(f_0\approx\dfrac{1}{2\pi\sqrt{(L_1+L_2+2M)C}}\)（\(M\) 为两段线圈的互感）</td><td>\(f_0\approx\dfrac{1}{2\pi\sqrt{L\dfrac{C_1C_2}{C_1+C_2}}}\)</td></tr>
+<tr><td>反馈电压取自</td><td>\(L_2\)：对高次谐波阻抗大，谐波多，波形较差</td><td>\(C_2\)：对高次谐波阻抗小，谐波被滤掉，波形好</td></tr>
+<tr><td>起振</td><td>增益大，适当选 \(L_2/L_1\) 即可；加大 \(L_2\)（或减小 \(L_1\)）有利于起振</td><td>\(\beta\) 选大一些（例如数十），电容比值适当</td></tr>
+<tr><td>调频</td><td>调 \(C\) 方便</td><td>要同时改 \(C_1\)、\(C_2\)，不方便；常在 \(L\) 两端并一个小的可调电容，小范围调频 <a class="src" data-s="32"></a></td></tr>
+</tbody></table></div>
+<p>频率公式就是回路的总电感（或总电容）代入 \(1/(2\pi\sqrt{LC})\)：电感三点式中，线圈旁的黑点标同名端。沿 c 到 e 再到 b 依次从两个同名端流入，互感助磁，总电感 \(L_1+L_2+2M\)；电容三点式两个电容串联，总电容 \(\frac{C_1C_2}{C_1+C_2}\)。例如 \(C_1=C_2=200\,\mathrm{pF}\)、\(L=50\,\mu\mathrm H\)：总电容 100 pF，\(f_0=\frac{1}{2\pi\sqrt{5\times10^{-5}\times10^{-10}}}\approx2.25\,\mathrm{MHz}\)。</p>
+<div class="fix" id="ratio31" tabindex="-1"><b>课件 S31 勘误</b>　图中 \(u_o=u_c-u_e\) 跨在 \(C_1\) 上，\(u_f=u_b-u_e\) 跨在 \(C_2\) 上。忽略管子对回路的加载，两只电容流过相同的串联电流。两电压都以中点 e 为负端，沿回路取压降时其中一项需换号，故
+\[ F=\frac{\dot U_f}{\dot U_o}\approx-\frac{1/(j\omega C_2)}{1/(j\omega C_1)}=-\frac{C_1}{C_2}.\]
+课件给出的 \(C_2/C_1=0.01\sim0.5\) 与同一行的 \(C_1=C_2\) 互相矛盾。若两者相等，\(|F|\approx1\)。若要 \(|F|=0.2\)，应取 \(C_2=5C_1\)。能否起振还要核对实际负载下的环路增益和相位。</div>
+
+<h2 id="xtal"><span class="n">9.2.4</span>石英晶体振荡电路</h2>
+<p>通信电路的载波、数字系统的时钟要求频率十分稳定 <a class="src" data-s="33"></a>，用<b>频率稳定度</b> \(\Delta f/f_0\) 衡量（\(\Delta f\) 是频率偏移）。LC 振荡电路的频率由 \(L\)、\(C\)、\(R\) 和 \(Q\) 决定，\(Q\) 越大越稳定，但一般只能到几百 <a class="src" data-s="34"></a>。石英晶体的 \(Q\) 可达 \(10^4\sim5\times10^5\)。</p>
+<p>石英晶片两面镀银做电极 <a class="src" data-s="35"></a>。两极加电压，晶片会发生机械形变；反过来形变又会产生电场（压电效应）。外加交变电压的频率等于晶片的固有频率（由尺寸决定）时，机械振动的幅度急剧增大，这就是<b>压电谐振</b> <a class="src" data-s="36"></a>。</p>
+<div class="grid2">
+<div class="panel fig"><svg id="xtalEq" class="readable" viewBox="0 0 300 260" role="img" aria-label="石英晶体等效电路"></svg><div class="cap">等效电路 <a class="src" data-s="37"></a>：\(L\) 模拟晶片的质量（惯性），\(C\) 模拟弹性，\(R\) 模拟损耗，\(C_0\) 是两极板间的静电容。</div></div>
+<div class="panel fig"><svg id="xtalX" class="wide readable" viewBox="0 0 475 270" role="img" aria-label="石英晶体电抗特性"></svg><div class="cap">横轴是角频率，纵轴是电抗 \(X\)。红点是曲线与横轴的交点，\(X=0\)。曲线在横轴上方时 \(X>0\)，晶体呈感性。图中放大了两谐振频率的间距。</div></div>
+</div>
+<p>典型参数（4 MHz 晶体）<a class="src" data-s="38"></a>：\(L=100\,\mathrm{mH}\)，\(C=0.015\,\mathrm{pF}\)，\(C_0=5\,\mathrm{pF}\)，\(R=100\,\Omega\)。\(L\) 极大、\(C\) 极小、\(R\) 很小，所以 \(Q=\omega_sL/R\) 极高。</p>
+<h3>从两条支路求串联和并联谐振频率</h3>
+<p><b>先看振动支路。</b> 电感和电容串联，电抗相加得 \(X_m=\omega L-1/(\omega C)\)。令 \(X_m=0\)，两边乘 \(\omega C\)，得到 \(\omega_s^2LC=1\)，所以 \(f_s=1/(2\pi\sqrt{LC})\)。串联谐振时支路只剩小电阻 \(R\)，远小于 \(C_0\) 的容抗，晶体两端的阻抗接近 \(R\)。<a class="src" data-s="39"></a></p>
+<p><b>再看两条并联支路。</b> 超过 \(f_s\) 后，振动支路呈感性，电流滞后于电压。另一条支路的电流超前。忽略损耗时，两路在端口处恰好抵消就是并联谐振。把端口电压记为 \(\dot U\)，有 <a class="src" data-s="40"></a></p>
+\[\begin{aligned}
+\frac{\dot U}{jX_m}+j\omega_p C_0\dot U&=0,\\
+\omega_p L-\frac{1}{\omega_p C}&=\frac{1}{\omega_p C_0},\\
+\omega_p^2 L&=\frac1C+\frac1{C_0}.
+\end{aligned}\]
+<p>两边除以 \(\omega_s^2L=1/C\) 再开方，得 \(f_p=f_s\sqrt{1+C/C_0}\)。在 \(f_s\) 和 \(f_p\) 之间，感性支路的电流更大，晶体呈感性。超过 \(f_p\) 后，静电容的电流更大，晶体又呈容性。</p>
+<p>代入上面的数值，\(f_s\approx4.11\,\mathrm{MHz}\)，\(Q=2\pi f_sL/R\approx2.6\times10^4\)。由于 \(C/C_0=0.003\)，用 \(\sqrt{1+x}\approx1+x/2\) 可算出感性区有多窄。</p>
+\[\begin{aligned}
+f_p-f_s&\approx f_s\frac{C}{2C_0}\\
+&\approx4.11\,\mathrm{MHz}\times0.0015\\
+&\approx6.2\,\mathrm{kHz}.
+\end{aligned}\]
+<p><b>标称频率</b> <a class="src" data-s="41"></a>：对按规定负载电容标定的并联谐振晶体，标称频率是接入该负载电容 \(C_s\) 后的谐振频率 \(f_s'=f_s\sqrt{1+\frac{C}{C_0+C_s}}\approx f_s\left[1+\frac{C}{2(C_0+C_s)}\right]\)（\(C\ll C_0+C_s\)，用 \(\sqrt{1+x}\approx1+x/2\)）。调 \(C_s\) 可以在很小范围内微调频率。</p>
+<p><b>并联晶体振荡器</b> <a class="src" data-s="42"></a>：把电容三点式中的电感换成晶体，振荡频率落在 \(f_s\sim f_p\) 之间，晶体起电感作用。晶体的等效电感很大而 \(C_s\) 又很小，等效 \(Q\) 极高，其他元件和杂散参数对频率的影响很小，所以频率稳定度很高。</p>
+
+<h2 id="compare"><span class="n">9.3</span>同样的 RC，怎样区分滤波和振荡</h2>
+<div class="key"><a class="when" href="replay.html#r38">回放 38</a>　老师在第 38 节谈到了本章大题。当前回放讲解到第 8 章为止。下面按本章课件自拟一道综合题，帮助练习两种判断方法。</div>
+<div class="ex lab" id="nineMix"><div class="exh"><span class="tag">自拟</span>换一个电容值，再检验能否起振</div>
+<p>左侧是一阶低通后接单位增益缓冲器。右侧是文氏桥正反馈网络，接到同相放大器，负反馈支路 \(R_1=10\,\mathrm{k}\Omega\)、\(R_f=18\,\mathrm{k}\Omega\)。两图的 \(R=10\,\mathrm{k}\Omega\)，\(C=10\,\mathrm{nF}\)。求左图截止频率、右图选频频率，判断右侧能否自行起振。</p>
+<div class="panel fig"><svg id="nineRC" data-lesson="nineRC" class="wide" viewBox="0 0 636 241" role="img" aria-label="一阶低通和文氏桥的两个选频网络"></svg><div class="cap">左边从外部送入信号，缓冲器不加载 RC。右边把输出送回正端，图中仅画选频支路，反相端分压接法见例 9.4。</div></div>
+<div class="reveal"><div class="rs"><b>左边看分压。</b>\(H=1/(1+j\omega RC)\)。当 \(\omega RC=1\)，模降到通带的 \(1/\sqrt2\)，相移为 \(-45^\circ\)，\(f_H=1/(2\pi RC)\approx1.59\,\mathrm{kHz}\)。</div>
+<div class="rs"><b>右边看相位。</b>写 \(Z_s=R+1/(j\omega C)\)，\(Z_p=R/(1+j\omega RC)\)。\(F=Z_p/(Z_s+Z_p)\)，上下同除 \(Z_p\)，化成 \(1/[3+j(\omega RC-1/(\omega RC))]\)。虚部为零时 \(f_0=1.59\,\mathrm{kHz}\)，\(F=1/3\)。</div>
+<div class="rs"><b>再看环路增益。</b>同相放大器 \(A=1+18/10=2.8\)。虽满足相位条件，\(AF=2.8/3&lt;1\)，微弱扰动逐圈变小。将 \(R_f\) 改为 22 kΩ，启动时 \(AF=3.2/3&gt;1\)，还需稳幅机制使稳态的有效增益回到 3，避免削顶。</div>
+</div></div>
+<details class="again"><summary>再算一次　两图的电容全部加倍，变化的量有哪些？</summary><div>左右两个特征频率都减半到约 796 Hz。右边在新选频频率处仍是 \(F=1/3\)，故用 18 kΩ 的电路依旧不能起振。若只换桥中一只电容，就要从阻抗重新列式。</div></details>
+
+<h2 id="sum"><span class="n">小结</span>本章小结与自测</h2>
+<div class="tbl"><table><tbody>
+<tr><td><b>一阶低通</b></td><td>\(A(s)=\dfrac{A_0}{1+s/\omega_c}\)，\(A_0=1+R_f/R_1\)，\(\omega_c=1/RC\)，−20 dB/十倍频</td></tr>
+<tr><td><b>二阶低通 / 高通</b></td><td>\(\omega_c=1/RC\)，\(Q=\dfrac1{3-A_{uf}}\)，\(\omega_c\) 处 \(|A|=QA_0\)；±40 dB/十倍频；要求 \(A_{uf}\lt3\)</td></tr>
+<tr><td><b>带通 / 带阻</b></td><td>带通 \(A_0=\dfrac{A_{uf}}{3-A_{uf}}\)，\(BW=\omega_0/Q\)；带阻（双 T）在 \(\omega_0\) 处增益为零</td></tr>
+<tr><td><b>振荡条件</b></td><td>\(\dot A\dot F=1\)：\(|\dot A\dot F|=1\)，\(\varphi_a+\varphi_f=2n\pi\)；起振 \(|\dot A\dot F|>1\)，再靠稳幅降到 1</td></tr>
+<tr><td><b>文氏桥</b></td><td>\(f_0=\dfrac1{2\pi RC}\)，\(F_u=\frac13\)，\(A_{uf}=3\)（\(R_f=2R_1\)），起振 \(R_f\) 略大于 \(2R_1\)</td></tr>
+<tr><td><b>LC / 晶体</b></td><td>\(f_0=\dfrac1{2\pi\sqrt{LC}}\)，\(Q=\omega_0L/R\)；三点式“射同基反”；晶体 \(f_s=\frac1{2\pi\sqrt{LC}}\)，\(f_p=f_s\sqrt{1+C/C_0}\)</td></tr>
+</tbody></table></div>
+<div class="q" data-a="1"><div class="qt">1. 二阶有源低通滤波器中，\(A_{uf}=2\)，则 \(Q\) 为（　）。</div><div class="opts"><button>0.5</button><button>1</button><button>2</button></div>
+<div class="qex">✓ 正确。\(Q=\frac{1}{3-2}=1\)，在特征频率处 \(|A|=QA_0=A_0\)，相对直流增益为 \(0\,\mathrm{dB}\)。</div></div>
+<div class="q" data-a="2"><div class="qt">2. 文氏桥振荡电路 \(R=16\,\mathrm{k\Omega}\)，\(C=0.01\,\mu\mathrm F\)，振荡频率约为（　）。</div><div class="opts"><button>10 kHz</button><button>6.25 kHz</button><button>1 kHz</button></div>
+<div class="qex">✓ 正确。\(f_0=\frac{1}{2\pi\times1.6\times10^4\times10^{-8}}\approx995\,\mathrm{Hz}\)。</div></div>
+<div class="q" data-a="0"><div class="qt">3. 文氏桥振荡电路中，\(R_1=10\,\mathrm{k\Omega}\)，为保证起振，\(R_f\) 应（　）。</div><div class="opts"><button>略大于 20 kΩ</button><button>等于 10 kΩ</button><button>略小于 20 kΩ</button></div>
+<div class="qex">✓ 正确。起振需要 \(A_{uf}=1+R_f/R_1\) 略大于 3。</div></div>
+<div class="q" data-a="1"><div class="qt">4. 正弦波振荡电路必须满足相位平衡条件，所以其反馈是（　）。</div><div class="opts"><button>负反馈</button><button>正反馈</button><button>无反馈</button></div>
+<div class="qex">✓ 正确。\(\varphi_a+\varphi_f=2n\pi\)，反馈信号与净输入同相，即正反馈。</div></div>
+<div class="q" data-a="2"><div class="qt">5. 石英晶体在并联晶体振荡器中起（　）的作用。</div><div class="opts"><button>电容</button><button>电阻</button><button>电感</button></div>
+<div class="qex">✓ 正确。振荡频率在 \(f_s\sim f_p\) 之间，晶体呈感性，代替电容三点式中的电感。</div></div>
+<p class="key">信号滤波关心哪些频率能通过。电源滤波还要在输入回落时持续给负载供电。 <a href="ch10.html#supply">进入第 10 章 →</a></p>
+</article>
+</div>
+
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/auto-render.min.js"></script>
+<script src="assets/common.js?v=20261229d"></script>
+<script src="assets/ch9.js?v=20261222g"></script>
+<script>initPage(9);</script>
+<script src="assets/figures.js?v=20261229d" data-chapter="9"></script>
+<script src="assets/lessons.js?v=20261229d"></script>
+<script src="assets/study.js?v=20261214c"></script>
+<script src="assets/class.js?v=20261229d"></script>
+</body>
+</html>

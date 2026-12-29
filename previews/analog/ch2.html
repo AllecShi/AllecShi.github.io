@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第2章 BJT 及其放大电路 · 模电讲义</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css?v=20261222g">
+<link rel="stylesheet" href="assets/study.css?v=20261221b">
+<link rel="stylesheet" href="assets/class.css?v=20261229d">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="本章目录"></nav>
+<article>
+<div class="eyebrow">第 2 章 · 课件 62 页及课堂回放 08～19</div>
+<h1>双极结型晶体管及其放大电路</h1>
+<p class="lead">三极管的两个 PN 结共用一层很薄的基区。发射区注入的载流子大多能穿过基区进入集电区，这才使小基极电流能控制较大的集电极电流。本章先讲清它能放大的原因，再学会两件事：算静态工作点（直流），算放大倍数（交流）。</p>
+<div class="key"><b>本章学习目标</b> <a class="src" data-s="1"></a><br>① 理解 BJT 的构成和工作原理　② 掌握输出特性曲线　③ 理解放大电路的“动与静”　④ 掌握静态、动态分析方法</div>
+
+<!-- ============ 2.1.1 ============ -->
+<h2 id="struct"><span class="n">2.1.1</span>BJT 的结构</h2>
+<p>BJT 由三层半导体构成，NPN 或 PNP。三个区各引出一个电极：发射极 e、基极 b、集电极 c；两个 PN 结：<b>发射结</b>（e–b 之间）和<b>集电结</b>（c–b 之间）<a class="src" data-s="6"></a> <a class="src" data-s="7"></a>。</p>
+<div class="panel fig"><svg id="structSvg" class="wide" viewBox="0 0 640 210" role="img" aria-label="NPN结构"></svg></div>
+<div class="tbl"><table>
+<thead><tr><th>区域</th><th>结构特点</th><th>作用 <a class="src" data-s="8"></a></th></tr></thead>
+<tbody>
+<tr><td>发射区 e</td><td><b>掺杂浓度最高</b></td><td>发射载流子</td></tr>
+<tr><td>基区 b</td><td><b>最薄、掺杂浓度最低</b></td><td>传送和控制载流子</td></tr>
+<tr><td>集电区 c</td><td><b>面积最大</b></td><td>收集载流子</td></tr>
+</tbody></table></div>
+<div class="panel fig"><svg id="syms" viewBox="0 0 520 150" role="img" aria-label="NPN与PNP符号"></svg>
+<div class="cap">符号中发射极箭头表示发射结正偏时的电流方向：NPN 向外，PNP 向内。记法：<b>箭头永远从 P 指向 N</b>。</div></div>
+<p class="muted">因为内部有电子和空穴两种载流子参与导电，所以叫“双极型” <a class="src" data-s="5"></a>。</p>
+
+<!-- ============ 2.1.2 ============ -->
+<h2 id="principle"><span class="n">2.1.2</span>放大原理与电流分配</h2>
+<p>三极管能放大的<b>外部条件：发射结正偏，集电结反偏</b> <a class="src" data-s="8"></a> <a class="src" data-s="14"></a>。下面以 NPN 为例说明电子的运动路径：</p>
+<div class="panel fig"><svg id="trans" class="wide" viewBox="0 0 640 315" role="img" aria-label="载流子传输"></svg>
+<div class="legend"><span><i class="ele"></i>蓝色虚线箭头：电子运动方向</span><span><i class="cur"></i>红色实线箭头：电流方向</span></div>
+<div class="cap">① 发射结正偏，发射区大量电子注入基区；② 基区很薄、空穴很少，只有极少数电子在基区复合，形成很小的 \(I_B\)；③ 绝大多数电子扩散到集电结边缘，被反偏集电结的强电场“拉”进集电区，形成 \(I_C\)。</div></div>
+<p>电子带负电。电子从发射极进入 NPN 管，常规电流 \(I_E\) 则从发射极流出。晶体管符号上的黑箭头标在发射极，NPN 朝外，PNP 朝内。</p>
+<p>由 KCL 和传输过程得到电流分配关系 <a class="src" data-s="10"></a> <a class="src" data-s="11"></a>：</p>
+<div class="formula boxed">\[\begin{aligned}
+I_E &= I_B + I_C\\
+I_C&=\bar\beta I_B + I_{CEO}\approx \beta I_B\\
+I_C&=\bar\alpha I_E
+\end{aligned}\]</div>
+<div class="formula">\[\begin{aligned}
+\beta&=\frac{\Delta i_C}{\Delta i_B},\quad \alpha=\frac{\Delta i_C}{\Delta i_E},\\
+\alpha&=\frac{\Delta i_C}{\Delta i_B+\Delta i_C}\\
+&=\frac{\beta}{1+\beta},\quad\beta=\frac{\alpha}{1-\alpha}.
+\end{aligned}\]</div>
+<div class="panel">
+<p>上式的分母来自 \(\Delta i_E=\Delta i_B+\Delta i_C\)。分子、分母同时除以 \(\Delta i_B\) 就得到 \(\beta/(1+\beta)\)。例如 \(\beta=50\) 时，\(\alpha=50/51\approx0.980\)。</p>拖动 \(I_B\)，看三个电流的比例（取 \(\beta=50\)）。
+<div class="ctl"><label for="ib">\(I_B\)</label><input type="range" id="ib" min="0" max="100" step="1" value="40"><output for="ib"></output></div>
+<div class="fig"><svg id="ibBars" viewBox="0 0 640 120" role="img" aria-label="电流分配条形图"></svg></div>
+</div>
+<div class="key"><b>本质：</b>基极电流的微小变化引起集电极电流的较大变化，所以 BJT 是一个<b>电流控制电流源（CCCS）</b> <a class="src" data-s="16"></a>。注意它不“创造”能量，能量来自直流电源 \(V_{CC}\)。</div>
+<h3>三种组态 <a class="src" data-s="12"></a></h3>
+<p>三个电极中，一个接输入、一个接输出、剩下一个做输入输出的公共端：</p>
+<div class="panel fig"><svg id="cfg" class="wide" viewBox="0 0 660 200" role="img" aria-label="三种组态"></svg><div class="cap">共集电极接法中，集电极接直流电源 \(V_{CC}\)，电源对交流信号相当于短路，所以 c 是交流“公共端”。</div></div>
+<h3>三种工作状态 <a class="src" data-s="15"></a>–<a class="src" data-s="18"></a></h3>
+<div class="tbl"><table>
+<thead><tr><th>状态</th><th>发射结</th><th>集电结</th><th>NPN 电位关系</th><th>特点</th></tr></thead>
+<tbody>
+<tr><td><b class="c-blue">放大</b></td><td>正偏</td><td>反偏</td><td>\(V_C>V_B>V_E\)</td><td>\(I_C=\beta I_B\)，受控恒流</td></tr>
+<tr><td><b class="c-red">饱和</b></td><td>正偏</td><td>正偏</td><td>\(V_B>V_C,\ V_B>V_E\)</td><td>\(U_{CE}\le U_{BE}\)，\(U_{CES}\approx0.3\,\mathrm{V}\)（硅），\(I_C\lt\beta I_B\)，c-e 近似短路</td></tr>
+<tr><td><b class="muted">截止</b></td><td>未正偏（\(U_{BE}\lt0.5\,\mathrm{V}\)）</td><td>反偏</td><td>\(V_B\le V_E\)</td><td>\(I_B\approx0,\ I_C\approx0\)，c-e 近似开路</td></tr>
+</tbody></table></div>
+<p class="muted">PNP 的电位关系全部反过来：放大时 \(V_C\lt V_B\lt V_E\)。模拟电路用放大区，数字电路用饱和区和截止区当开关。</p>
+<div class="panel">
+<b>状态判断器（NPN 硅管）：</b>拖动三个电极的电位，看两个结的偏置和工作状态。
+<div class="ctl"><label for="vB">\(V_B\)</label><input type="range" id="vB" min="-2" max="6" step="0.05" value="2.7"><output for="vB"></output></div>
+<div class="ctl"><label for="vE">\(V_E\)</label><input type="range" id="vE" min="-2" max="6" step="0.05" value="2"><output for="vE"></output></div>
+<div class="ctl"><label for="vC">\(V_C\)</label><input type="range" id="vC" min="-2" max="12" step="0.05" value="6"><output for="vC"></output></div>
+<div class="readout" id="judgeOut"></div>
+</div>
+
+<div class="ex">
+<div class="exh"><span class="tag">例题</span>判断三极管的工作状态 <a class="src" data-s="19"></a></div>
+<p>图示三个电路中 \(U_{BE}=0.7\,\mathrm{V}\)，判断各管的工作状态。</p>
+<div class="fig"><svg id="judge3" class="wide" viewBox="0 0 660 220" role="img" aria-label="三个判断电路"></svg></div>
+<div class="reveal">
+<div class="rs"><b>方法：</b>先算临界饱和电流 \(I_{CS}\approx V_{CC}/R_C\)（饱和时 \(U_{CE}\approx0\)），再算 \(\beta I_B\)。若 \(\beta I_B\lt I_{CS}\) 放大，若 \(\beta I_B>I_{CS}\) 饱和。</div>
+<div class="rs"><b>(a)</b> \(I_{CS}\approx\frac{12}{1\,\mathrm{k\Omega}}=12\,\mathrm{mA}\)，\(I_B=\frac{6-0.7}{50\,\mathrm{k\Omega}}=0.106\,\mathrm{mA}\)，\(\beta I_B=50\times0.106=5.3\,\mathrm{mA}\lt I_{CS}\) → <b>放大</b>。</div>
+<div class="rs"><b>(b)</b> \(I_{CS}\approx\frac{12}{1.5}=8\,\mathrm{mA}\)，\(I_B=\frac{16-0.7}{47}=0.326\,\mathrm{mA}\)，\(\beta I_B=40\times0.326=13.04\,\mathrm{mA}>I_{CS}\) → <b>饱和</b>（实际 \(I_C\) 只能到约 8mA）。</div>
+<div class="rs"><b>(c)</b> 基极接 −6V，\(U_{BE}\lt 0\)，发射结反偏 → <b>截止</b>。</div>
+</div>
+</div>
+
+<!-- ============ 2.1.3 ============ -->
+<h2 id="curves"><span class="n">2.1.3</span>特性曲线</h2>
+<p>用共射接法测量：输入回路是 b-e，输出回路是 c-e，发射极为公共端 <a class="src" data-s="20"></a>。</p>
+<div class="grid2">
+<div class="panel"><h4>输入特性 \(i_B=f(u_{BE})\) <a class="src" data-s="21"></a></h4><svg id="inC" viewBox="0 0 320 240" role="img" aria-label="输入特性"></svg>
+<p class="muted">和二极管一样：死区 0.5V（硅），正常工作时 \(U_{BE}\approx0.6\sim0.7\,\mathrm{V}\)。</p></div>
+<div class="panel"><h4>输出特性 \(i_C=f(u_{CE})\big|_{i_B}\) <a class="src" data-s="22"></a></h4><svg id="outC" viewBox="0 0 320 240" role="img" aria-label="输出特性"></svg>
+<p class="muted">每个 \(i_B\) 对应一条曲线。三个区：<span class="c-red">饱和区</span>、<span class="c-blue">放大区</span>、截止区。</p></div>
+</div>
+<div class="panel">
+<div class="ctl"><label for="ibSel">选中 \(i_B\)</label><input type="range" id="ibSel" min="0" max="5" step="1" value="2"><output for="ibSel"></output></div>
+<div class="fig"><svg id="outBig" class="wide" viewBox="0 0 640 330" role="img" aria-label="输出特性大图"></svg></div>
+<div class="cap">放大区：曲线平坦（恒流），间距均匀，\(i_C=\beta i_B\) <a class="src" data-s="23"></a>；饱和区：\(u_{CE}\lt u_{BE}\)，曲线挤在一起，\(i_C\) 不再受 \(i_B\) 控制；截止区：\(i_B=0\) 曲线以下，\(i_C\approx0\) <a class="src" data-s="24"></a>。</div>
+</div>
+
+<!-- ============ 2.1.4 ============ -->
+<h2 id="params"><span class="n">2.1.4</span>主要参数与温度影响</h2>
+<div class="tbl"><table>
+<thead><tr><th>类别</th><th>参数</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>电流放大系数 <a class="src" data-s="25"></a></td><td>\(\beta=\Delta i_C/\Delta i_B\big|_{u_{CE}}\)，\(\alpha=\Delta i_C/\Delta i_E\big|_{u_{CB}}\)</td><td>\(\beta\) 是最常用的参数</td></tr>
+<tr><td>极间反向电流 <a class="src" data-s="27"></a></td><td>\(I_{CBO}\)（发射极开路），\(I_{CEO}=(1+\beta)I_{CBO}\)（穿透电流）</td><td>越小越好；受温度影响大</td></tr>
+<tr><td rowspan="3">极限参数 <a class="src" data-s="28"></a> <a class="src" data-s="29"></a></td><td>\(I_{CM}\)：集电极最大允许电流</td><td>超过后 \(\beta\) 明显下降</td></tr>
+<tr><td>\(P_{CM}\)：集电极最大允许功耗</td><td>要求 \(i_C u_{CE}\lt P_{CM}\)（输出特性上是一条双曲线）</td></tr>
+<tr><td>反向击穿电压</td><td>\(U_{(BR)CBO}>U_{(BR)CEO}>U_{(BR)EBO}\)</td></tr>
+</tbody></table></div>
+<div class="panel fig"><svg id="soa" class="wide" viewBox="0 0 640 260" role="img" aria-label="安全工作区"></svg>
+<div class="cap">由 \(I_{CM}\)、\(P_{CM}\)、\(U_{(BR)CEO}\) 围成的绿色区域是<b>安全工作区</b>。</div></div>
+<p><b>温度的影响</b> <a class="src" data-s="30"></a>：温度每升高 10℃，\(I_{CBO}\) 约增加一倍；每升高 1℃，\(\beta\) 约增大 0.5%～1%；击穿电压略有提高。总效果：温度升高 → 输出特性曲线<b>整体上移、间距变大</b>，Q 点漂移。这就是第 5 章“零点漂移”的根源。</p>
+
+<!-- ============ 2.2 ============ -->
+<h2 id="ce"><span class="n">2.2</span>共射极放大电路</h2>
+<p>放大电路的三个要求 <a class="src" data-s="38"></a>：① 三极管工作在<b>放大区</b>；② 信号通路畅通；③ 失真尽可能小。下面是单电源供电的基本共射放大电路 <a class="src" data-s="40"></a>：</p>
+<div class="panel fig"><svg id="ceCir" class="wide" viewBox="0 0 560 290" role="img" aria-label="共射放大电路"></svg></div>
+<div class="tbl"><table>
+<thead><tr><th>元件</th><th>作用 <a class="src" data-s="39"></a></th></tr></thead>
+<tbody>
+<tr><td>三极管 T</td><td>核心元件，电流放大 \(i_C=\beta i_B\)</td></tr>
+<tr><td>\(V_{CC}\)</td><td>提供能量，保证集电结反偏</td></tr>
+<tr><td>\(R_b\)</td><td>使发射结正偏，提供大小合适的基极偏置电流 \(I_B\)</td></tr>
+<tr><td>\(R_c\)</td><td>把变化的电流 \(i_C\) 转换成变化的电压</td></tr>
+<tr><td>\(C_1, C_2\)</td><td>耦合电容：<b>隔直流、通交流</b></td></tr>
+</tbody></table></div>
+<h3>“动与静”：必须先加直流偏置的原因 <a class="src" data-s="33"></a> <a class="src" data-s="34"></a></h3>
+<p>交流信号只有几十 mV，而发射结要 0.5V 以上才导通。不加直流偏置，信号根本过不去。加上偏置后，信号“骑”在直流上，就能在输入特性的线性段上来回摆动。</p>
+<details class="figfold demo"><summary>交互演示：有无直流偏置的对比</summary>
+<div class="panel">
+<div class="btns"><button type="button" id="biasOn" class="on">有直流偏置 U_BEQ = 0.7V</button><button type="button" id="biasOff">无直流偏置</button></div>
+<div class="ctl"><label for="uiA">信号幅值</label><input type="range" id="uiA" min="0.005" max="0.06" step="0.005" value="0.02"><output for="uiA"></output></div>
+<div class="fig"><svg id="dongjing" class="wide" viewBox="0 0 640 260" role="img" aria-label="动与静"></svg></div>
+<div class="cap">左：输入特性上的工作点（红点）和信号摆动范围；右：对应的 \(i_B\) 波形。没有偏置时 \(i_B\) 恒为 0，信号完全丢失。</div>
+</div>
+</details>
+<div class="key"><b>动与静的辩证</b> <a class="src" data-s="35"></a>：没有静态偏置，动态小信号就无法传递。“静”是“动”的基础，所以分析放大电路永远<b>先静态、后动态</b>。</div>
+<h3>性能指标 <a class="src" data-s="42"></a></h3>
+<div class="formula">\[ A_u=\frac{u_o}{u_i},\qquad R_i=\frac{u_i}{i_i},\qquad R_o=\left.\frac{u_t}{i_t}\right|_{u_s=0,\ R_L=\infty} \]</div>
+<p class="muted">\(R_i\) 是从输入端看进去的等效电阻，\(R_o\) 是把信号源置零、断开负载后从输出端看进去的等效电阻（第 1 章绪论里的电压放大模型）。</p>
+
+<!-- ============ 2.3 static ============ -->
+<h2 id="static"><span class="n">2.3</span>静态分析：求 Q 点</h2>
+<p><b>静态</b>：\(u_i=0\)，只有直流。要求的是静态工作点 \(Q\)：\(I_{BQ}, I_{CQ}, U_{CEQ}\) <a class="src" data-s="43"></a> <a class="src" data-s="44"></a>。设置 Q 点的目的是让放大不失真、工作在较佳状态。</p>
+<h3>直流通路与交流通路</h3>
+<div class="tabs">
+<div class="tabbar"><button>直流通路（算 Q 点）</button><button>交流通路（算 \(A_u, R_i, R_o\)）</button></div>
+<div class="tab"><div class="panel fig"><svg id="dcPath" viewBox="0 0 420 272" role="img" aria-label="直流通路"></svg>
+<p><b>画法</b> <a class="src" data-s="45"></a>：电容<b>开路</b>（隔直），信号源置零。剩下 \(V_{CC}, R_b, R_c\) 和管子。</p></div></div>
+<div class="tab"><div class="panel fig"><svg id="acPath" viewBox="0 0 460 240" role="img" aria-label="交流通路"></svg>
+<p><b>画法</b> <a class="src" data-s="51"></a>：容抗 \(X_C\approx0\)，电容<b>短路</b>；直流电源内阻为零，对交流<b>短路到地</b>。所以 \(R_b\)、\(R_c\) 的上端都接地，\(R_c\) 与 \(R_L\) 并联。</p></div></div>
+</div>
+<h3>估算法 <a class="src" data-s="46"></a></h3>
+<p>在直流通路上列两个 KVL：</p>
+<div class="formula">\[\begin{aligned}
+V_{CC}&=I_{BQ}R_b+U_{BE},\\
+I_{BQ}&=\frac{V_{CC}-U_{BE}}{R_b}\\
+&\approx\frac{V_{CC}}{R_b}\quad(U_{BE}\ll V_{CC}).
+\end{aligned}\]
+\[\begin{aligned}
+I_{CQ}&=\beta I_{BQ},\\
+V_{CC}&=I_{CQ}R_c+U_{CEQ},\\
+U_{CEQ}&=V_{CC}-I_{CQ}R_c.
+\end{aligned}\]</div>
+<p class="muted">\(U_{BE}\)：硅管取 0.7V，锗管取 0.3V。</p>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 1</span>求静态值 <a class="src" data-s="48"></a></div>
+<p>已知 \(V_{CC}=12\,\mathrm{V}\)，\(R_C=4\,\mathrm{k\Omega}\)，\(R_B=300\,\mathrm{k\Omega}\)，\(\beta=37.5\)，求静态值。</p>
+<div class="fig"><svg id="ex1" viewBox="0 0 420 260" role="img" aria-label="例1电路"></svg></div>
+<div class="reveal">
+<div class="rs">\[I_B=\frac{V_{CC}-U_{BE}}{R_B}=\frac{12-0.7}{300}\approx0.0377\,\mathrm{mA}=37.7\,\mu\mathrm{A}\]</div>
+<div class="rs">\[I_C=\beta I_B=37.5\times0.0377\approx1.4\,\mathrm{mA}\]</div>
+<div class="rs">\[U_{CE}=V_{CC}-I_CR_C=12-1.4\times4=6.4\,\mathrm{V}\]
+\(U_{CE}=6.4\,\mathrm{V}>U_{BE}\)，集电结反偏，确实在放大区。</div>
+</div>
+</div>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 2</span>带发射极电阻 \(R_e\) 的电路 <a class="src" data-s="49"></a></div>
+<div class="fig"><svg id="ex2" viewBox="0 0 420 300" role="img" aria-label="例2电路"></svg></div>
+<div class="reveal">
+<div class="rs"><b>输入回路 KVL</b>（注意 \(R_e\) 中流的是 \(I_E=(1+\beta)I_B\)）：
+\[\begin{aligned}
+V_{CC}&=I_BR_b+U_{BE}+I_ER_e\\
+&=I_B[R_b+(1+\beta)R_e]+U_{BE}.
+\end{aligned}\]
+\[\Rightarrow\ I_B=\frac{V_{CC}-U_{BE}}{R_b+(1+\beta)R_e}\]</div>
+<div class="rs"><b>输出回路：</b>\(I_C\approx\beta I_B\)，\(U_{CE}=V_{CC}-I_CR_c-I_ER_e\approx V_{CC}-I_C(R_c+R_e)\)</div>
+<div class="rs"><b>代入数字（讲义补充）：</b>设 \(V_{CC}=12\,\mathrm{V}, R_b=300\,\mathrm{k\Omega}, R_c=2\,\mathrm{k\Omega}, R_e=1\,\mathrm{k\Omega}, \beta=50\)：
+\[\begin{aligned}
+I_B&=\frac{12-0.7}{300+51\times1}\,\mathrm{mA}\\
+&\approx32.2\,\mu\mathrm A,\\
+I_C&=50I_B\approx1.61\,\mathrm{mA},\\
+I_E&=51I_B\approx1.64\,\mathrm{mA},\\
+U_{CE}&\approx(12-1.61\times2-1.64\times1)\,\mathrm V\\
+&\approx7.1\,\mathrm V.
+\end{aligned}\]</div>
+<div class="rs"><b>记住这个结构：</b>\(R_e\) 折算到基极回路要乘 \((1+\beta)\)。这个“乘 \((1+\beta)\)”在动态分析、第 5 章差分电路里会反复出现。</div>
+</div>
+</div>
+
+<h3>图解法：负载线与 Q 点 <a class="src" data-s="47"></a></h3>
+<p>输出回路方程 \(u_{CE}=V_{CC}-i_CR_c\) 在输出特性上是一条直线，叫<b>直流负载线</b>：过 \((V_{CC},0)\) 和 \((0, V_{CC}/R_c)\)。它与 \(i_B=I_{BQ}\) 那条曲线的交点就是 Q 点。</p>
+<div class="panel">
+<b>动手：</b>\(V_{CC}=12\,\mathrm{V}\)，\(\beta=80\)（例题 S62 的参数）。改变 \(R_b\) 和 \(R_c\)，观察 Q 点的移动。
+<div class="ctl"><label for="Rb">\(R_b\)</label><input type="range" id="Rb" min="60" max="800" step="10" value="300"><output for="Rb"></output></div>
+<div class="ctl"><label for="Rc">\(R_c\)</label><input type="range" id="Rc" min="1" max="4" step="0.1" value="2"><output for="Rc"></output></div>
+<div class="readout" id="qOut"></div>
+<div class="fig"><svg id="ll" class="wide" viewBox="0 0 650 353" role="img" aria-label="负载线与Q点"></svg></div>
+<div class="cap">灰线旁的数值为基极电流 \(I_B\)。蓝线按 \(I_B=(V_{CC}-0.7\,\mathrm V)/R_b\) 绘制，保留输出特性曲线的斜率，Q 是蓝线与负载线的交点。下题采用分段近似，忽略基极回路中 \(0.7\,\mathrm V\) 的压降和放大区曲线的斜率。</div>
+</div>
+
+<div class="ex">
+<div class="exh"><span class="tag">例题</span>改变 \(R_b\)，Q 点进入饱和区 <a class="src" data-s="62"></a></div>
+<p>\(\beta=80\)，\(R_b=300\,\mathrm{k\Omega}\)，\(R_c=2\,\mathrm{k\Omega}\)，\(V_{CC}=12\,\mathrm{V}\)。求：(1) Q 点及工作区域；(2) \(R_b=100\,\mathrm{k\Omega}\) 时的 Q 点及工作区域（忽略饱和压降）。</p>
+<details class="figfold"><summary>配图：两个 Q 点在负载线上的位置（含解答数值）</summary><div class="fig"><svg id="exSatD" class="wide" viewBox="0 0 640 300" role="img" aria-label="数值示例"></svg></div></details>
+<div class="reveal">
+<div class="rs">\[\begin{aligned}
+I_{BQ}&=\frac{V_{CC}-V_{BE}}{R_b}\approx\frac{12}{300}=40\,\mu\mathrm{A}\\
+I_{CQ}&=80\times40\,\mu\mathrm{A}=3.2\,\mathrm{mA}
+\end{aligned}\]</div>
+<div class="rs">\[V_{CEQ}=12-2\times3.2=5.6\,\mathrm{V}\]
+Q(40μA, 3.2mA, 5.6V)，<b>放大区</b>。在上面的交互图里把 \(R_b\) 拖到 300k 对照看。</div>
+<div class="rs">\(R_b=100\,\mathrm{k\Omega}\)：\(I_{BQ}\approx120\,\mu\mathrm{A}\)，若仍按放大区算 \(I_{CQ}=9.6\,\mathrm{mA}\)，则 \(V_{CEQ}=12-2\times9.6=-7.2\,\mathrm{V}\)。<b>\(V_{CE}\) 不可能为负！</b></div>
+<div class="rs">按题意忽略饱和压降，取 \(V_{CES}\approx0\)。由负载线得到本电路的饱和电流
+\[I_{C,\mathrm{sat}}=\frac{V_{CC}-V_{CES}}{R_c}\approx\frac{12}{2}=6\,\mathrm{mA}\]
+因为 \(\beta I_{BQ}=9.6\,\mathrm{mA}>6\,\mathrm{mA}\)，BJT 工作在<b>饱和区</b>，Q(120μA, 6mA, 0V)。<br><span class="muted">这里的 \(6\,\mathrm{mA}\) 由电源和负载电阻决定。器件手册中的 \(I_{CM}\) 是额定极限，需要另行核对。</span></div>
+</div>
+</div>
+
+<!-- ============ 2.3 dynamic ============ -->
+<h2 id="dynamic"><span class="n">2.3</span>动态分析：波形、交流负载线与失真</h2>
+<h3>信号在电路中的传递 <a class="src" data-s="50"></a></h3>
+<p>加入 \(u_i=U_{im}\sin\omega t\) 后，每个量都是“直流 + 交流”：</p>
+<div class="formula">\[\begin{aligned}
+u_{BE}&=U_{BE}+U_{im}\sin\omega t,\\
+i_B&=I_B+I_{bm}\sin\omega t,\\
+i_C&=I_C+I_{cm}\sin\omega t,\\
+u_{CE}&=V_{CC}-i_CR_c\\
+&=U_{CE}-I_{cm}R_c\sin\omega t\\
+&=U_{CE}+U_{cem}\sin(\omega t+\pi).
+\end{aligned}\]</div>
+<details class="figfold demo"><summary>波形图：各电量的波形与相位关系</summary>
+<div class="panel fig"><svg id="waves" class="wide" viewBox="0 0 640 292" role="img" aria-label="各点波形"></svg>
+<div class="cap">\(i_C\) 增大时 \(R_c\) 上压降增大，\(u_{CE}\) 反而减小。所以输出 \(u_o\) 与输入 \(u_i\) <b>反相</b>（相差 180°），这是共射电路的标志。</div></div>
+</details>
+<h3>交流负载线 <a class="src" data-s="52"></a> <a class="src" data-s="60"></a> <a class="src" data-s="61"></a></h3>
+<p>接上负载后，交流通路里 \(R_c\) 与 \(R_L\) 并联，记 \(R_L'=R_c/\!/R_L\)。交流量满足 \(u_{ce}=-i_cR_L'\)，所以交流负载线：</p>
+<ul><li>斜率 \(-1/R_L'\)，比直流负载线（斜率 \(-1/R_c\)）更陡；</li><li><b>必过 Q 点</b>（信号过零时，电压电流就等于静态值）。</li></ul>
+<div class="formula">\[ i_C=-\frac{1}{R_L'}u_{CE}+\frac{1}{R_L'}U_{CEQ}+I_{CQ} \]</div>
+<h3>非线性失真 <a class="src" data-s="54"></a> <a class="src" data-s="55"></a></h3>
+<p>Q 点设置不当，信号摆动时会进入饱和区或截止区，波形被削掉。下面固定 \(V_{CC}=12\,\mathrm{V}, R_c=R_L=2\,\mathrm{k\Omega}, \beta=80\)：</p>
+<details class="figfold demo"><summary>交互演示：Q 点位置与非线性失真</summary>
+<div class="panel">
+<div class="ctl"><label for="ibq">\(I_{BQ}\)</label><input type="range" id="ibq" min="5" max="70" step="1" value="35"><output for="ibq"></output></div>
+<div class="ctl"><label for="ibm">\(I_{bm}\)</label><input type="range" id="ibm" min="0" max="45" step="1" value="20"><output for="ibm"></output></div>
+<div class="btns"><button type="button" data-q="35,20">适中</button><button type="button" data-q="60,30">Q 太高</button><button type="button" data-q="12,25">Q 太低</button><button type="button" data-q="35,42">信号太大</button></div>
+<div class="readout" id="distOut"></div>
+<div class="fig"><svg id="dist" class="wide" viewBox="0 0 640 300" role="img" aria-label="失真演示"></svg></div>
+<div class="cap">左：输出特性上的直流负载线（灰虚线）、交流负载线（绿）、Q 点和摆动范围；右：输出电压 \(u_o\) 波形。</div>
+</div>
+</details>
+<div class="tbl"><table>
+<thead><tr><th>失真类型</th><th>原因</th><th>\(u_o\) 波形（NPN 共射）</th><th>消除方法</th></tr></thead>
+<tbody>
+<tr><td><b class="c-red">饱和失真</b></td><td>Q 点过高</td><td><b>底部</b>被削平</td><td>增大 \(R_b\)，减小 \(I_B\)</td></tr>
+<tr><td><b class="c-blue">截止失真</b></td><td>Q 点过低</td><td><b>顶部</b>被削平</td><td>减小 \(R_b\)，增大 \(I_B\)</td></tr>
+<tr><td>双向失真</td><td>信号幅值过大</td><td>上下都被削</td><td>减小输入幅值</td></tr>
+</tbody></table></div>
+
+<h3>小信号模型（微变等效电路）<a class="src" data-s="56"></a>–<a class="src" data-s="58"></a></h3>
+<p>信号很小时，Q 点附近的特性曲线可以看成直线。于是三极管在交流下可以替换成线性元件：</p>
+<ul>
+<li><b>b-e 之间</b>：一个电阻 \(r_{be}\)（输入特性在 Q 点的斜率倒数）；</li>
+<li><b>c-e 之间</b>：一个受控电流源 \(i_c=\beta i_b\)（输出特性平坦且等距）。</li>
+</ul>
+<div class="panel fig"><svg id="hmodel" class="wide" viewBox="0 0 630 232" role="img" aria-label="基极、集电极电流在发射极相加的小信号模型"></svg>
+<div class="cap">以 NPN 管为例，\(i_b\) 从 b 端流入，\(i_c=\beta i_b\) 从 c 端流入。两支在 e 端汇合，\(i_e=i_b+i_c\)。省略管子的输出电阻时，c、e 间只保留受控电流源，不能另接导线将它短路。</div></div>
+<div class="formula boxed">\[ r_{be}=r_{bb'}+(1+\beta)\frac{26\,\mathrm{mV}}{I_{EQ}}\qquad(r_{bb'}\text{ 未给时本课取 }200\,\Omega) \]</div>
+<p class="muted">注意 \(r_{be}\) 由 Q 点决定，所以必须<b>先算静态</b>，才能做动态分析。</p>
+<details class="deriv"><summary>推导过程：\(r_{be}\) 公式的来源</summary>
+<div class="fig"><svg id="dvRbe" class="wide" viewBox="0 0 640 330" role="img" aria-label="数值示例"></svg><div class="cap">数值示例（取下面补充例题的 Q 点）：\(I_{BQ}=40\,\mu\mathrm A\)，\(\beta=80\)，\(I_{EQ}=3.24\,\mathrm{mA}\)。图中 \(B'\) 是管内基区，横轴 \(u_{B'E}\) 只计发射结电压。红色切线斜率的倒数为 \(650\,\Omega\)，加上 \(r_{bb'}=200\,\Omega\) 才得到外端口的 \(850\,\Omega\)。若横轴用实测的 \(u_{BE}\)，切线已计入基区体电阻，无需再加。</div></div>
+<div class="step"><b>①</b><div>\(r_{be}\) 是输入特性在 Q 点的“动态电阻”：\(r_{be}=\dfrac{\Delta u_{BE}}{\Delta i_B}\)。它由两段组成：基区体电阻 \(r_{bb'}\)（几百欧，近似常数）和发射结的动态电阻折算到基极的部分。</div></div>
+<div class="step"><b>②</b><div>发射结是一个 PN 结，\(i_E\approx I_Se^{u_{B'E}/V_T}\)。对结电压求导得 \(\dfrac{\mathrm di_E}{\mathrm du_{B'E}}=\dfrac{i_E}{V_T}\)，所以发射结动态电阻 \(r_e=\dfrac{V_T}{I_{EQ}}\)，常温 \(V_T\approx26\,\mathrm{mV}\)。这就是第 1 章二极管 \(r_d=V_T/I_D\) 的同一个公式。</div></div>
+<div class="step"><b>③</b><div>\(r_e\) 上流的是 \(i_e=(1+\beta)i_b\)。从基极看，同样的电压 \(i_er_e\) 只对应 \(i_b\) 的电流，等效电阻放大 \((1+\beta)\) 倍：\((1+\beta)r_e\)。</div></div>
+<div class="step"><b>④</b><div>外端口的电压增量满足 \(\Delta u_{BE}=i_b r_{bb'}+\Delta u_{B'E}\)。两边同除以 \(i_b\)，得 \(r_{be}=r_{bb'}+(1+\beta)\dfrac{26\,\mathrm{mV}}{I_{EQ}}\)。\(I_{EQ}\) 越大，\(r_{be}\) 越小。</div></div>
+</details>
+<div class="key"><b>把单位写进代入式</b>　<a class="when" href="replay.html#r03">回放 03</a> <a class="when" href="replay.html#r12">回放 12</a> <a class="when" href="replay.html#r18">回放 18</a>　室温用 \(V_T=26\,\mathrm{mV}\)。题目另给 \(r_{bb'}\) 时用给定值。如 \(I_B=40\,\mu\mathrm A=0.040\,\mathrm{mA}\)，\(\beta=80\)，则 \(I_E=81\times0.040=3.24\,\mathrm{mA}\)。用发射极电流写成 \(200+81\times26/3.24=850\,\Omega\)，也能用 \(200+26/0.040\) 复核。把 40 直接放在分母会把结电阻缩小一千倍。</div>
+<h3>从原图重画小信号图 <a class="when" href="replay.html#r14">回放 14</a></h3>
+<p>盖住下方答案，先在纸上留下 b、c、e 三个点。直流电压源对交流相当于短路。中频把题设足够大的耦合、旁路电容换成导线，再把所有等电位的地画成一条线。先画管外元件，最后在 b、e 间接 \(r_{be}\)，在 c、e 间画从 c 到 e 的受控源 \(\beta i_b\)。若 e 没有交流接地，受控源的下端必须和 \(r_{be}\) 的下端一起接回 e。把它们直接接地会漏掉反馈。</p>
+<h3>用小信号模型分析共射放大电路</h3>
+<p>把交流通路中的三极管替换成小信号模型：</p>
+<div class="panel fig"><svg id="ceSS" class="wide" viewBox="0 0 640 230" role="img" aria-label="共射小信号等效电路"></svg></div>
+<div class="formula">\[ u_i=i_b r_{be},\qquad u_o=-\beta i_b\,(R_c/\!/R_L) \]
+\[\begin{aligned}
+A_u&=\frac{u_o}{u_i}=-\frac{\beta R_L'}{r_{be}}\\
+R_i&=R_b/\!/r_{be}\approx r_{be}\\
+R_o&=R_c\\
+A_{us}&=A_u\frac{R_i}{R_s+R_i}
+\end{aligned}\]</div>
+<details class="deriv" data-fig="ceSS" data-draw="dvAu" data-vb="0 0 640 300"><summary>推导过程：\(A_u\)、\(R_i\)、\(R_o\)、\(A_{us}\) 逐个按定义求</summary>
+<div class="fig nofig"><div class="cap">数值示例：参数同下面的补充例题，信号源 \(u_s=10\,\mathrm{mV}\)。</div></div>
+<div class="step"><b>\(A_u\)</b><div>输入回路：\(u_i\) 直接加在 \(r_{be}\) 两端（\(R_b\) 与它并联，不影响这个电压），\(i_b=u_i/r_{be}\)。输出回路：受控电流 \(\beta i_b\) 从集电极向下流，流过 \(R_c/\!/R_L=R_L'\)，按 \(u_o\) 上正下负的参考方向，\(u_o=-\beta i_bR_L'\)。相除：\(A_u=-\dfrac{\beta R_L'}{r_{be}}\)。负号表示输出与输入反相。</div></div>
+<div class="step"><b>\(R_i\)</b><div>从输入端看进去，\(R_b\) 和 \(r_{be}\) 都接在 b 与地（e）之间，是并联：\(R_i=R_b/\!/r_{be}\)。\(R_b\) 一般几百 kΩ，\(r_{be}\) 约 1 kΩ，所以 \(R_i\approx r_{be}\)。</div></div>
+<div class="step"><b>\(R_o\)</b><div>按定义：令 \(u_s=0\)、去掉 \(R_L\)，在输出端加测试电压 \(u_t\)。\(u_s=0\Rightarrow i_b=0\Rightarrow\beta i_b=0\)，受控电流源开路，看进去只剩 \(R_c\)：\(R_o=R_c\)。</div></div>
+<div class="step"><b>\(A_{us}\)</b><div>信号源内阻 \(R_s\) 和 \(R_i\) 分压，真正加到放大器上的只有 \(u_i=\dfrac{R_i}{R_s+R_i}u_s\)，所以 \(A_{us}=\dfrac{u_o}{u_s}=A_u\dfrac{R_i}{R_s+R_i}\)，总比 \(|A_u|\) 小。</div></div>
+</details>
+<div class="myth"><b>常见误区：</b>求 \(R_o\) 时不能把 \(\beta i_b\) 当成固定电流源保留下来——它受 \(i_b\) 控制，信号源置零后 \(i_b=0\)，它自己也变成 0（开路）。另外 \(R_o\) 不包括 \(R_L\)，\(A_u\) 却要用 \(R_L'\)，两者别混。</div>
+<div class="ex">
+<div class="exh"><span class="tag">补充例题</span>完整的静态 + 动态分析</div>
+<p>沿用 S62 的电路（\(\beta=80, R_b=300\,\mathrm{k\Omega}, R_c=2\,\mathrm{k\Omega}, V_{CC}=12\,\mathrm{V}\)），再接 \(R_L=2\,\mathrm{k\Omega}\)，信号源内阻 \(R_s=0.5\,\mathrm{k\Omega}\)，\(r_{bb'}=200\,\Omega\)。求 \(A_u, R_i, R_o, A_{us}\)。</p>
+<details class="figfold"><summary>配图：带数值的小信号等效电路（含解答数值）</summary><div class="fig"><svg id="exSupD" class="wide" viewBox="0 0 640 280" role="img" aria-label="数值示例"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>静态</b>（已求）：\(I_{BQ}=40\,\mu\mathrm{A}\)，\(I_{EQ}=(1+\beta)I_{BQ}=81\times40\,\mu\mathrm{A}=3.24\,\mathrm{mA}\)</div>
+<div class="rs">\[r_{be}=200+81\times\frac{26}{3.24}\approx200+650=850\,\Omega=0.85\,\mathrm{k\Omega}\]</div>
+<div class="rs">\[R_L'=R_c/\!/R_L=2/\!/2=1\,\mathrm{k\Omega},\qquad A_u=-\frac{80\times1}{0.85}\approx-94\]</div>
+<div class="rs">\[R_i=300/\!/0.85\approx0.85\,\mathrm{k\Omega},\qquad R_o=R_c=2\,\mathrm{k\Omega}\]</div>
+<div class="rs">\[A_{us}=A_u\frac{R_i}{R_s+R_i}=-94\times\frac{0.85}{0.5+0.85}\approx-59\]
+<span class="muted">信号源内阻“吃掉”了约 37% 的增益，因为共射电路的 \(R_i\) 不大。</span></div>
+</div>
+</div>
+<div class="key"><b>动态分析三步走：</b>① 求 Q 点 → 算 \(r_{be}\)；② 画交流通路 → 换成小信号模型；③ 按定义求 \(A_u, R_i, R_o\)。</div>
+<div class="ex try"><div class="exh"><span class="tag">动手 2-1</span>从交流负载线检查最大摆幅</div>
+<p>按上面的共射接法，设 \(V_{CC}=12\,\mathrm V\)，\(R_c=R_L=2\,\mathrm{k\Omega}\)，\(I_{CQ}=3\,\mathrm{mA}\)，发射极接地。取 \(U_{CES}=0.3\,\mathrm V\)，逐渐增大输入时，输出哪一侧先削平？</p>
+<details class="figfold"><summary>配图 · 比较两侧的电压余量</summary>
+<div class="fig"><svg id="swing2" class="wide" viewBox="0 0 530 158" role="img" aria-label="三伏的正向余量比五点七伏的负向余量小"></svg>
+<div class="cap">从工作点向两边量距离。正弦输出两边的振幅相同，受较短一侧限制。</div></div></details>
+<div class="reveal">
+<div class="rs">直流时耦合电容开路，\(R_L\) 不参与。\(U_{CEQ}=12-3\times2=6\,\mathrm V\)。</div>
+<div class="rs">交流时电源端相当于地，\(R_L'=R_c\parallel R_L=1\,\mathrm{k\Omega}\)。集电极节点满足 \(\Delta i_C+\Delta u_{CE}/R_L'=0\)，所以交流负载线过静态工作点，斜率是 \(-1/R_L'\)。</div>
+<div class="rs">截止时 \(\Delta i_C=-3\,\mathrm{mA}\)，电压最多上升 \(3\,\mathrm V\)。饱和时电压可下降 \(6-0.3=5.7\,\mathrm V\)。取较小值，最大对称峰值约为 \(3\,\mathrm V\)，再增大就先削顶。</div>
+<div class="rs"><b>验算</b>　峰值取 \(3\,\mathrm V\) 时，\(u_{CE}\) 在 \(3\sim9\,\mathrm V\) 之间。正峰时电流恰好降到零，负峰时尚未饱和。静态电压位于电源电压的一半，并不保证带载后能对称摆到两端。</div>
+</div></div>
+
+<h2 id="swing"><span class="n">2.3.1</span>由负载线反推参数与信号源有效值</h2>
+<div class="ex lab" id="graphQ"><div class="exh"><span class="tag">课堂例4</span>从两条直线还原电路 <a class="when" href="replay.html#r18">回放 18</a></div>
+<p>发射极接地，基极电阻接电源。电容把负载与直流隔开。图中 \(I_{BQ}=60\,\mu\mathrm A\)，取 \(U_{BEQ}=0.7\,\mathrm V\)、\(U_{CES}=0.5\,\mathrm V\)。求直流电源、三只电阻和最大不失真输出幅值。</p>
+<div class="panel fig"><svg id="graphLoad" data-lesson="graphLoad" class="wide" viewBox="0 0 550 265" role="img" aria-label="共射电路的直流和交流负载线"></svg><div class="cap">两线交点就是 Q。直流线连 (0, 4) 和 (12, 0)，交流线连 (0, 6) 和 (6, 0)。横坐标用 V，纵坐标用 mA，斜率单位是 mA/V。</div></div>
+<div class="reveal"><div class="rs"><b>读直流。</b>截距给 \(V_{CC}=12\,\mathrm V\)、\(R_c=12/4=3\,\mathrm{k\Omega}\)。交点给 \(U_{CEQ}=3\,\mathrm V\)、\(I_{CQ}=3\,\mathrm{mA}\)。由基极回路 \(R_b=(12-0.7)/0.060\approx188.3\,\mathrm{k\Omega}\)。</div>
+<div class="rs"><b>读交流。</b>交流线斜率是 \(-1/R_L'\)。沿线走到截止点，横向增加 3 V，电流减少 3 mA，故 \(R_L'=1\,\mathrm{k\Omega}\)。解 \(1/R_L=1/R_L'-1/R_c\) 得 \(R_L=1.5\,\mathrm{k\Omega}\)。</div>
+<div class="rs"><b>比较余量。</b>朝截止端输出可升 \(3\times1=3\,\mathrm V\)，朝饱和端可降 \(3-0.5=2.5\,\mathrm V\)。正弦以 Q 为中心上下等幅，故幅值取 2.5 V，峰峰值为 5 V。若沿直流线读出截止方向能走 9 V，就漏掉了交流负载。</div>
+</div></div>
+<div class="ex lab" id="satQ"><div class="exh"><span class="tag">课堂例5</span>从最先削平的一侧反求信号源 <a class="when" href="replay.html#r18">回放 18</a> <a class="when" href="replay.html#r19">回放 19</a></div>
+<p>图中 \(\beta=150\)，\(r_{bb'}=200\,\Omega\)，\(U_{BEQ}=0.7\,\mathrm V\)，\(U_{CES}=0.4\,\mathrm V\)，耦合电容足够大。求工作点、放大倍数、首次失真类型、此时正弦信号源的有效值，以及调整 \(R_b\) 的方向。</p>
+<div class="panel fig"><svg id="satCircuit" data-lesson="satCircuit" class="wide" viewBox="0 0 576 259" role="img" aria-label="固定偏置共射级的信号源、基极和输出端"></svg><div class="cap">电源同时向基极与集电极供电。左下是信号源，经过内阻再到输入端。右端负载隔着电容，只在交流分析时参与分流。</div></div>
+<div class="reveal"><div class="rs"><b>直流三式。</b>电容开路，先写输入回路、管子关系、输出回路。这里用 kΩ 和 mA。\[\begin{aligned}I_{BQ}&=(12-0.7)/620=0.01823\,\mathrm{mA}\\I_{CQ}&=150I_{BQ}\approx2.734\,\mathrm{mA}\\U_{CEQ}&=12-3I_{CQ}\approx3.798\,\mathrm V\end{aligned}\]集电极电位高于基极的 0.7 V，放大假设成立。</div>
+<div class="rs"><b>交流两级分压。</b>用 \(r_{be}=200+26/0.01823\approx1627\,\Omega\)，\(R_i=620\parallel1.627\approx1.622\,\mathrm{k\Omega}\)。集电极的增量电流流过 \(R_c\parallel R_L\)，使输出电压下降。\[\begin{aligned}A_u&=-150(3\parallel3)/1.627\approx-138.3\\A_{us}&=A_u\frac{R_i}{R_s+R_i}\approx-85.6\end{aligned}\]</div>
+<div class="rs"><b>找较短的一侧。</b>截止余量 \(2.734\times1.5\approx4.10\,\mathrm V\)，饱和余量 \(3.798-0.4\approx3.40\,\mathrm V\)。输入向上时管流增大，输出向下，负峰先因饱和削平。</div>
+<div class="rs"><b>折回信号源。</b>正弦一周期内 \(\sin^2\) 的平均值为 \(1/2\)，故有效值是峰值的 \(1/\sqrt2\)。信号源与输入端相隔 \(R_s\)，要用 \(A_{us}\)。\[U_{s,\mathrm{rms}}=\frac{3.398}{\sqrt 2\times85.58}\,\mathrm V\approx28.1\,\mathrm{mV}\]反乘 \(\sqrt2|A_{us}|\) 得到约 3.40 V。若用 \(A_u\)，求到的是基极输入端的有效值。</div>
+<div class="rs"><b>调整方向。</b>增大 \(R_b\) 使 \(I_{BQ}\)、\(I_{CQ}\) 下降，\(U_{CEQ}\) 上升，饱和余量变大。再增大又会逼近截止，所以应调到两侧余量相等附近。</div>
+</div></div>
+<details class="again"><summary>再算一次　仍用例 5 的电源和电阻，估算两侧余量相等时的基极电阻。</summary><div>令 \(1.5I_C=12-3I_C-0.4\)，解得 \(I_C\approx2.578\,\mathrm{mA}\)。\(R_b=150(12-0.7)/2.578\approx658\,\mathrm{k\Omega}\)。大于原来的 620 kΩ，两侧均能摆约 3.87 V。</div></details>
+
+<h2 id="todo"><span class="n">2.4</span>分压偏置与射极电阻</h2>
+<p class="muted">接上低阻负载后，共射级的电压增益会下降。把输出改接到发射极，就能用很小的基极电流驱动负载。<a class="src" data-s="2"></a></p>
+<h3>用发射极电阻稳定工作点</h3>
+<p>基极经上、下两只电阻偏置，先将分压网络化成戴维宁电源。上臂接 \(V_{CC}\)，下臂接地，则 \(U_B'=V_{CC}R_2/(R_1+R_2)\)，\(R_B'=R_1\parallel R_2\)。基极电流使实际基极电位比空载分压值低 \(I_BR_B'\)。沿基极到发射极列式得</p>
+\[\begin{aligned}
+U_B'&=I_BR_B'+U_{BE}+(\beta+1)I_BR_E\\
+I_E&=\frac{U_B'-U_{BE}}{R_E+R_B'/(\beta+1)}.
+\end{aligned}\]
+<p>若 \(R_E\gg R_B'/(\beta+1)\)，电流主要由分压和 \(R_E\) 决定。温升使电流趋于增大时，发射极电位升高，\(U_{BE}\) 随之减小，抵消部分变化。这是<a href="ch7.html#dcac">直流负反馈</a>。</p>
+<h3>发射极电阻在两张图中的去留 <a class="when" href="replay.html#r15">回放 15</a></h3>
+<p>把三极管的 b、c、e 先标好，再看交流时 e 到地还剩多少电阻，记为 \(R_e^*\)。无旁路时它等于整个 \(R_e\)，完全旁路时为零，部分旁路时只留下没有并接大电容的那一段。直流时电容总是开路，两段电阻都必须保留。</p>
+<div class="panel fig"><svg id="degFig" data-lesson="degFig" class="wide" viewBox="0 0 554 236" role="img" aria-label="发射极电阻未完全旁路时的小信号等效图"></svg><div class="cap">以回放 19 的例 6 为例。两只基极偏置电阻对交流并联。红色箭头分别标 \(i_b\) 和 \(i_e\)，两股电流在 e 点汇合后才流过 200 Ω。</div></div>
+<p>输入电压是从 b 到 e 再到地的两段压降。先保留 \(i_b\)，最后再把它约掉。忽略管子输出电阻时有</p>
+\[\begin{aligned}i_e&=i_b+\beta i_b=(1+\beta)i_b\\u_i&=i_b r_{be}+i_eR_e^*\\u_o&=-\beta i_b(R_c\parallel R_L)\\A_u&=\frac{-\beta(R_c\parallel R_L)}{r_{be}+(1+\beta)R_e^*}\end{aligned}\]
+<p>从输入端看，流入三极管的只是 \(i_b\)，还有两股电流流入偏置电阻。把三条支路的电流相加再用 \(u_i\) 去除，得</p>
+\[R_i=R_{b1}\parallel R_{b2}\parallel [r_{be}+(1+\beta)R_e^*].\]
+<div class="ex lab" id="partialE"><div class="exh"><span class="tag">课堂例6</span>两段射极电阻只旁路一段 <a class="when" href="replay.html#r19">回放 19</a></div>
+<p>电源 12 V 到地的分压链依次为 10、20、10 kΩ，基极接下方 10 kΩ 的上端，最上方 10 kΩ 的下端另有大电容到地。射极串联 200 Ω 和 1 kΩ，只有下方 1 kΩ 被旁路。\(R_c=R_L=3\,\mathrm{k\Omega}\)，\(\beta=100\)，\(U_{BEQ}=0.6\,\mathrm V\)，\(r_{bb'}=100\,\Omega\)。求 Q、\(A_u,R_i,R_o\)。</p>
+<div class="panel fig"><svg id="partDC" data-lesson="partDC" class="wide" viewBox="0 0 460 301" role="img" aria-label="电源端去耦和射极部分旁路的原图"></svg><div class="cap">直流断开所有电容。中频时，最上端 10 kΩ 两头都是交流地。下端 1 kΩ 被电容短接。把图和上面的小信号图逐点对照。</div></div>
+<div class="reveal"><div class="rs"><b>直流估算。</b>忽略分压网络的基极负载，\(V_B\approx12\times10/40=3\,\mathrm V\)，\(I_E=(3-0.6)/1.2=2\,\mathrm{mA}\)。用 \(I_C\simeq I_E\)，\(I_B\simeq20\,\mu\mathrm A\)，\(U_{CE}\approx12-2(3+1.2)=3.6\,\mathrm V\)。</div>
+<div class="rs"><b>换管。</b>\(r_{be}=100+101\times26/2=1413\,\Omega\)。输入支路中未旁路的 200 Ω 折算到基极为 \(101\times0.2=20.2\,\mathrm{k\Omega}\)，因此 \(u_i/i_b=21.613\,\mathrm{k\Omega}\)。</div>
+<div class="rs"><b>代回。</b>\(A_u=-100\times1.5/21.613\approx-6.94\)，\(R_i=10\parallel20\parallel21.613\approx5.10\,\mathrm{k\Omega}\)。移去负载、信号源置零，忽略管子输出电阻，\(R_o\approx R_c=3\,\mathrm{k\Omega}\)。若把 200 Ω 也误删，增益绝对值会超过 100。</div>
+</div></div>
+<div class="ex lab" id="bias16"><div class="exh"><span class="tag">课堂例</span>完全旁路时的源电压增益 <a class="when" href="replay.html#r16">回放 16</a></div>
+<p>电源 16 V，分压上、下臂分别取 50、20 kΩ。\(R_c=3.3\,\mathrm{k\Omega}\)，\(R_e=2\,\mathrm{k\Omega}\)，\(R_L=6.2\,\mathrm{k\Omega}\)，\(R_s=0.5\,\mathrm{k\Omega}\)。\(\beta=80\)，\(U_{BEQ}=0.6\,\mathrm V\)，\(r_{ce}=100\,\mathrm{k\Omega}\)。射极电容在中频充分旁路。</p>
+<div class="panel fig"><svg id="fullDC" data-lesson="fullDC" class="wide" viewBox="0 0 470 302" role="img" aria-label="带完全旁路电容的分压偏置共射电路"></svg><div class="cap">右侧电容与整个射极电阻并联。左侧 0.5 kΩ 在信号源与输入端之间，计算源增益时才计入。</div></div>
+<div class="reveal"><div class="rs"><b>先估算。</b>\(V_B\approx16\times20/70=4.571\,\mathrm V\)，\(I_E\approx(4.571-0.6)/2=1.986\,\mathrm{mA}\)。\(I_B=I_E/81\approx24.5\,\mu\mathrm A\)，\(I_C=80I_B\approx1.961\,\mathrm{mA}\)，\(U_{CE}=16-3.3 I_C-2 I_E\approx5.56\,\mathrm V\)（电流用 mA）。</div>
+<div class="rs"><b>分清近似条件。</b>课堂估算把分压点看作恒压。若要检查误差，\(R_B'=50\parallel20=14.286\,\mathrm{k\Omega}\)，按前面的戴维宁式算 \(I_E=(4.571-0.6)/(2+14.286/81)\approx1.825\,\mathrm{mA}\)。这会改变后续 \(r_{be}\)。以下沿用课堂分压估算，方便核对投影。</div>
+<div class="rs"><b>求带载增益。</b>\(r_{be}=0.2+81\times0.026/1.986\approx1.261\,\mathrm{k\Omega}\)。先忽略很大的 \(r_{ce}\)，令 \(R_e^*=0\)。\[A_u=-\frac{80(3.3\parallel6.2)}{1.261}\approx-136.7,\quad R_i=50\parallel20\parallel1.261\approx1.16\,\mathrm{k\Omega}.\]</div>
+<div class="rs"><b>再接信号源。</b>\(A_{us}=A_uR_i/(0.5+R_i)\approx-95.5\)。绝对值必须小于 \(|A_u|\)。开路看输出得 \(R_o\simeq3.3\,\mathrm{k\Omega}\)。若计入 \(r_{ce}\)，\(R_o=3.3\parallel100\approx3.19\,\mathrm{k\Omega}\)，增益分子中的并联负载也应加入 100 kΩ。</div>
+</div></div>
+<div class="myth"><b>回放 16 的电阻值。</b>29:57 题干写的是 50 kΩ，34:30 计算输入电阻的一行写成 56 kΩ。分压得到约 1.986 mA 对应 50 kΩ，所以上面始终使用 50 kΩ。</div>
+<div class="ex lab" id="hw25"><div class="exh"><span class="tag">作业2.5</span>从指定工作点反推分压上臂 <a class="when" href="replay.html#r19">回放 19</a></div>
+<p>\(V_{CC}=16\,\mathrm V\)，\(R_{b1}=60\,\mathrm{k\Omega}\)、\(R_{b2}=20\,\mathrm{k\Omega}\)、\(R_e=2\,\mathrm{k\Omega}\)、\(R_c=3\,\mathrm{k\Omega}\)、\(R_L=6\,\mathrm{k\Omega}\)，\(\beta=60\)。接法和上例相同，输入直接给 \(u_i\)。估算 Q，画交流小信号图，求 \(r_{be}\)、\(A_u\)，再改上臂使 \(U_{CEQ}=4\,\mathrm V\)。</p>
+<div class="panel fig"><svg id="ac25" data-lesson="ac25" class="wide" viewBox="0 0 548 204" role="img" aria-label="习题2.5中频小信号等效电路"></svg><div class="cap">射极交流接地。两个分压电阻由基极接向同一个地，集电极上的 3 kΩ 和 6 kΩ 对交流并联。中间留白表示输入与输出通过受控源联系。</div></div>
+<div class="reveal"><div class="rs"><b>求。</b>Q 按投影前半段取 \(U_{BEQ}=0.6\,\mathrm V\) 并忽略分压支路带载。\(V_B=16\times20/80=4\,\mathrm V\)，\(I_E=3.4/2=1.70\,\mathrm{mA}\)，\(I_B=1.70/61=0.02787\,\mathrm{mA}\)，\(I_C\approx1.672\,\mathrm{mA}\)，\(U_{CE}=16-1.672\times3-1.7\times2\approx7.58\,\mathrm V\)。</div>
+<div class="rs"><b>换管计算。</b>\(r_{be}=200+61\times26/1.7\approx1133\,\Omega\)，\(u_o=-60 i_b(3\parallel6)\,\mathrm{k\Omega}\)，\(u_i=i_b r_{be}\)，故 \(A_u\approx-106\)。这里题目问管子电阻，整个放大器的输入电阻还要再并联两只偏置电阻。</div>
+<div class="rs"><b>反向设计。</b>沿用课堂近似 \(I_C\simeq I_E\)。让 \(U_{CE}=4\,\mathrm V\)，须有 \(I_E\approx(16-4)/(3+2)=2.4\,\mathrm{mA}\)，所以 \(V_E=4.8\,\mathrm V\)，\(V_B=4.8+0.6=5.4\,\mathrm V\)。从 \(V_B=16R_{b2}/(R_{b1}+R_{b2})\) 解出 \[R_{b1}=20\frac{16-5.4}{5.4}\,\mathrm{k\Omega}\approx39.3\,\mathrm{k\Omega}.\]</div>
+<div class="rs"><b>对照与验算。</b>投影末问改取 0.7 V，使 \(V_B=5.5\,\mathrm V\)，才得到 38.2 kΩ。若题目指定压降，所有小问统一用指定值。上臂由 60 kΩ 减小，基极电位和管流上升，\(U_{CE}\) 下降，方向符合要求。</div>
+</div></div>
+<details class="again"><summary>再算一次　若不忽略分压负载，仍取 0.6 V，应选多大的上臂。</summary><div>保留 \(I_C=60I_E/61\)，得 \(I_E=12/(2+3\times60/61)=2.424\,\mathrm{mA}\)。\(V_B=2I_E+0.6\approx5.448\,\mathrm V\)。上臂供电还要多给基极一股电流，\(R_{b1}=(16-V_B)/(V_B/20+I_E/61)\approx33.81\,\mathrm{k\Omega}\)。与空载分压解的偏差来自模型精度。</div></details>
+<h2 id="configs"><span class="n">2.5</span>共集、共基与两路输出</h2>
+<h3>从发射极取输出</h3>
+<p>集电极交流接地，输出改从发射极取。发射极电阻 \(R_E\) 和负载 \(R_L\) 并联，记 \(R_E'=R_E\parallel R_L\)。</p>
+<div class="panel fig"><svg id="ccFollower" class="wide readable" viewBox="0 0 450 290" role="img" aria-label="射极跟随器交流通路，发射极电流在 E 点分给两只并联电阻"></svg>
+<div class="cap">从 b 到地分两段读电压。b 到 E 是 \(i_br_{be}\)，E 到地是 \(u_o\)。取 \(R_E=R_L=2\,\mathrm{k\Omega}\)，合成负载 \(R_E'=1\,\mathrm{k\Omega}\)。</div></div>
+<p>基极每增加 \(i_b\)，发射极就增加 \(i_e=(1+\beta)i_b\)。这股电流在 E 点分给两只电阻，产生输出电压。</p>
+\[\begin{aligned}
+u_o&=(1+\beta)i_bR_E',\\
+u_i&=i_b r_{be}+u_o\\
+&=i_b[r_{be}+(1+\beta)R_E'],\\
+A_u&=\frac{u_o}{u_i}=\frac{(1+\beta)R_E'}{r_{be}+(1+\beta)R_E'}.
+\end{aligned}\]
+<p>取 \(\beta=99\)，\(r_{be}=2\,\mathrm{k\Omega}\)，则 \(A_u=100/(2+100)\approx0.980\)。输入 \(10.2\,\mathrm{mV}\) 时输出 \(10\,\mathrm{mV}\)，两只电阻各流 \(5\,\mu\mathrm A\)，合计 \(10\,\mu\mathrm A\)，基极只需 \(0.1\,\mu\mathrm A\)。<a href="ch8.html#classA">第 8 章的甲类功放</a>就用这种接法驱动负载。</p>
+<p>分子比分母只少一个 \(r_{be}\)，所以共集级同相、增益略小于一，称为射极跟随器。若基极交流接地、改从发射极输入，则 \(u_{be}=-u_i\)，集电极输出 \(u_o=-\beta(u_{be}/r_{be})R_L'\)，两次反号得到同相的共基级。</p>
+<h3>把后一级接上</h3>
+<p>第二级的输入电阻就是第一级的负载。若第一级 \(R_c=2\,\mathrm{k\Omega}\)，第二级 \(R_{i2}=2\,\mathrm{k\Omega}\)，则第一级交流负载变为 \(1\,\mathrm{k\Omega}\)，增益只有空载时的一半。先重算各级带载增益，再用 \(u_o/u_i=(u_o/u_1)(u_1/u_i)\) 相乘。</p>
+
+<div class="ex lab" id="twoPorts"><div class="exh"><span class="tag">作业2.10</span>同一只管同时取反相和同相输出 <a class="when" href="replay.html#r19">回放 19</a></div>
+<p>\(V_{CC}=10\,\mathrm V\)，\(R_{b1}=20\,\mathrm{k\Omega}\)、\(R_{b2}=15\,\mathrm{k\Omega}\)、\(R_c=R_e=R_s=2\,\mathrm{k\Omega}\)，\(\beta=100\)，取 \(U_{BEQ}=0.6\,\mathrm V\)。两路输出均开路，电容在中频视为短路。求 Q、\(R_i\)、两个输出电阻及两个源增益。</p>
+<div class="panel fig"><svg id="twoCE" data-lesson="twoCE" class="wide" viewBox="0 0 480 302" role="img" aria-label="集电极和发射极分别经过耦合电容输出"></svg><div class="cap">没有射极旁路电容。两个输出端均对公共地取电压。输入升高时，集电极下移，射极上移。</div></div>
+<div class="panel fig"><svg id="twoAC" data-lesson="twoAC" class="wide" viewBox="0 0 570 238" role="img" aria-label="习题2.10的交流小信号图"></svg><div class="cap">左侧 8.57 kΩ 是分压网络的并联值。红箭头规定 \(i_b\) 与 \(i_e\)。两个输出均在电阻的上端取样。计算输出电阻时只把最左侧电压源置零。</div></div>
+<div class="reveal"><div class="rs"><b>先写直流三式。</b>\(V_B\simeq10\times15/35=4.286\,\mathrm V\)，\(I_E=(4.286-0.6)/2\approx1.843\,\mathrm{mA}\)，\(I_B=I_E/101\approx18.25\,\mu\mathrm A\)，\(I_C=100I_B\approx1.825\,\mathrm{mA}\)，\(U_{CE}\approx10-2I_C-2I_E=2.67\,\mathrm V\)。于是 \(r_{be}\approx1.625\,\mathrm{k\Omega}\)。</div>
+<div class="rs"><b>画图求输入。</b>从上面小信号图的输入端向右看，\(u_i=i_b r_{be}+101 i_bR_e\)。记 \(D=r_{be}+101R_e=203.625\,\mathrm{k\Omega}\)，\(R_i=20\parallel15\parallel D\approx8.23\,\mathrm{k\Omega}\)。信号源的 2 kΩ 在端口外，只用于算 \(u_i/u_s\approx0.804\)。</div>
+<div class="rs"><b>由同一个基极电流求两个输出。</b>\(u_{o1}=-100i_bR_c\)，\(u_{o2}=101i_bR_e\)，所以 \[\begin{aligned}A_{us1}&=\frac{-100\times2}{203.625}\times0.804\approx-0.790\\ A_{us2}&=\frac{101\times2}{203.625}\times0.804\approx+0.798.\end{aligned}\]两路的比值为 \(-100/101\)，符号和数量级都能复核。</div>
+<div class="rs"><b>置零求输出电阻。</b>信号电压源短路，内阻仍在。忽略 \(r_{ce}\) 时，集电极加测试电压不会改变 \(i_b\)，故 \(R_{o1}=R_c=2\,\mathrm{k\Omega}\)。射极加测试电压 \(u_x\)，基极到地为 \(R_B^*=2\parallel20\parallel15=1.622\,\mathrm{k\Omega}\)。从 e 经基极支路流出的电流大小为 \(u_x/(r_{be}+R_B^*)\)，连同受控源，流入管子 e 端的总电流是该值的 101 倍，另有一股 \(u_x/R_e\)。故 \[R_{o2}=R_e\parallel\frac{r_{be}+R_B^*}{101}\approx31.6\,\Omega.\]输出幅度接近，带低阻负载的能力却相差很大。</div>
+</div></div>
+<h3>共基输入与共射－共基级联 <a class="when" href="replay.html#r17">回放 17</a></h3>
+<p>共基级的基极交流接地。从发射极输入时，\(u_{be}=0-u_i\)，于是 \(i_b=-u_i/r_{be}\)，\(u_o=-\beta i_b(R_c\parallel R_L)\)，电压增益为正。流入发射极的电流大小为 \((1+\beta)u_i/r_{be}\)，故管子呈现的输入电阻仅为 \(r_{be}/(1+\beta)\)，若还有偏置电阻需再并联。</p>
+<div class="panel fig"><svg id="cascode" data-lesson="cascode" class="wide" viewBox="0 0 486 258" role="img" aria-label="共射级的集电极接到共基级的发射极"></svg><div class="cap">这是中频交流图。T₂ 的基极接交流地，中间点 x 是 T₁ 的集电极和 T₂ 的发射极，图中省略偏置网络。把 x 点切开，就能看清两级之间的负载。</div></div>
+<p>取两管 \(\beta=99\)、\(r_{be}=2\,\mathrm{k\Omega}\)，上端合成交流负载 2 kΩ，忽略管子输出电阻。第二级从 e 看入只有 \(2000/100=20\,\Omega\)。因此第一级 \(u_x/u_i=-99\times20/2000=-0.99\)，第二级 \(u_o/u_x=+99\times2000/2000=99\)。总增益为 \(-98.01\)。这里第一级的负载是 20 Ω，若直接套上端的 2 kΩ 就多算了 100 倍。</p>
+<details class="again"><summary>再算一次　输入 1 mV，分别写出 x 点和输出端的增量。</summary><div>\(u_x=-0.99\,\mathrm{mV}\)，\(u_o=-98.01\,\mathrm{mV}\)。第二级同相，两个负号应保留。</div></details>
+
+<h2 id="sum"><span class="n">小结</span>本章小结与自测</h2>
+<div class="tbl"><table><tbody>
+<tr><td><b>放大条件</b></td><td>内部：发射区掺杂浓、基区薄；外部：发射结正偏、集电结反偏</td></tr>
+<tr><td><b>电流关系</b></td><td>\(I_E=I_B+I_C\)，\(I_C=\beta I_B\)，CCCS</td></tr>
+<tr><td><b>三个区</b></td><td>放大（恒流）、饱和（\(U_{CES}\approx0.3\,\mathrm{V}\)）、截止（\(I_C\approx0\)）</td></tr>
+<tr><td><b>静态</b></td><td>直流通路（电容开路）→ \(I_{BQ}\to I_{CQ}\to U_{CEQ}\)，检查是否真在放大区</td></tr>
+<tr><td><b>动态</b></td><td>交流通路（电容、电源短路）→ 小信号模型 → \(A_u=-\beta R_L'/r_{be}\)，\(R_i\approx r_{be}\)，\(R_o=R_c\)</td></tr>
+<tr><td><b>失真</b></td><td>Q 高 → 饱和失真（\(u_o\) 底部削）；Q 低 → 截止失真（\(u_o\) 顶部削）</td></tr>
+</tbody></table></div>
+<div class="q" data-a="2"><div class="qt">1. 测得某 NPN 管三个电极电位：\(V_B=2.7\,\mathrm{V}, V_E=2\,\mathrm{V}, V_C=2.3\,\mathrm{V}\)，它工作在（　）。</div><div class="opts"><button>放大区</button><button>截止区</button><button>饱和区</button></div>
+<div class="qex">✓ 正确。发射结正偏（0.7V），集电结 \(V_B>V_C\) 也正偏 → 饱和。可以在“状态判断器”里验证。</div></div>
+<div class="q" data-a="0"><div class="qt">2. 画直流通路时，耦合电容应（　）。</div><div class="opts"><button>开路</button><button>短路</button></div>
+<div class="qex">✓ 正确。电容隔直流，对直流相当于开路；画交流通路时才短路。</div></div>
+<div class="q" data-a="1" data-hint="先判断 Q 点靠近饱和区还是截止区，再对应到 u_o 的顶部或底部。"><div class="qt">3. 共射电路输出 \(u_o\) 的<b>底部</b>被削平，它属于哪种失真、怎样消除，正确的是（　）。</div><div class="opts"><button>截止失真，减小 \(R_b\)</button><button>饱和失真，增大 \(R_b\)</button><button>饱和失真，减小 \(R_b\)</button></div>
+<div class="qex">✓ 正确。Q 点过高进入饱和区，\(u_{CE}\) 的低谷被削，即 \(u_o\) 底部失真；增大 \(R_b\) 使 \(I_B\) 减小、Q 点下移。</div></div>
+<div class="q" data-a="1"><div class="qt">4. 其他不变，\(I_{EQ}\) 增大一倍，\(r_{be}\) 将（　）。</div><div class="opts"><button>增大</button><button>减小（但不到一半，因为 \(r_{bb'}\) 不变）</button><button>不变</button></div>
+<div class="qex">✓ 正确。\(r_{be}=r_{bb'}+(1+\beta)26\,\mathrm{mV}/I_{EQ}\)，第二项减半，所以 \(|A_u|\) 会增大。</div></div>
+<div class="q" data-a="0"><div class="qt">5. 共射放大电路输出与输入的相位关系为（　）。</div><div class="opts"><button>反相</button><button>同相</button></div>
+<div class="qex">✓ 正确。\(A_u=-\beta R_L'/r_{be}\) 中的负号就表示反相。</div></div>
+
+
+<p class="key">共射级用基极电流控制输出。换成几乎不取栅极电流的器件，仍要先确定工作点，再从曲线斜率求增益。 <a href="ch3.html#ac">进入第 3 章 →</a></p>
+</article>
+</div>
+
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/auto-render.min.js"></script>
+<script src="assets/common.js?v=20261229d"></script>
+<script>
+(function(){
+/* ---------- structure ---------- */
+var st = document.getElementById('structSvg'), sm = addMarkers(st);
+mk('rect', {x:60, y:50, width:150, height:100, class:'n-reg'}, st); mk('rect', {x:210, y:50, width:40, height:100, class:'p-reg'}, st); mk('rect', {x:250, y:50, width:300, height:100, class:'n-reg', style:'opacity:.6'}, st);
+mk('rect', {x:60, y:50, width:490, height:100, class:'box-dash', style:'stroke-dasharray:none;stroke:var(--ink)'}, st);
+mk('line', {x1:210, y1:50, x2:210, y2:150, class:'junc'}, st); mk('line', {x1:250, y1:50, x2:250, y2:150, class:'junc'}, st);
+rtext(st, 135, 95, 'N^{+}', 'tb', 'middle'); rtext(st, 135, 118, '发射区', 't', 'middle');
+rtext(st, 230, 95, 'P', 'tb', 'middle'); rtext(st, 230, 118, '基区', 'ts', 'middle');
+rtext(st, 400, 95, 'N', 'tb', 'middle'); rtext(st, 400, 118, '集电区', 't', 'middle');
+mk('line', {x1:20, y1:100, x2:60, y2:100, class:'w'}, st); mk('line', {x1:550, y1:100, x2:600, y2:100, class:'w'}, st); mk('line', {x1:230, y1:150, x2:230, y2:190, class:'w'}, st);
+rtext(st, 15, 105, 'e', 'tb', 'end'); rtext(st, 610, 105, 'c', 'tb'); rtext(st, 240, 195, 'b', 'tb');
+rtext(st, 210, 40, '发射结', 'tred', 'middle'); rtext(st, 260, 25, '集电结', 'tblue', 'middle');
+mk('line', {x1:255, y1:30, x2:250, y2:48, class:'arr-blue'}, st);
+rtext(st, 135, 178, '掺杂最浓', 'ts', 'middle'); rtext(st, 300, 178, '基区最薄、掺杂最低', 'ts'); rtext(st, 470, 178, '面积最大', 'ts', 'middle');
+var sy = new Sch('syms');
+var a = sy.bjt(80, 75, {lab:'NPN'}); sy.line(a.b[0], a.b[1], a.b[0] - 20, a.b[1]); sy.text(a.b[0] - 24, a.b[1] + 5, '基极 b', 'ts', 'end');
+sy.text(a.c[0] + 4, a.c[1] - 4, '集电极 c', 'ts'); sy.text(a.e[0] + 4, a.e[1] + 14, '发射极 e', 'ts');
+var p = sy.bjt(350, 75, {lab:'PNP', pnp:true}); sy.line(p.b[0], p.b[1], p.b[0] - 20, p.b[1]);
+sy.text(p.b[0] - 24, p.b[1] + 5, '基极 b', 'ts', 'end');
+sy.text(p.c[0] + 4, p.c[1] - 4, '集电极 c', 'ts'); sy.text(p.e[0] + 4, p.e[1] + 14, '发射极 e', 'ts');
+
+/* ---------- transport ---------- */
+/* convention used everywhere: solid red arrow + I/i label = conventional current; dashed blue arrow = electron motion */
+var tr = document.getElementById('trans'), tm = addMarkers(tr);
+mk('rect', {x:60, y:40, width:180, height:130, class:'n-reg'}, tr); mk('rect', {x:240, y:40, width:50, height:130, class:'p-reg'}, tr); mk('rect', {x:290, y:40, width:250, height:130, class:'n-reg', style:'opacity:.6'}, tr);
+rtext(tr, 150, 32, '发射区 N^{+}', 't', 'middle'); rtext(tr, 265, 32, '基区 P', 't', 'middle'); rtext(tr, 415, 32, '集电区 N', 't', 'middle');
+[60, 85, 110, 135, 155].forEach(function(y, i){ if (i === 2){ mk('path', {d:'M90,' + y + ' L250,' + y + ' Q262,' + y + ' 262,' + (y + 25), class:'arr-e', 'marker-end':tm.blue}, tr); }
+  else mk('line', {x1:90, y1:y, x2:510, y2:y, class:'arr-e', 'marker-end':tm.blue}, tr); });
+for (var i = 0; i < 6; i++){ mk('circle', {cx:110 + i * 18, cy:72 + (i % 3) * 25, r:4, class:'elec'}, tr); mk('circle', {cx:330 + i * 30, cy:97 + (i % 2) * 25, r:4, class:'elec'}, tr); }
+mk('circle', {cx:268, cy:120, r:5, class:'hole'}, tr);
+rtext(tr, 300, 192, '② 少数电子在基区与空穴复合 → 形成 I_B', 'tred'); rtext(tr, 300, 214, '③ 大部分电子被集电结电场拉入集电区 → 形成 I_C', 'tblue');
+rtext(tr, 72, 192, '① 发射区注入电子', 'tblue');
+var ts = new Sch(tr);
+ts.wire(60, 105, 30, 105, 30, 270, 130, 270); ts.bat(170, 270, 130, 270, {lab:'V_{BB}'}); ts.wire(170, 270, 265, 270, 265, 170);
+ts.wire(265, 270, 360, 270); ts.bat(400, 270, 360, 270, {lab:'V_{CC}'}); ts.wire(400, 270, 600, 270, 600, 105, 540, 105); ts.node(265, 270);
+/* conventional current: I_C flows INTO the collector, I_B INTO the base, I_E OUT OF the emitter (opposite to the electrons) */
+ts.arrow(30, 150, 30, 225, 'I_E', 'red', 38, 200); ts.arrow(600, 225, 600, 150, 'I_C', 'red', 608, 200); ts.arrow(265, 250, 265, 226, 'I_B', 'red', 273, 246);
+ts.text(150, 304, '发射结正偏', 'tval', 'middle'); ts.text(380, 304, '集电结反偏', 'tval', 'middle');
+
+/* ---------- IB bars ---------- */
+var bb = document.getElementById('ibBars');
+bindSliders(['ib'], {ib:function(v){ return v + ' μA'; }}, function(v){
+  var IB = v.ib / 1000, IC = 50 * IB, IE = IB + IC; bb.innerHTML = '';
+  [['I_B', IB, 'var(--red)'], ['I_C = βI_B', IC, 'var(--blue)'], ['I_E = I_B + I_C', IE, 'var(--accent)']].forEach(function(r, i){ var y = 10 + i * 36;
+    rtext(bb, 0, y + 15, r[0], 't'); mk('rect', {x:150, y:y, width:380, height:20, class:'zone', rx:3}, bb);
+    mk('rect', {x:150, y:y, width:Math.max(1, 380 * r[1] / 5.1), height:20, rx:3, style:'fill:' + r[2]}, bb);
+    rtext(bb, 540, y + 15, (r[1] < 0.1 ? (r[1] * 1000).toFixed(0) + ' μA' : r[1].toFixed(2) + ' mA'), 'tval'); });
+});
+
+/* ---------- configurations ---------- */
+var cf = new Sch('cfg');
+function cfgOne(x0, title, kind){
+  cf.text(x0 + 100, 20, title, 'tb', 'middle');
+  var t = cf.bjt(x0 + 95, 100, {circle:false}), b = t.b, c = t.c, e = t.e, gy = 170;
+  var common = kind === 'CE' ? e[0] : kind === 'CB' ? b[0] : x0 + 70;
+  cf.line(x0 + 10, gy, x0 + 200, gy); cf.node(common, gy); cf.gnd(common, gy);
+  if (kind === 'CE'){ cf.wire(b[0], b[1], x0 + 20, b[1]); cf.wire(c[0], c[1], c[0], 45, x0 + 190, 45); cf.line(e[0], e[1], e[0], gy);
+    cf.term(x0 + 20, b[1]); cf.term(x0 + 190, 45); cf.text(x0 + 20, 125, '输入 b', 'ts'); cf.text(x0 + 190, 70, '输出 c', 'ts', 'end'); cf.text(e[0] + 6, 160, '公共 e', 'tval'); }
+  if (kind === 'CB'){ cf.wire(e[0], e[1], e[0], 150, x0 + 20, 150); cf.wire(c[0], c[1], c[0], 45, x0 + 190, 45); cf.wire(b[0], b[1], b[0], gy);
+    cf.term(x0 + 20, 150); cf.term(x0 + 190, 45); cf.text(x0 + 20, 140, '输入 e', 'ts'); cf.text(x0 + 190, 70, '输出 c', 'ts', 'end'); cf.text(b[0] + 6, 165, '公共 b', 'tval'); }
+  if (kind === 'CC'){ cf.wire(b[0], b[1], x0 + 20, b[1]); cf.wire(e[0], e[1], e[0], 150, x0 + 190, 150); cf.wire(c[0], c[1], c[0], 45, x0 + 70, 45, x0 + 70, gy);
+    cf.term(x0 + 20, b[1]); cf.term(x0 + 190, 150); cf.text(x0 + 20, 125, '输入 b', 'ts'); cf.text(x0 + 190, 140, '输出 e', 'ts', 'end'); cf.text(x0 + 64, 78, '公共 c', 'tval', 'end'); }
+}
+cfgOne(0, '共射 CE：i_C = βi_B', 'CE'); cfgOne(220, '共基 CB：i_C = αi_E', 'CB'); cfgOne(440, '共集 CC：i_E = (1+β)i_B', 'CC');
+
+/* ---------- state judge ---------- */
+bindSliders(['vB', 'vE', 'vC'], {vB:function(v){ return v.toFixed(2) + ' V'; }, vE:function(v){ return v.toFixed(2) + ' V'; }, vC:function(v){ return v.toFixed(2) + ' V'; }}, function(v){
+  var ube = v.vB - v.vE, ubc = v.vB - v.vC, je = ube >= 0.5, jc = ubc > 0.4, s, col;
+  if (!je){ s = '截止'; col = 'var(--muted)'; } else if (jc){ s = '饱和'; col = 'var(--red)'; } else { s = '放大'; col = 'var(--blue)'; }
+  document.getElementById('judgeOut').innerHTML = '<span>U_BE = ' + ube.toFixed(2) + ' V → 发射结' + (je ? '正偏' : (ube > 0 ? '未导通' : '反偏')) + '</span><span>U_BC = ' + ubc.toFixed(2) + ' V → 集电结' + (jc ? '正偏' : '反偏') + '</span><span>U_CE = ' + (v.vC - v.vE).toFixed(2) + ' V</span><span class="state" style="color:' + col + '">' + s + '</span>';
+});
+var j3 = new Sch('judge3');
+[[0, '(a)', '+6V', '50kΩ', '1kΩ', 'β=50'], [220, '(b)', '+16V', '47kΩ', '1.5kΩ', 'β=40'], [440, '(c)', '−6V', '20kΩ', '1kΩ', 'β=40']].forEach(function(c){
+  var x = c[0], t = j3.bjt(x + 140, 120, {}); j3.text(x + 20, 30, c[1], 'tb');
+  j3.R(t.b[0], t.b[1], x + 40, t.b[1], {val:c[3]}); j3.term(x + 40, t.b[1]); j3.text(x + 34, t.b[1] + 5, c[2], 'tblue', 'end');
+  j3.R(t.c[0], t.c[1], t.c[0], 30, {val:c[4]}); j3.text(t.c[0], 22, '+12V', 't', 'middle');
+  j3.line(t.e[0], t.e[1], t.e[0], 190); j3.gnd(t.e[0], 190); j3.text(x + 110, 175, c[5], 'ts', 'end'); });
+
+/* ---------- curves ---------- */
+var IS = 40e-6 / Math.exp(0.7 / 0.026);
+var ip = new Plot('inC', {x:40, y:20, w:260, h:180}, [0, 0.9], [0, 80]);
+ip.axes({xl:'u_{BE}/V', yl:'i_B/μA', xt:[0.5, 0.7], yt:[40, 80]}); ip.fn(function(u){ return IS * Math.exp(u / 0.026) * 1e6; }, 'cv');
+ip.rect(0, 0, 0.5, 80, 'zone'); ip.text(0.25, 70, '死区', 'ts', 'middle');
+function icf(u, ibuA, beta){ return beta * ibuA / 1000 * (1 - Math.exp(-u / 0.25)) * (1 + u / 120); }
+/* pick the first label spot (data coords, lower-left of the text) whose box no curve passes through.
+   fs: curve functions y = f(u); w, h: text box size in data units */
+function freeSpot(cands, fs, w, h){
+  for (var i = 0; i < cands.length; i++){ var c = cands[i], ok = true;
+    for (var k = 0; k <= 8 && ok; k++){ var u = c[0] + w * k / 8;
+      fs.forEach(function(f){ var y = f(u); if (y > c[1] - h * 0.35 && y < c[1] + h) ok = false; }); }
+    if (ok) return c; }
+  return cands[0];
+}
+var op = new Plot('outC', {x:40, y:20, w:260, h:180}, [0, 12], [0, 5]);
+op.axes({xl:'u_{CE}/V', yl:'i_C/mA', xt:[4, 8, 12], yt:[2, 4]});
+op.rect(0, 0, 0.8, 5, 'zone-red'); op.rect(0, 0, 12, 0.12, 'zone');
+[0, 10, 20, 30, 40].forEach(function(ib){ op.fn(function(u){ return icf(u, ib, 100); }, ib === 0 ? 'cvthin' : 'cv2'); });
+op.text(0.9, 4.6, '饱和区', 'tred'); op.text(6, 4.6, '放大区', 'tblue'); op.text(6, 0.35, '截止区', 'ts');
+var ob = new Plot('outBig', {x:60, y:20, w:540, h:270}, [0, 12], [0, 6]);
+ob.axes({xl:'u_{CE}/V', yl:'i_C/mA', xt:[2, 4, 6, 8, 10, 12], yt:[1, 2, 3, 4, 5, 6]});
+ob.rect(0, 0, 0.8, 6, 'zone-red'); ob.rect(0, 0, 12, 0.1, 'zone');
+ob.text(0.9, 5.4, '饱和区', 'tred'); ob.text(7, 5.7, '放大区（恒流）', 'tblue', 'middle'); ob.text(7, 0.25, '截止区 i_B ≤ 0', 'ts', 'middle');
+var obd = ob.d;
+bindSliders(['ibSel'], {ibSel:function(v){ return v * 10 + ' μA'; }}, function(v){
+  obd.innerHTML = '';
+  [0, 1, 2, 3, 4, 5].forEach(function(k){ var path = ob.fn(function(u){ return icf(u, k * 10, 100); }, k === v.ibSel ? 'cv' : 'cvthin', 0, 12, 300, obd);
+    if (k > 0) ob.text(12, icf(12, k * 10, 100) + 0.12, 'i_B=' + k * 10 + 'μA', k === v.ibSel ? 'tval' : 'ts', 'end', obd); });
+  if (v.ibSel > 0) ob.text(3, icf(3, v.ibSel * 10, 100) + 0.35, 'i_C ≈ β i_B = 100 × ' + v.ibSel * 10 + 'μA = ' + (v.ibSel) + ' mA', 'tval', 'start', obd);
+});
+
+/* ---------- SOA ---------- */
+var so = new Plot('soa', {x:60, y:20, w:540, h:200}, [0, 40], [0, 120]);
+so.axes({xl:'u_{CE}/V', yl:'i_C/mA', xt:[10, 20, 30, 40], yt:[40, 80, 120]});
+var PCM = 1200, ICM = 100, UBR = 35;
+var pts = [[0, 0], [0, ICM]]; for (var u = PCM / ICM; u <= UBR; u += 0.5) pts.push([u, PCM / u]); pts.push([UBR, PCM / UBR], [UBR, 0]);
+mk('polygon', {points:pts.map(function(q){ return so.X(q[0]) + ',' + so.Y(q[1]); }).join(' '), class:'zone'}, so.g);
+so.fn(function(u){ return PCM / u; }, 'cv3', 9, 40); so.hline(ICM, 'cv4'); so.vline(UBR, 'cv4');
+so.text(20.5, 88, 'P_{CM} 双曲线：i_C u_{CE} = P_{CM}', 'tred'); so.text(2, ICM + 5, 'I_{CM}', 'tamber'); so.text(UBR + 0.5, 110, 'U_{(BR)CEO}', 'tamber');
+so.text(8, 30, '安全工作区', 'tval', 'middle');
+
+/* ---------- CE circuit ---------- */
+function ceDraw(id, opt){
+  var s = new Sch(id), t = s.bjt(270, 160, {lab:'T'});
+  s.wire(200, 40, 330, 40); s.term(330, 40); s.text(338, 45, '+V_{CC}', 't');
+  s.R(200, 40, 200, 160, {lab:'R_b', side:'l'}); s.node(200, 160); s.line(200, 160, t.b[0], t.b[1]);
+  s.R(t.c[0], 40, t.c[0], 110, {lab:'R_c'}); s.node(t.c[0], 40); s.line(t.c[0], 110, t.c[0], t.c[1]); s.node(t.c[0], 110);
+  s.C(120, 160, 180, 160, {lab:'C_1'}); s.line(180, 160, 200, 160); s.line(80, 160, 120, 160);
+  s.line(t.c[0], 110, 380, 110); s.C(380, 110, 430, 110, {lab:'C_2'}); s.line(430, 110, 480, 110); s.node(480, 110);
+  s.R(480, 110, 480, 250, {lab:'R_L'}); s.line(480, 110, 520, 110); s.term(520, 110); s.term(520, 250);
+  s.line(t.e[0], t.e[1], t.e[0], 250); s.wire(80, 250, 520, 250); s.node(t.e[0], 250); s.node(480, 250); s.gnd(t.e[0], 250);
+  s.term(80, 160); s.term(80, 250); s.pm(70, 180, '+'); s.pm(70, 232, '-'); s.text(60, 210, 'u_i', 't', 'end');
+  s.pm(532, 130, '+'); s.pm(532, 232, '-'); s.text(530, 185, 'u_o', 't');
+  s.arrow(222, 150, 240, 150, 'i_B', 'red', 222, 140); s.arrow(t.c[0] - 12, 70, t.c[0] - 12, 100, 'i_C', 'red', t.c[0] - 36, 90);
+  s.text(t.c[0] + 24, 190, 'u_{CE}', 'ts');
+}
+ceDraw('ceCir');
+
+/* ---------- dong & jing ---------- */
+var dj = document.getElementById('dongjing'), biased = true;
+var djIn = new Plot(dj, {x:40, y:20, w:260, h:200}, [-0.1, 0.9], [0, 100]);
+djIn.axes({xl:'u_{BE}/V', yl:'i_B/μA', xt:[0.5, 0.7], yt:[20, 40, 60]}); djIn.fn(function(u){ return IS * Math.exp(u / 0.026) * 1e6; }, 'cv', -0.1, 0.9);
+var djT = new Plot(dj, {x:370, y:20, w:250, h:200}, [0, 4 * Math.PI], [0, 100]);
+djT.axes({xl:'ωt', yl:'i_B/μA', xt:[], yt:[20, 40, 60]});
+function djDraw(){
+  var A = +document.getElementById('uiA').value; document.querySelector('output[for="uiA"]').textContent = (A * 1000).toFixed(0) + ' mV';
+  var U0 = biased ? 0.7 : 0, d1 = djIn.clear(), d2 = djT.clear();
+  var ib = function(u){ return Math.min(90, IS * Math.exp(u / 0.026) * 1e6); };
+  mk('rect', {x:djIn.X(U0 - A), y:djIn.b.y, width:djIn.X(U0 + A) - djIn.X(U0 - A), height:djIn.b.h, class:'zone-red', style:'opacity:.6'}, d1);
+  djIn.fn(function(u){ return ib(u); }, 'cv3', U0 - A, U0 + A, 50, d1);
+  djIn.dot(U0, ib(U0), d1); djIn.text(U0, -16, biased ? 'Q：0.7V' : 'Q：0V', 'tred', 'middle', d1);
+  djT.fn(function(t){ return ib(U0 + A * Math.sin(t)); }, 'cv3', 0, 4 * Math.PI, 300, d2);
+  djT.text(2 * Math.PI, -16, biased ? 'i_B 随信号变化，信号传过去了' : 'i_B ≡ 0，信号丢失', biased ? 'tval' : 'tred', 'middle', d2);
+}
+document.getElementById('uiA').addEventListener('input', djDraw);
+document.getElementById('biasOn').onclick = function(){ biased = true; this.classList.add('on'); document.getElementById('biasOff').classList.remove('on'); djDraw(); };
+document.getElementById('biasOff').onclick = function(){ biased = false; this.classList.add('on'); document.getElementById('biasOn').classList.remove('on'); djDraw(); };
+djDraw();
+
+/* ---------- DC / AC paths ---------- */
+var dc = new Sch('dcPath'), td = dc.bjt(230, 150, {lab:'T'});
+dc.wire(150, 40, 330, 40); dc.text(338, 45, '+V_{CC}', 't'); dc.term(330, 40);
+dc.R(150, 40, 150, 150, {lab:'R_b', side:'l'}); dc.line(150, 150, td.b[0], td.b[1]);
+dc.R(td.c[0], 40, td.c[0], td.c[1], {lab:'R_c'}); dc.node(td.c[0], 40);
+dc.line(td.e[0], td.e[1], td.e[0], 230); dc.gnd(td.e[0], 230);
+dc.arrow(165, 140, 195, 140, 'I_B', 'red', 168, 130); dc.arrow(td.c[0] - 12, 70, td.c[0] - 12, 100, 'I_C', 'red', td.c[0] - 38, 90);
+dc.text(td.c[0] + 26, 175, 'U_{CE}', 'tval'); dc.text(td.b[0] + 6, 190, 'U_{BE}', 'tval', 'end');
+dc.text(40, 262, 'C_1、C_2 开路 → u_i 和 R_L 都与直流无关', 'ts');
+var ac = new Sch('acPath'), ta = ac.bjt(230, 110, {lab:'T'});
+ac.term(40, 110); ac.line(40, 110, ta.b[0], ta.b[1]); ac.node(140, 110); ac.R(140, 110, 140, 200, {lab:'R_b', side:'l'});
+ac.wire(ta.c[0], ta.c[1], ta.c[0], 50, 420, 50); ac.node(300, 50);
+ac.R(300, 50, 300, 200, {lab:'R_c'}); ac.R(380, 50, 380, 200, {lab:'R_L'}); ac.node(380, 50); ac.term(420, 50);
+ac.line(ta.e[0], ta.e[1], ta.e[0], 200); ac.wire(40, 200, 420, 200); ac.term(40, 200); ac.term(420, 200); ac.gnd(ta.e[0], 200);
+ac.node(ta.e[0], 200); ac.node(140, 200); ac.node(300, 200); ac.node(380, 200);
+ac.port(40, 110, 200, 'u_i', 'l'); ac.port(420, 50, 200, 'u_o', 'r'); ac.text(340, 230, 'R_L\' = R_c // R_L', 'tval', 'middle');
+
+/* ---------- example circuits ---------- */
+var e1 = new Sch('ex1'), t1 = e1.bjt(230, 150, {lab:'T'});
+e1.wire(150, 40, 330, 40); e1.text(338, 45, '+V_{CC} = 12 V', 't'); e1.term(330, 40); e1.node(t1.c[0], 40);
+e1.R(150, 40, 150, 150, {lab:'R_B', val:'300kΩ', side:'l'}); e1.line(150, 150, t1.b[0], t1.b[1]);
+e1.R(t1.c[0], 40, t1.c[0], t1.c[1], {lab:'R_C', val:'4kΩ'}); e1.line(t1.e[0], t1.e[1], t1.e[0], 230); e1.gnd(t1.e[0], 230);
+e1.text(330, 170, 'β = 37.5', 'tval');
+var e2 = new Sch('ex2'), t2 = e2.bjt(230, 140, {lab:'T'});
+e2.wire(150, 40, 330, 40); e2.text(338, 45, '+V_{CC}', 't'); e2.term(330, 40); e2.node(t2.c[0], 40);
+e2.R(150, 40, 150, 140, {lab:'R_b', side:'l'}); e2.line(150, 140, t2.b[0], t2.b[1]);
+e2.R(t2.c[0], 40, t2.c[0], t2.c[1], {lab:'R_c'}); e2.R(t2.e[0], t2.e[1], t2.e[0], 250, {lab:'R_e'}); e2.gnd(t2.e[0], 250);
+e2.hl([[150, 50], [150, 140], [t2.b[0], 140], [t2.e[0] - 4, t2.e[1]], [t2.e[0] - 4, 245]]);
+e2.text(20, 292, '绿色：输入回路 V_{CC} → R_b → b-e → R_e → 地', 'tval');
+e2.arrow(t2.e[0] - 14, 195, t2.e[0] - 14, 225, 'I_E', 'red', t2.e[0] - 40, 215);
+
+/* ---------- load line interactive ---------- */
+var BETA = 80, VCC = 12;
+var lp = new Plot('ll', {x:60, y:20, w:540, h:280}, [0, 13], [0, 9]);
+lp.axes({xl:'u_{CE}/V', yl:'i_C/mA', xt:[2, 4, 6, 8, 10, 12], yt:[2, 4, 6, 8]});
+[20, 40, 60, 80, 100].forEach(function(ib){ lp.fn(function(u){ return icf(u, ib, BETA); }, 'cvthin'); lp.text(12.9, icf(12.9, ib, BETA) + 0.15, ib + 'μA', 'ts', 'end'); });
+function solveQ(IB, Rc){ var lo = 0, hi = VCC; for (var k = 0; k < 60; k++){ var m = (lo + hi) / 2; if (icf(m, IB, BETA) - (VCC - m) / Rc > 0) hi = m; else lo = m; } return lo; }
+bindSliders(['Rb', 'Rc'], {Rb:function(v){ return v + ' kΩ'; }, Rc:function(v){ return v.toFixed(1) + ' kΩ'; }}, function(v){
+  var IB = (VCC - 0.7) / v.Rb * 1000, U = solveQ(IB, v.Rc), IC = (VCC - U) / v.Rc, d = lp.clear();
+  lp.fn(function(u){ return icf(u, IB, BETA); }, 'cv2', 0, 13, 300, d);
+  lp.poly([[Math.max(0, VCC - 9*v.Rc), Math.min(9, VCC / v.Rc)], [VCC, 0]], 'cv', d);
+  var fam = [20, 40, 60, 80, 100].map(function(ib){ return function(u){ return icf(u, ib, BETA); }; });
+  var curves = fam.concat([function(u){ return icf(u, IB, BETA); }, function(u){ return VCC / v.Rc * (1 - u / VCC); }]);
+  lp.text(VCC, -1.20, '(V_{CC}, 0)', 'tval', 'middle', d);
+  if (VCC / v.Rc < 8.8){ var y0 = VCC / v.Rc, sp = freeSpot([[1.4, y0 + 0.35], [1.4, y0 + 1.1], [1.4, y0 + 1.8], [2.2, y0 + 0.35], [1.4, y0 - 1.0]], curves, 3.0, 0.5);
+    lp.text(sp[0], sp[1], '(0, V_{CC}/R_c)', 'tval', 'start', d); mk('line', {x1:lp.X(sp[0]) - 3, y1:lp.Y(sp[1] + 0.2), x2:lp.X(0) + 4, y2:lp.Y(y0), class:'cvdash'}, d); }
+  lp.dot(U, IC, d); var q = freeSpot([[U + 0.25, IC + 0.25], [U + 0.25, IC - 0.75], [U - 0.8, IC + 0.25], [U - 0.8, IC - 0.75], [U + 0.25, IC + 0.9]], curves, 0.45, 0.45);
+  lp.text(q[0], q[1], 'Q', 'tred', 'start', d);
+  var sat = U <= 0.7, st = sat ? ['饱和区', 'var(--red)'] : ['放大区', 'var(--blue)'];
+  document.getElementById('qOut').innerHTML = '<span>I_BQ = ' + IB.toFixed(1) + ' μA</span><span>I_CQ = ' + IC.toFixed(2) + ' mA</span><span>U_CEQ = ' + U.toFixed(2) + ' V</span><span class="state" style="color:' + st[1] + '">' + st[0] + '</span>' + (sat ? '<span>U_CEQ ≤ U_BE = 0.7 V，集电结不再反偏</span>' : '');
+});
+
+/* ---------- waveforms ---------- */
+var wv = document.getElementById('waves');
+var rows = [['u_i', function(t){ return Math.sin(t); }, 0, 'cv3'], ['u_{BE}', function(t){ return 0.7 + 0.25 * Math.sin(t); }, 0.7, 'cv3'], ['i_B', function(t){ return 0.7 + 0.25 * Math.sin(t); }, 0.7, 'cv2'],
+  ['i_C', function(t){ return 0.7 + 0.25 * Math.sin(t); }, 0.7, 'cv2'], ['u_{CE}', function(t){ return 0.6 - 0.35 * Math.sin(t); }, 0.6, 'cv'], ['u_o', function(t){ return -Math.sin(t); }, 0, 'cv']];
+rows.forEach(function(r, i){ var zero = r[2] === 0;
+  var pl = new Plot(wv, {x:90, y:10 + i * 44, w:520, h:34}, [0, 4 * Math.PI], zero ? [-1.2, 1.2] : [0, 1.05]);
+  pl.axes({xt:[], yt:[], grid:false, xAtBottom:!zero}); if (!zero) pl.hline(r[2], 'cvdash');
+  pl.fn(r[1], r[3]); rtext(wv, 80, 31 + i * 44, r[0], 't', 'end');
+  if (!zero) rtext(wv, pl.X(4 * Math.PI) + 22, pl.Y(r[2]) + 4, '直流分量', 'ts'); });
+mk('line', {x1:90 + 520 / 8, y1:10, x2:90 + 520 / 8, y2:272, class:'cvdash'}, wv); rtext(wv, 90 + 520 / 8 + 4, 284, 'u_i 最大时 u_o 最小 → 反相', 'tred');
+
+/* ---------- distortion ---------- */
+var RC = 2, RLp = 1, dp = document.getElementById('dist');
+var dpl = new Plot(dp, {x:50, y:20, w:300, h:240}, [0, 13], [0, 10]);
+dpl.axes({xl:'u_{CE}', yl:'i_C/mA', xt:[4, 8, 12], yt:[2, 4, 6, 8]});
+[10, 20, 30, 40, 50, 60, 70, 80].forEach(function(ib){ dpl.fn(function(u){ return icf(u, ib, BETA); }, 'cvthin', 0, 13, 150); });
+dpl.poly([[0, VCC / RC], [VCC, 0]], 'cvdash');
+var dw = new Plot(dp, {x:400, y:20, w:220, h:240}, [0, 4 * Math.PI], [-8, 8]);
+dw.axes({xl:'ωt', yl:'u_o/V', xt:[], yt:[-6, -3, 3, 6]});
+function distRun(){
+  var IBQ = +document.getElementById('ibq').value, Ibm = +document.getElementById('ibm').value;
+  document.querySelector('output[for="ibq"]').textContent = IBQ + ' μA'; document.querySelector('output[for="ibm"]').textContent = Ibm + ' μA';
+  var ICQ = BETA * IBQ / 1000, UCEQ = VCC - ICQ * RC, satQ = UCEQ < 0.3;
+  if (satQ){ ICQ = (VCC - 0.3) / RC; UCEQ = 0.3; }
+  var Umax = UCEQ + ICQ * RLp, d1 = dpl.clear(), d2 = dw.clear();
+  dpl.poly([[0, ICQ + UCEQ / RLp], [Umax, 0]], 'cv', d1);
+  function uce(t){ var ib = IBQ + Ibm * Math.sin(t), ic = ib <= 0 ? 0 : BETA * ib / 1000, u = UCEQ - (ic - ICQ) * RLp; return Math.max(0.3, Math.min(Umax, u)); }
+  var ups = [], lo = 99, hi = -99; for (var k = 0; k <= 200; k++){ var u = uce(k / 200 * 2 * Math.PI); lo = Math.min(lo, u); hi = Math.max(hi, u); }
+  dpl.poly([[lo, ICQ + (UCEQ - lo) / RLp], [hi, ICQ + (UCEQ - hi) / RLp]], 'cv3', d1);
+  dpl.dot(UCEQ, ICQ, d1);
+  /* the family is too dense for a label between curves: put Q above the family and draw a leader to the dot */
+  var qx = Math.min(11.5, UCEQ + 0.4), qy = 7.6; dpl.text(qx, qy, 'Q', 'tred', 'start', d1);
+  mk('line', {x1:dpl.X(qx) + 2, y1:dpl.Y(qy) + 3, x2:dpl.X(UCEQ) + 2, y2:dpl.Y(ICQ) - 6, class:'cvdash'}, d1);
+  dw.fn(function(t){ return uce(t) - UCEQ; }, 'cv', 0, 4 * Math.PI, 300, d2);
+  dw.fn(function(t){ var ib = IBQ + Ibm * Math.sin(t); return -(BETA * ib / 1000 - ICQ) * RLp; }, 'cvdash', 0, 4 * Math.PI, 300, d2);
+  var ideal = BETA * Ibm / 1000 * RLp, cutTop = IBQ - Ibm < 0, satBot = UCEQ - ideal < 0.3, msg, col;
+  if (satQ){ msg = 'Q 点已在饱和区，无法放大'; col = 'var(--red)'; }
+  else if (cutTop && satBot){ msg = '双向失真：信号太大'; col = 'var(--amber)'; }
+  else if (satBot){ msg = '饱和失真：u_o 底部被削'; col = 'var(--red)'; }
+  else if (cutTop){ msg = '截止失真：u_o 顶部被削'; col = 'var(--blue)'; }
+  else { msg = '不失真'; col = 'var(--ok)'; }
+  document.getElementById('distOut').innerHTML = '<span>Q：I_CQ = ' + ICQ.toFixed(2) + ' mA，U_CEQ = ' + UCEQ.toFixed(2) + ' V</span><span class="state" style="color:' + col + '">' + msg + '</span>';
+}
+['ibq', 'ibm'].forEach(function(id){ document.getElementById(id).addEventListener('input', distRun); });
+document.querySelectorAll('[data-q]').forEach(function(b){ b.onclick = function(){ var q = b.dataset.q.split(','); document.getElementById('ibq').value = q[0]; document.getElementById('ibm').value = q[1]; distRun(); }; });
+distRun();
+
+/* ---------- small-signal model ---------- */
+var hm = new Sch('hmodel'), tb = hm.bjt(110, 100, {});
+hm.line(tb.b[0], tb.b[1], 40, 100); hm.term(40, 100); hm.term(tb.c[0], 40); hm.line(tb.c[0], tb.c[1], tb.c[0], 40); hm.line(tb.e[0], tb.e[1], tb.e[0], 170); hm.term(tb.e[0], 170);
+hm.text(30, 105, 'b', 'tb', 'end'); hm.text(tb.c[0] + 10, 45, 'c', 'tb'); hm.text(tb.e[0] + 10, 175, 'e', 'tb');
+hm.arrow(188, 100, 248, 100, '', 'acc'); hm.text(218, 88, '小信号', 'tval', 'middle');
+hm.R(330, 50, 330, 160, {lab:'r_{be}'});
+hm.term(330, 50); hm.text(320, 55, 'b', 'tb', 'end');
+hm.pm(305, 69, '+'); hm.pm(305, 141, '-'); hm.text(302, 111, 'u_{be}', 't', 'middle');
+// Only the emitter is common to the two branches. The collector is a separate terminal.
+hm.line(330, 160, 520, 160); hm.node(426, 160); hm.line(426, 160, 426, 184);
+hm.term(426, 184); hm.text(413, 189, 'e', 'tb', 'end');
+hm.ccs(520, 50, 520, 160, {lab:'βi_b', side:'l'}); hm.line(520, 50, 588, 50);
+hm.term(588, 50); hm.text(598, 55, 'c', 'tb');
+hm.arrow(345, 54, 345, 79, 'i_b', 'red', 354, 69);
+hm.arrow(577, 36, 535, 36, 'i_c', 'red', 550, 26);
+hm.arrow(444, 164, 444, 179, 'i_e', 'red', 458, 177);
+hm.text(310, 215, 'u_{be} = i_b r_{be}', 'ts'); hm.text(493, 215, 'i_e = i_b + i_c', 'ts');
+
+var ss = new Sch('ceSS');
+ss.vs(40, 90, 40, 170, {lab:'u_s', side:'l'}); ss.wire(40, 90, 40, 50, 60, 50); ss.R(60, 50, 130, 50, {lab:'R_s'});
+ss.wire(130, 50, 260, 50); ss.node(200, 50); ss.node(260, 50); ss.term(150, 50);
+ss.R(200, 50, 200, 190, {lab:'R_b'}); ss.R(260, 50, 260, 190, {lab:'r_{be}'});
+ss.ccs(380, 50, 380, 190, {lab:'βi_b', side:'r'}); ss.wire(380, 50, 540, 50); ss.R(460, 50, 460, 190, {lab:'R_c'}); ss.R(540, 50, 540, 190, {lab:'R_L'});
+ss.node(460, 50); ss.node(460, 190); ss.node(540, 50); ss.node(540, 190); ss.wire(40, 170, 40, 190, 600, 190); ss.node(200, 190); ss.node(260, 190); ss.node(380, 190);
+ss.line(540, 50, 600, 50); ss.term(600, 50); ss.term(600, 190); ss.port(600, 50, 190, 'u_o', 'r');
+ss.text(150, 38, 'u_i', 't', 'middle'); ss.arrow(275, 70, 275, 100, 'i_b', 'red', 281, 90);
+ss.text(185, 215, '←  R_i = R_b // r_{be}', 'tval'); ss.text(470, 215, 'R_o = R_c  →', 'tval');
+ss.text(255, 30, 'b', 'tb'); ss.text(375, 30, 'c', 'tb'); ss.text(320, 205, 'e', 'tb');
+
+/* ---------- numeric figures for derivations and examples ---------- */
+/* r_be from the slope of the input characteristic at Q */
+(function(){
+  var p = new Plot('dvRbe', {x:70, y:20, w:480, h:220}, [0.55, 0.78], [0, 100]);
+  p.axes({xl:'u_{B\'E}/V', yl:'i_B/μA', xt:[0.6, 0.65, 0.7, 0.75], yt:[20, 40, 60, 80], xAtBottom:true, yAtLeft:true});
+  var f = function(u){ return 40 * Math.exp((u - 0.70) / 0.026); };
+  p.fn(f, 'cv2', 0.55, 0.78, 300);
+  var k = 40 / 0.026; p.poly([[0.674, 0], [0.735, 40 + k * 0.035]], 'cv3');
+  p.poly([[0.70, 40], [0.713, 40], [0.713, 60]], 'cvdash');
+  p.dot(0.70, 40); p.text(0.697, 44, 'Q（0.70 V，40 μA）', 'tval', 'end');
+  p.text(0.716, 36, 'Δu_{B\'E} = 13 mV', 'tamber'); p.text(0.716, 52, 'Δi_B = 20 μA', 'tamber');
+  rtext(p.g, 70, 292, '切线斜率的倒数 = 13 mV ÷ 20 μA = 650 Ω = (1 + β)·26 mV / I_{EQ}', 'tred');
+  rtext(p.g, 70, 314, '再加 r_{bb\'} = 200 Ω：r_{be} = 850 Ω', 'tred');
+})();
+/* common-emitter small-signal circuit with numbers */
+function ceSSV(id, o){
+  var ss = new Sch(id);
+  ss.vs(40, 90, 40, 170, {lab:'u_s', val:o.us, side:'l'}); ss.wire(40, 90, 40, 50, 60, 50); ss.R(60, 50, 130, 50, {lab:'R_s', val:'0.5kΩ'});
+  ss.wire(130, 50, 260, 50); ss.node(200, 50); ss.node(260, 50); ss.term(150, 50);
+  ss.R(200, 50, 200, 190, {lab:'R_b', val:'300kΩ', side:'l'}); ss.R(260, 50, 260, 190, {lab:'r_{be}', val:'0.85kΩ'});
+  ss.ccs(380, 50, 380, 190, {lab:'βi_b', side:'r'}); ss.wire(380, 50, 540, 50); ss.R(460, 50, 460, 190, {lab:'R_c', val:'2kΩ'}); ss.R(540, 50, 540, 190, {lab:'R_L', val:'2kΩ'});
+  ss.node(460, 50); ss.node(460, 190); ss.node(540, 50); ss.node(540, 190); ss.wire(40, 170, 40, 190, 600, 190); ss.node(200, 190); ss.node(260, 190); ss.node(380, 190);
+  ss.line(540, 50, 600, 50); ss.term(600, 50); ss.term(600, 190); ss.port(600, 50, 190, o.uo, 'r', 'tval');
+  ss.text(156, 18, o.ui, 'tval'); ss.arrow(275, 70, 275, 100, '', 'red'); ss.text(282, 90, o.ib, 'tred');
+  ss.text(255, 36, 'b', 'tb'); ss.text(375, 36, 'c', 'tb'); ss.text(320, 206, 'e', 'tb');
+  (o.notes || []).forEach(function(t, i){ ss.text(40, 236 + 20 * i, t[0], t[1] || 'tval'); });
+}
+NUMFIG.dvAu = function(ID){ ceSSV(ID, {us:'10 mV', ui:'u_i = 6.3 mV', ib:'i_b = 7.4 μA', uo:'u_o = −0.59 V',
+  notes:[['R_s 和 R_i = 300 // 0.85 ≈ 0.85 kΩ 分压：u_i = 10 × 0.85 / 1.35 ≈ 6.3 mV'], ['i_b ≈ 7.4 μA，βi_b ≈ 0.59 mA，u_o = −βi_b (R_c // R_L) ≈ −0.59 V'], ['A_u = −0.59 V ÷ 6.3 mV ≈ −94，A_{us} = −0.59 V ÷ 10 mV ≈ −59', 'tred']]}); };
+ceSSV('exSupD', {ui:'u_i', ib:'i_b', uo:'u_o',
+  notes:[['r_{be} = 200 + 81 × 26 / 3.24 ≈ 850 Ω；R_L\' = 2 // 2 = 1 kΩ；R_i = R_b // r_{be} ≈ 0.85 kΩ，R_o = R_c = 2 kΩ'], ['A_u = −80 × 1 / 0.85 ≈ −94；A_{us} = −94 × 0.85 / 1.35 ≈ −59', 'tred']]});
+/* load line: Rb = 300k (active) vs 100k (saturated) */
+(function(){
+  var p = new Plot('exSatD', {x:60, y:20, w:520, h:250}, [0, 13], [0, 11]);
+  p.axes({xl:'u_{CE}/V', yl:'i_C/mA', xt:[2, 4, 5.6, 8, 10, 12], yt:[2, 3.2, 6, 9.6]});
+  p.rect(0, 0, 0.8, 11, 'zone-red'); p.text(1.6, 10.2, '饱和区', 'tred');
+  // Same idealization as the solution: zero saturation drop, no Early effect.
+  p.poly([[0,0],[0,3.2],[13,3.2]], 'cv2'); p.text(12.9, 3.55, 'I_B = 40 μA', 'tblue', 'end');
+  p.poly([[0,0],[0,9.6],[13,9.6]], 'cvdash'); p.text(12.9, 9.95, 'I_B = 120 μA（βI_B = 9.6 mA）', 'ts', 'end');
+  p.poly([[0, 6], [12, 0]], 'cv'); p.text(2.0, 5.6, '负载线 i_C = (12 − u_{CE}) / 2 kΩ', 'tval');
+  p.dot(5.6, 3.2); p.text(5.4, 2.2, 'Q_1（R_b = 300 kΩ）：放大区', 'tval', 'end');
+  p.dot(0, 6); p.text(1.0, 6.6, 'Q_2（R_b = 100 kΩ）：负载线最多 6 mA，饱和', 'tred');
+})();
+(function(){
+  var s = new Sch('swing2');
+  s.line(42,78,477,78);
+  [[42,'饱和','0.3 V'],[327,'Q 点','6 V'],[477,'截止','9 V']].forEach(function(p){
+    s.line(p[0],71,p[0],85); s.text(p[0],106,p[1],'t','middle'); s.text(p[0],130,p[2],'tval','middle');
+  });
+  s.arrow(327,53,45,53,'','amber'); s.arrow(327,53,474,53,'','acc');
+  s.text(185,34,'最多下降 5.7 V','tamber','middle'); s.text(402,34,'最多上升 3 V','tval','middle');
+})();
+(function(){
+  var s=new Sch('ccFollower'),t=s.bjt(187,97,{lab:'T'});
+  s.line(203,t.c[1],203,28);s.term(203,28);s.text(219,34,'+V_{CC}（交流地）','t');
+  s.line(46,97,t.b[0],97);s.term(46,97);s.term(46,246);s.port(46,97,246,'u_i','l');s.gnd(46,246);
+  s.text(155,86,'b','tb');s.arrow(76,80,119,80,'i_b','red',88,66);
+  s.line(203,t.e[1],203,166);s.node(203,166);s.text(191,159,'E','tb','end');
+  s.arrow(224,119,224,150,'i_e','red',234,139);
+  s.line(203,166,390,166);
+  [[203,'R_E'],[319,'R_L']].forEach(function(branch){
+    var x=branch[0];s.R(x,166,x,246);
+    s.text(x-18,199,branch[1],'t','end');s.text(x-18,223,'2 kΩ','tval','end');
+  });
+  s.line(203,246,390,246);s.node(319,166);s.node(319,246);s.node(252,246);s.gnd(252,246);
+  s.term(390,166);s.term(390,246);s.port(390,166,246,'u_o','r');
+  s.arrow(224,188,224,223,'i_{RE}','red',232,210);s.arrow(340,188,340,223,'i_L','red',348,210);
+})();
+initPage(2);
+})();
+</script>
+<script src="assets/figures.js?v=20261229d" data-chapter="2"></script>
+<script src="assets/lessons.js?v=20261229d"></script>
+<script src="assets/study.js?v=20261214c"></script>
+<script src="assets/class.js?v=20261229d"></script>
+</body>
+</html>

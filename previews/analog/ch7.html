@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第7章 反馈放大电路 · 模电讲义</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css?v=20261222g">
+<link rel="stylesheet" href="assets/study.css?v=20261221b">
+<link rel="stylesheet" href="assets/class.css?v=20261229d">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="本章目录"></nav>
+<article>
+<div class="eyebrow">第 7 章 · 课件 50 页</div>
+<h1>反馈放大电路</h1>
+<p class="lead">第 6 章已经用过一次反馈：运放的输出经 \(R_F\) 接回反相端。在稳定、未饱和且环路增益足够大时，闭环增益主要由电阻决定（<a href="ch6.html#intro">6.1 节的推导</a>）。这一章把这个做法推广到所有放大电路，包括分立晶体管电路。先学会判断一个电路有没有反馈、是哪一种反馈，再看负反馈对增益、输入电阻、输出电阻的影响，最后用取样网络估算闭环增益。</p>
+<div class="key"><b>本章学习目标</b> <a class="src" data-s="1"></a><br>① 掌握反馈类型的判断方法：有无反馈、直流与交流、正与负、电压与电流、串联与并联　② 理解负反馈对放大电路性能的影响　③ 掌握深度负反馈条件下闭环增益的近似计算</div>
+
+<h2 id="basic"><span class="n">7.1.1</span>反馈的基本概念</h2>
+<p>反馈是把输出信号（电压或电流）的一部分或全部，通过反馈网络送回输入回路，从而影响输入信号的过程 <a class="src" data-s="4"></a>。这句话包含四层意思，每一层对应一种判断：</p>
+<div class="tbl"><table>
+<thead><tr><th>反馈定义中的一层意思</th><th>对应的判断</th><th>本章位置</th></tr></thead>
+<tbody>
+<tr><td>存在一条把信号从输出送回输入的通路</td><td>有无反馈</td><td>本节</td></tr>
+<tr><td>反馈信号里含交流还是直流</td><td>直流反馈、交流反馈</td><td><a href="#dcac">7.1.2</a></td></tr>
+<tr><td>送回来以后使净输入增大还是减小</td><td>正反馈、负反馈</td><td><a href="#sign">7.1.3</a></td></tr>
+<tr><td>在输入端以电压还是电流的形式叠加</td><td>串联反馈、并联反馈</td><td><a href="#serpar">7.1.4</a></td></tr>
+<tr><td>在输出端取样的是电压还是电流</td><td>电压反馈、电流反馈</td><td><a href="#vi">7.1.5</a></td></tr>
+</tbody></table></div>
+<p>用方框图表示反馈放大电路 <a class="src" data-s="5"></a>：</p>
+<div class="panel fig"><svg id="blk" class="wide" viewBox="0 0 640 210" role="img" aria-label="反馈放大电路方框图"></svg>
+<div class="cap">\(x\) 可以是电压，也可以是电流，具体是哪一种由反馈的类型决定。⊗ 是比较环节：\(x_{id}=x_i-x_f\)。没有反馈通路时称为<b>开环</b>，有反馈通路时称为<b>闭环</b>。</div></div>
+<p>图中四个量之间的三个比值以后会反复用到：</p>
+\[\begin{aligned}
+A&=\frac{x_o}{x_{id}}\ \ (\text{开环增益})\\
+F&=\frac{x_f}{x_o}\ \ (\text{反馈系数})\\
+A_f&=\frac{x_o}{x_i}\ \ (\text{闭环增益})
+\end{aligned}\]
+<h3>判断有无反馈 <a class="src" data-s="6"></a> <a class="src" data-s="7"></a></h3>
+<p>看输出端和输入端之间有没有元件把两者连起来。注意区分两种通路：只跨在某一级自身输出和输入之间的叫<b>本级反馈</b>；从后级输出接回前级输入的叫<b>级间反馈</b>。多级电路的题目一般问的是级间反馈。</p>
+<div class="panel fig"><svg id="fbPath" class="wide" viewBox="0 0 660 260" role="img" aria-label="本级反馈与级间反馈"></svg>
+<div class="cap">青绿色带是反馈通路：\(A_1\) 的输出直接接回反相端，\(A_2\) 经 \(R_5\) 接回反相端，这两条是本级反馈；\(R_2\) 从整个电路的输出接回 \(A_1\) 的同相端，是级间反馈。\(R_3\) 只是把信号往前送，不是反馈通路。</div></div>
+<h3>一个分立元件的例子：射极电阻稳定静态工作点 <a class="src" data-s="8"></a></h3>
+<p>第 2 章的固定偏流电路里，\(I_B=(V_{CC}-U_{BE})/R_b\) 是定值。温度升高时 \(\beta\) 变大，\(I_C=\beta I_B\) 跟着变大，电路里没有任何东西把它拉回来，Q 点不稳定。这个电路没有反馈。</p>
+<p>在发射极串一个电阻 \(R_e\)，并用两个电阻分压固定基极电位，情况就不同了：</p>
+<div class="panel fig"><svg id="reQ" class="wide" viewBox="0 0 520 270" role="img" aria-label="分压偏置共射电路"></svg>
+<div class="cap">\(U_B=12\times\dfrac{10}{30+10}=3\,\mathrm V\)（基极电流远小于分压电流时成立），\(U_E=U_B-U_{BE}=2.3\,\mathrm V\)，\(I_E=U_E/R_e=1\,\mathrm{mA}\)。</div></div>
+<p>温度升高、\(I_C\) 想要增大时：</p>
+\[\begin{aligned}
+&T\uparrow\ \to\ I_C\uparrow\ \to\ U_E=I_ER_e\uparrow\\
+&\to U_{BE}=U_B-U_E\downarrow\ \to\ I_B\downarrow\ \to\ I_C\downarrow
+\end{aligned}\]
+<p>用数字看：如果 \(I_E\) 增大到 1.1 mA，\(U_E\) 就变成 2.53 V，\(U_{BE}\) 只剩 0.47 V，管子几乎截止，电流立刻被拉回去。实际上 \(I_E\) 只会比 1 mA 大一点点。输出电流的变化经 \(R_e\) 变成电压 \(U_E\)，送回输入回路（基极–发射极之间），抵消了原来的变化，这就是反馈，而且是负反馈。</p>
+
+<h2 id="dcac"><span class="n">7.1.2</span>直流反馈与交流反馈</h2>
+<p>根据反馈信号里含直流还是交流来分 <a class="src" data-s="9"></a>：只在直流通路里存在的叫<b>直流反馈</b>，作用是稳定静态工作点；只在交流通路里存在的叫<b>交流反馈</b>，它影响增益、输入电阻、输出电阻等动态性能；两种通路里都存在的叫交、直流反馈。判断方法就是第 2 章画直流通路、交流通路的方法：耦合、旁路电容隔断直流。只有在所考察频率下容抗远小于相应支路电阻时，才可以在交流通路中把它们近似为短路。</p>
+<div class="tabs"><div class="tabbar"><button>\(R_e\) 不加旁路电容</button><button>\(R_e\) 并联 \(C_e\)</button></div>
+<div class="tab"><div class="panel fig"><svg id="dcA" class="wide" viewBox="0 0 520 270" role="img" aria-label="无旁路电容"></svg>
+<div class="cap">交流信号电流也流过 \(R_e\)（青绿色），\(R_e\) 上的交流电压同样送回基极–发射极回路，所以这是<b>交、直流反馈</b>：既稳定 Q 点，也会降低电压增益。</div></div></div>
+<div class="tab"><div class="panel fig"><svg id="dcB" class="wide" viewBox="0 0 520 270" role="img" aria-label="有旁路电容"></svg>
+<div class="cap">交流电流从 \(C_e\) 流走（青绿色），\(R_e\) 上没有交流电压，交流通路里发射极直接接地。\(R_e\) 只在直流通路里起作用，是<b>直流反馈</b>：Q 点照样稳定，交流增益不受影响。</div></div></div>
+</div>
+<p class="muted">本章后面讨论的“反馈组态”“对动态性能的影响”都只针对交流反馈。</p>
+
+<h2 id="sign"><span class="n">7.1.3</span>正反馈与负反馈：瞬时极性法</h2>
+<p>负反馈使净输入量减小，正反馈使净输入量增大 <a class="src" data-s="10"></a>。从输出端看也一样：输入不变时，加了负反馈输出变小，加了正反馈输出变大。负反馈能稳定输出，是本章的主角；正反馈会让电路越来越偏离原状态，可以用来产生振荡（第 9 章）。</p>
+<p>判断正负用<b>瞬时极性法</b> <a class="src" data-s="12"></a>：假设某一时刻输入电压正在升高，记作 (+)，沿着信号的传输方向，逐点标出各节点电压此刻是升高 (+) 还是降低 (−)，一直标到反馈信号回到输入回路的那一点。图中的 (+)/(−) 一律用琥珀色，表示电压的变化方向。</p>
+<div class="key"><b>标极性时要用到的传输规律</b><br>
+运放：从同相端到输出同号，从反相端到输出反号。<br>
+晶体管：基极 → 集电极反号（共射）；基极 → 发射极同号（共集）；发射极 → 集电极同号（共基）。场效应管把 b、e、c 换成 g、s、d，规律相同。<br>
+电阻、耦合电容（中频）只传递信号，不改变极性。</div>
+<p>判断时需要分清节点本身的电位和反馈支路对它的作用。下表假定输入引起正向变化。对于接到同一节点的两条支路，表中“反馈端极性”指<b>反馈元件另一端</b>的变化，接回的公共节点只有一个电位。</p>
+<div class="tbl"><table>
+<thead><tr><th>反馈接回的位置</th><th>反馈端极性</th><th>结论</th><th>理由</th></tr></thead>
+<tbody>
+<tr><td rowspan="2">与输入信号接在<b>同一个节点</b>（如运放反相端同时接 \(R_1\) 和 \(R_f\)；晶体管基极同时接输入和 \(R_f\)）</td><td>(−)</td><td>负反馈</td><td>反馈电阻远端电位降低，从输入节点引走的电流增大，\(i_{id}=i_i-i_f\) 变小</td></tr>
+<tr><td>(+)</td><td>正反馈</td><td>反馈元件往输入节点注入电流，净输入电流变大</td></tr>
+<tr><td rowspan="2">与输入信号接在<b>不同节点</b>（如信号接同相端、反馈接反相端；信号接基极、反馈接发射极）</td><td>(+)</td><td>负反馈</td><td>净输入是两点之差：\(u_{id}=u_i-u_f\)，两者同时升高，差值变小</td></tr>
+<tr><td>(−)</td><td>正反馈</td><td>一点升、一点降，差值变大</td></tr>
+</tbody></table></div>
+<div class="grid2">
+<div class="panel fig"><svg id="polN" viewBox="0 0 440 230" role="img" aria-label="负反馈的瞬时极性"></svg>
+<div class="cap">反馈接回反相端，与输入同一节点。输入 (+) → 输出 (−) → 经 \(R_2\) 把反相端往下拉：负反馈。</div></div>
+<div class="panel fig"><svg id="polP" viewBox="0 0 440 230" role="img" aria-label="正反馈的瞬时极性"></svg>
+<div class="cap">同样的元件，反馈改接同相端。输入 (+) → 输出 (+) → 经 \(R_2\) 把同相端往上推：正反馈。这正是第 6 章滞回比较器的接法。</div></div>
+</div>
+<p>分立元件电路的标法相同。下面是 7.1.1 节那个带 \(R_e\) 的共射电路（无旁路电容）：</p>
+<div class="panel fig"><svg id="ceP" class="wide" viewBox="0 0 520 270" role="img" aria-label="射极电阻的瞬时极性"></svg>
+<div class="cap">基极 (+) → 发射极 (+)（射极跟随基极）。信号加在基极，反馈电压 \(u_f\) 出现在发射极，是不同节点，两点同号：\(u_{be}=u_b-u_e\) 变小，负反馈 <a class="src" data-s="13"></a>。集电极为 (−)，与这个判断无关。</div></div>
+<div class="myth"><b>常见误区</b>
+<ul>
+<li><b>只看输出端的极性下结论。</b>同样是输出 (−)，反馈接回同一节点是负反馈，接到另一个输入端就是正反馈。结论取决于反馈信号回到输入回路时的极性和位置。</li>
+<li><b>极性标的是电压的变化方向，不是电位的正负。</b>(−) 表示这一点的电压此刻在下降，它本身的电位可以是正的。</li>
+</ul></div>
+
+<h2 id="serpar"><span class="n">7.1.4</span>串联反馈与并联反馈</h2>
+<p>看反馈网络在<b>输入端</b>怎样接入 <a class="src" data-s="15"></a>：</p>
+<div class="panel fig"><svg id="sp" class="wide" viewBox="0 0 700 250" role="img" aria-label="串联反馈与并联反馈"></svg>
+<div class="cap">左：放大电路的输入端口和反馈网络的输出端口串在同一个回路里，按 KVL 有 \(u_{id}=u_i-u_f\)，反馈量和净输入量都是电压。右：两个端口并接在同一对节点上，按 KCL 有 \(i_{id}=i_i-i_f\)，反馈量和净输入量都是电流。</div></div>
+<p>对本节这些单回路电路，可以先看接入节点，再核对输入量是电压差还是电流差 <a class="src" data-s="16"></a>：</p>
+<ul>
+<li>反馈信号和输入信号接在<b>同一个节点</b>（同一个运放输入端、同一个基极）→ <b>并联反馈</b>。</li>
+<li>接在<b>不同节点</b>（运放的两个输入端；晶体管的基极和发射极；差分对管的两个基极）→ <b>串联反馈</b>。</li>
+</ul>
+<p>上一节的极性判断也是按“同一节点 / 不同节点”分两种情况，所以在一张图上，串并联和正负反馈可以同时看出来。</p>
+<p class="muted">串联反馈靠电压相减起作用，信号源内阻 \(R_s\) 越小，\(u_i\) 越稳定，反馈效果越好；并联反馈靠电流分流起作用，\(R_s\) 越大越好。\(R_s=0\) 时并联反馈完全不起作用，因为输入节点的电压被电压源固定住了。</p>
+
+<h2 id="vi"><span class="n">7.1.5</span>电压反馈与电流反馈</h2>
+<p>看反馈网络在<b>输出端</b>取样的是什么 <a class="src" data-s="17"></a>：反馈量与输出电压成正比（\(x_f=Fu_o\)）是<b>电压反馈</b>；与输出电流成正比（\(x_f=Fi_o\)）是<b>电流反馈</b>。</p>
+<p>用<b>负载短路法</b> <a class="src" data-s="19"></a> 时，在小信号图上令负载两端等电位，单独看<b>由输出引起</b>的反馈分量。该分量消失，说明取样的是电压。若短接线中仍可流过输出电流，反馈量仍随该电流变化，说明取样的是电流。红虚线表示假想的短接线。</p>
+<div class="grid2">
+<div class="panel fig"><svg id="ldV" viewBox="0 0 452 242" role="img" aria-label="电压反馈"></svg></div>
+<div class="panel fig"><svg id="ldI" viewBox="0 0 460 276" role="img" aria-label="电流反馈"></svg></div>
+</div>
+<p>直观的看法：反馈直接从输出端（负载上端）取出，一般是电压反馈；反馈从负载的另一端或与负载串联的电阻上取出（例如发射极电阻、运放电路里接在负载下面的 \(R_f\)），一般是电流反馈。拿不准时就用负载短路法。</p>
+<p>两种反馈稳定的对象不同 <a class="src" data-s="18"></a>。以电压负反馈为例，负载变小时：</p>
+\[ R_L\downarrow\ \to\ u_o\downarrow\ \to\ x_f=Fu_o\downarrow\ \to\ x_{id}=x_i-x_f\uparrow\ \to\ u_o\uparrow \]
+<p>输出电压被拉回来，所以<b>电压负反馈稳定输出电压</b>；同理，<b>电流负反馈稳定输出电流</b>（\(R_L\uparrow\to i_o\downarrow\to x_f\downarrow\to x_{id}\uparrow\to i_o\uparrow\)）。</p>
+<h3>判断反馈类型的完整步骤</h3>
+<div class="formula boxed">
+① 找反馈通路：输出与输入之间有没有连接元件；多级电路先找级间反馈。<br>
+② 交流还是直流：画交流通路，看反馈元件是否被电容短路或断开。<br>
+③ 正还是负：瞬时极性法，标到反馈回到输入回路的那一点。<br>
+④ 电压还是电流：负载短路法。<br>
+⑤ 串联还是并联：反馈和输入是否接在同一节点。
+</div>
+<div class="ex"><div class="exh"><span class="tag">练习 1</span>判断上图带 \(R_e\) 的共射电路（无 \(C_e\)）中 \(R_e\) 引入的反馈</div>
+<div class="reveal">
+<div class="rs">反馈通路：\(R_e\) 同时在输入回路（基极–发射极–地）和输出回路（集电极–发射极–地）中，是本级反馈。没有旁路电容，交、直流反馈都有。</div>
+<div class="rs">极性：基极 (+)，发射极 (+)。信号在基极、反馈在发射极，不同节点、同号：负反馈（见 7.1.3 节的图）。</div>
+<div class="rs">负载短路：把 \(R_L\) 短路后，仍有 \(i_e=i_c+i_b\) 流过 \(R_e\)，\(u_f=i_eR_e\) 仍然存在：电流反馈。</div>
+<div class="rs">串并联：反馈在发射极，输入在基极，不同节点：串联反馈。结论：<b>电流串联负反馈</b>。</div>
+</div></div>
+<p class="muted">课件 <a class="src" data-s="26"></a> <a class="src" data-s="27"></a> 另有四个分立元件电路可以照这五步练习，课件图下已给出答案。</p>
+
+<h2 id="four"><span class="n">7.2</span>负反馈的四种组态</h2>
+<p>输出端有电压、电流两种取样，输入端有串联、并联两种接法，组合起来就是四种组态 <a class="src" data-s="20"></a>。组态不同，\(x_i,x_{id},x_f,x_o\) 分别是电压还是电流也不同，因此 \(A\)、\(F\)、\(A_f\) 的含义和单位也不同：</p>
+<div class="tbl"><table>
+<thead><tr><th>组态</th><th>\(x_i,x_f,x_{id}\)</th><th>\(x_o\)</th><th>闭环增益 \(A_f\)</th><th>稳定</th><th>相当于</th></tr></thead>
+<tbody>
+<tr><td>电压串联 <a class="src" data-s="21"></a></td><td>电压</td><td>\(u_o\)</td><td>\(A_{uf}=u_o/u_i\)（无量纲）</td><td>输出电压</td><td>电压控制电压源</td></tr>
+<tr><td>电压并联 <a class="src" data-s="22"></a></td><td>电流</td><td>\(u_o\)</td><td>\(A_{rf}=u_o/i_i\)（单位 Ω）</td><td>输出电压</td><td>电流控制电压源</td></tr>
+<tr><td>电流串联 <a class="src" data-s="23"></a></td><td>电压</td><td>\(i_o\)</td><td>\(A_{gf}=i_o/u_i\)（单位 S）</td><td>输出电流</td><td>电压控制电流源</td></tr>
+<tr><td>电流并联 <a class="src" data-s="24"></a></td><td>电流</td><td>\(i_o\)</td><td>\(A_{if}=i_o/i_i\)（无量纲）</td><td>输出电流</td><td>电流控制电流源</td></tr>
+</tbody></table></div>
+<p>表中规律只有两条 <a class="src" data-s="25"></a>：输入端串联则 \(x\) 是电压、并联则是电流；输出端电压反馈则 \(x_o=u_o\)、电流反馈则 \(x_o=i_o\)。下面四个运放电路各是一种组态的典型，反馈通路用青绿色标出。</p>
+<div class="tabs"><div class="tabbar"><button>电压串联</button><button>电压并联</button><button>电流串联</button><button>电流并联</button></div>
+<div class="tab"><div class="panel fig"><svg id="cfgVS" class="wide" viewBox="0 0 480 260" role="img" aria-label="电压串联负反馈"></svg>
+<div class="cap">就是第 6 章的同相比例电路。信号在同相端、反馈在反相端：串联；\(u_f\) 是 \(R_1\) 上的电压，\(u_o=0\) 时 \(u_f=0\)：电压反馈；两端同为 (+)：负反馈。\(F_u=u_f/u_o=R_1/(R_1+R_f)\)。</div></div></div>
+<div class="tab"><div class="panel fig"><svg id="cfgVP" class="wide" viewBox="0 0 480 240" role="img" aria-label="电压并联负反馈"></svg>
+<div class="cap">反相比例电路，用电流源 \(i_s\)（内阻 \(R_s\)）激励。信号和 \(R_f\) 都接在反相端：并联；\(R_f\) 接在输出端：电压反馈；输出 (−) 把反相端往下拉：负反馈。反馈量是电流 \(i_f\)，\(F_g=i_f/u_o=-1/R_f\)。</div></div></div>
+<div class="tab"><div class="panel fig"><svg id="cfgCS" class="wide" viewBox="0 0 480 270" role="img" aria-label="电流串联负反馈"></svg>
+<div class="cap">负载两端电压 \(u_o=u_A-u_B=i_oR_L\)，下端 B 与反相端相连，\(u_B=u_f\)。\(R_f\) 接在负载下面。\(i_o\) 全部流过 \(R_f\)（运放输入端不取电流），\(u_f=i_oR_f\)：电流反馈；信号在同相端、反馈在反相端：串联；两端同为 (+)：负反馈。\(F_r=u_f/i_o=R_f\)。</div></div></div>
+<div class="tab"><div class="panel fig"><svg id="cfgCP" class="wide" viewBox="0 0 545 310" role="img" aria-label="电流并联负反馈"></svg>
+<div class="cap">取 \(i_o\) 从 A 经 \(R_L\) 指向 B，\(i_f\) 从反相端 N 经 \(R_f\) 指向 B，\(i_R\) 从 B 指向地。按图写出 \(i_R=i_o+i_f\)。当 \(u_N\approx0\) 时，\(i_R=u_B/R\)，\(i_f\approx-u_B/R_f\)，因而 \(F_i=i_f/i_o\approx-R/(R+R_f)\)。输入电流增大时，\(u_B\) 降低，\(i_f\) 增大，从 N 分走更多电流，形成并联负反馈。</div></div></div>
+</div>
+<p>以电流串联为例看“稳定输出电流” <a class="src" data-s="23"></a>：负载 \(R_L\) 增大时</p>
+\[\begin{aligned}
+&R_L\uparrow\ \to\ i_o\downarrow\ \to\ u_f=i_oR_f\downarrow\\
+&\to u_{id}=u_i-u_f\uparrow\ \to\ u_A\uparrow\ \to\ i_o\uparrow
+\end{aligned}\]
+<p>\(i_o\) 基本不随负载变化，从负载看进去，电路就像一个受 \(u_i\) 控制的电流源。</p>
+
+<h2 id="gain"><span class="n">7.3</span>闭环增益的一般表达式与反馈深度</h2>
+<p>回到 7.1.1 节的方框图，从三个比值的定义出发推导 <a class="src" data-s="29"></a>：</p>
+\[\begin{aligned}
+x_i&=x_{id}+x_f &&\text{（比较环节：}x_{id}=x_i-x_f\text{）}\\
+A_f=\frac{x_o}{x_i}&=\frac{x_o}{x_{id}+x_f} &&\text{（代入）}\\
+&=\frac{x_o}{x_o/A+F\,x_o} &&\text{（}x_{id}=x_o/A,\ x_f=Fx_o\text{）}\\
+&=\frac{A}{1+AF}
+\end{aligned}\]
+<div class="formula boxed">\[ A_f=\frac{A}{1+AF} \]</div>
+<p>这与第 6 章同相比例电路得到的 \(A_{uf}=A_{od}/(1+A_{od}F)\) 是同一个式子，只是现在 \(x\) 可以是电压也可以是电流。\(AF=x_f/x_{id}\) 叫<b>环路增益</b>（信号绕环路一周的放大倍数），\(1+AF\) 叫<b>反馈深度</b>。考虑频率时 \(A\)、\(F\) 是复数，写作 \(\dot A_f=\dot A/(1+\dot A\dot F)\) <a class="src" data-s="30"></a>。</p>
+<div class="tbl"><table>
+<thead><tr><th>反馈深度</th><th>结果</th><th>名称</th></tr></thead>
+<tbody>
+<tr><td>\(|1+\dot A\dot F|>1\)</td><td>\(|\dot A_f|\lt|\dot A|\)</td><td>负反馈</td></tr>
+<tr><td>\(|1+\dot A\dot F|\gg1\)</td><td>\(\dot A_f\approx1/\dot F\)</td><td>深度负反馈</td></tr>
+<tr><td>\(|1+\dot A\dot F|\lt1\)</td><td>\(|\dot A_f|>|\dot A|\)</td><td>正反馈</td></tr>
+<tr><td>\(1+\dot A\dot F=0\)</td><td>\(|\dot A_f|\to\infty\)：没有输入也有输出</td><td>自激振荡</td></tr>
+</tbody></table></div>
+<p>深度负反馈时 \(AF\gg1\)，分母的 1 可以忽略：\(A_f\approx A/(AF)=1/F\)。闭环增益只取决于反馈网络，与放大电路本身无关。</p>
+<details class="figfold demo"><summary>动手试：开环增益 \(A\) 增大时 \(A_f\) 怎样逼近 \(1/F\)（\(F=0.01\)）</summary>
+<div class="panel"><div class="ctl"><label for="afA">\(\lg A\)</label><input type="range" id="afA" min="1" max="6" step="0.1" value="2"><output for="afA"></output></div>
+<div class="readout" id="afOut"></div>
+<svg id="afPlot" class="wide" viewBox="0 0 640 220" role="img" aria-label="闭环增益与开环增益"></svg>
+<div class="cap">\(A=100\) 时 \(AF=1\)，\(A_f=50\)，只有 \(1/F\) 的一半；\(A=10^4\) 时 \(AF=100\)，\(A_f\) 已经是 99。“深度”大约从 \(AF\ge10\) 算起。</div></div></details>
+<div class="ex"><div class="exh"><span class="tag">例 7.3.1</span>由开环增益求闭环增益、反馈电压与净输入 <a class="src" data-s="31"></a></div>
+<p>某电压串联负反馈放大电路，\(F_u=0.01\)，\(A_u=10^4\)，输入 \(u_i=10\,\mathrm{mV}\)。求 \(A_{uf}\)、反馈电压 \(u_f\) 和净输入电压 \(u_{id}\)。</p>
+<details class="figfold"><summary>配图：方框图上的各点数值（含解答数值）</summary><div class="fig"><svg id="exBlk" class="wide" viewBox="0 0 640 210" role="img" aria-label="例 7.3.1 数值"></svg></div></details>
+<div class="reveal">
+<div class="rs">\(AF=10^4\times0.01=100\)，\[A_{uf}=\frac{A_u}{1+A_uF_u}=\frac{10^4}{101}\approx99.01\]与 \(1/F_u=100\) 只差 1%。</div>
+<div class="rs">\(u_o=A_{uf}u_i\approx99.01\times10\,\mathrm{mV}\approx990\,\mathrm{mV}\)，\(u_f=F_uu_o\approx9.9\,\mathrm{mV}\)。</div>
+<div class="rs">用未取整的值验算，\(u_{id}=u_i/(1+A_uF_u)=10\,\mathrm{mV}/101\approx99.01\,\mu\mathrm V\)，故 \(A_u u_{id}\approx0.9901\,\mathrm V\)。反馈电压几乎和输入相等，净输入只剩 1%，这就是 7.5 节“虚短”的来历。</div>
+</div></div>
+
+<h2 id="effect"><span class="n">7.4</span>负反馈对放大电路性能的影响</h2>
+<h3>提高增益的稳定性 <a class="src" data-s="33"></a></h3>
+<p>晶体管的 \(\beta\)、运放的 \(A_{od}\) 会随温度、器件更换而变化。看 \(A\) 变化时 \(A_f\) 变化多少，对 \(A_f=A/(1+AF)\) 求导（\(F\) 由电阻决定，视为常数）：</p>
+\[\begin{aligned}
+\frac{\mathrm dA_f}{\mathrm dA}&=\frac{(1+AF)-AF}{(1+AF)^2}=\frac{1}{(1+AF)^2}\\[2pt]
+\frac{\mathrm dA_f}{A_f}&=\frac{\mathrm dA}{(1+AF)^2}\cdot\frac{1+AF}{A}=\frac{1}{1+AF}\cdot\frac{\mathrm dA}{A}
+\end{aligned}\]
+<p>闭环增益的相对变化量是开环的 \(\dfrac1{1+AF}\)。接上例：\(A\) 从 \(10^4\) 变化 \(\pm10\%\)（9000～11000），\(A_f\) 从 98.90 变到 99.10，只变化约 \(\pm0.1\%\)，与微分估算 \(10\%/101\) 接近。</p>
+<p>需要注意，负反馈稳定的是本组态对应的那个增益：电压串联负反馈稳定 \(A_{uf}\)，电流并联负反馈稳定 \(A_{if}\)，等等。稳定性是用增益换来的：\(A_f\) 比 \(A\) 小了 \(1+AF\) 倍 <a class="src" data-s="39"></a>。</p>
+<h3>对输入电阻的影响 <a class="src" data-s="34"></a> <a class="src" data-s="35"></a></h3>
+<p>输入电阻只和<b>输入端</b>的接法有关。设基本放大电路自身的输入电阻为 \(R_i\)：</p>
+<div class="panel fig"><svg id="rin" class="wide" viewBox="0 0 700 250" role="img" aria-label="反馈对输入电阻的影响"></svg>
+<div class="cap">左：串联反馈，在输入回路里多串了一个电压 \(u_f\)，同样的 \(i_i\) 需要更大的 \(u_i\)。右：并联反馈，输入节点多了一条分流支路 \(i_f\)，同样的 \(u_i\) 引出更大的 \(i_i\)。</div></div>
+<p><b>串联负反馈</b>：\(u_{id}=i_iR_i\)，\(u_f=Fx_o=FAu_{id}\)，所以</p>
+\[\begin{aligned}
+u_i&=u_{id}+u_f=(1+AF)u_{id}\\
+R_{if}&=\frac{u_i}{i_i}=(1+AF)\frac{u_{id}}{i_i}=(1+AF)R_i
+\end{aligned}\]
+<p><b>并联负反馈</b>：\(u_i=i_{id}R_i\)，\(i_f=Fx_o=FAi_{id}\)，所以</p>
+\[ i_i=i_{id}+i_f=(1+AF)i_{id},\qquad R_{if}=\frac{u_i}{i_i}=\frac{R_i}{1+AF} \]
+<p>数值感受：\(R_i=2\,\mathrm{k\Omega}\)、\(AF=100\) 时，串联负反馈使输入电阻变为 \(202\,\mathrm{k\Omega}\)，并联负反馈使它变为约 \(19.8\,\Omega\)。</p>
+<p><b>只对环内起作用</b> <a class="src" data-s="36"></a>：反相比例电路中，\(R_1\) 在反馈环外。环内（反相端看进去）的电阻 \(R_{if}'=R_i/(1+AF)\) 极小，接近虚地；从信号源看进去 \(R_{if}=R_1+R_{if}'\approx R_1\)。这就是第 6 章说反相比例电路 \(r_i=R_1\) 的原因。</p>
+<h3>对输出电阻的影响 <a class="src" data-s="37"></a> <a class="src" data-s="38"></a></h3>
+<p>输出电阻只和<b>输出端</b>的取样有关。求输出电阻的办法和电路原理一样：令输入信号源为零（\(x_i=0\)），在输出端加测试电压 \(u_T\)，求流入的电流 \(i_T\)，\(R_{of}=u_T/i_T\)。</p>
+<p><b>电压负反馈</b>：基本放大电路的输出端等效为电压源 \(A_ox_{id}\) 串联 \(R_o\)（\(A_o\) 是负载开路时的增益）。忽略反馈网络对 \(i_T\) 的分流：</p>
+\[\begin{aligned}
+u_T&=i_TR_o+A_ox_{id},\qquad x_{id}=0-x_f=-Fu_T\\
+u_T&=i_TR_o-A_oFu_T\ \Rightarrow\ R_{of}=\frac{u_T}{i_T}=\frac{R_o}{1+A_oF}
+\end{aligned}\]
+<p><b>电流负反馈</b>　取受控电流源 \(A_s x_{id}\) 向端口送出电流，\(A_s\) 是短路增益。正常输出电流 \(i_o\) 向外，测试电流 \(i_T\) 向内，因此 \(i_o=-i_T\)。输入置零后 \(x_{id}=-Fi_o=Fi_T\)。流向并联内阻 \(R_o\) 的电流等于两路之和。</p>
+\[\begin{aligned}
+\frac{u_T}{R_o}&=i_T+A_sx_{id}=i_T(1+A_sF),\\
+R_{of}&=\frac{u_T}{i_T}=(1+A_sF)R_o .
+\end{aligned}\]
+<p>结果和“稳定什么”是一致的：输出电阻越小，负载变化时输出电压越稳，所以电压负反馈减小输出电阻；输出电阻越大越接近恒流源，所以电流负反馈增大输出电阻。同样只对环内起作用。</p>
+<div class="tbl"><table>
+<thead><tr><th>接法</th><th>影响 <a class="src" data-s="39"></a></th></tr></thead>
+<tbody>
+<tr><td>串联负反馈</td><td>输入电阻增大到 \((1+AF)R_i\)</td></tr>
+<tr><td>并联负反馈</td><td>输入电阻减小到 \(R_i/(1+AF)\)</td></tr>
+<tr><td>电压负反馈</td><td>输出电阻减小到 \(R_o/(1+A_oF)\)，稳定输出电压</td></tr>
+<tr><td>电流负反馈</td><td>输出电阻增大到 \((1+A_sF)R_o\)，稳定输出电流</td></tr>
+</tbody></table></div>
+<p class="muted">选反馈的思路：信号源是电压源（内阻小）、希望少取电流，用串联反馈；负载要求稳定的电压，用电压反馈。四种组合都可以这样从输入、输出两端分别选。</p>
+
+<h2 id="deep"><span class="n">7.5</span>深度负反馈条件下的近似计算</h2>
+<p>深度负反馈时 \(A_f\approx1/F\)。再把 \(A_f=x_o/x_i\)、\(F=x_f/x_o\) 代进去 <a class="src" data-s="41"></a>：</p>
+\[ \frac{x_o}{x_i}\approx\frac{x_o}{x_f}\ \Rightarrow\ x_f\approx x_i,\qquad x_{id}=x_i-x_f\approx0 \]
+<p>串联混合时，净输入电压远小于外加电压。并联混合时，净输入电流远小于外加电流。再用基本放大电路的输入电阻 \(R_i\) 换算另一种量，检查它相对于所在支路能否忽略。</p>
+<div class="grid2">
+<div class="panel"><h4>串联负反馈（电压求和）</h4>
+<p>\(u_{id}=u_i-u_f\approx0\)：<b>虚短</b><br>\(i_{id}=u_{id}/R_i\approx0\)：<b>虚断</b></p>
+<p class="muted">晶体管电路中：\(u_{be}\approx0\)，即发射极跟随基极；\(i_b\approx0\)，但 \(i_e=(1+\beta)i_b\)，需要另行判断它对取样网络的影响。</p></div>
+<div class="panel"><h4>并联负反馈（电流求和）</h4>
+<p>\(i_{id}=i_i-i_f\approx0\)：<b>虚断</b>，\(i_i\approx i_f\)<br>再检查 \(u_{id}=i_{id}R_i\) 是否足够小，才能用<b>虚短</b></p>
+<p class="muted">另一端接交流地时，虚短才意味着虚地。若同相端为 \(0.2\,\mathrm V\)，反相端也接近 \(0.2\,\mathrm V\)，不能直接取零。</p></div>
+</div>
+<p>分立管电路还要确认取样网络的负载效应可以忽略。以下例题按课件的深度负反馈近似计算。</p>
+<div class="formula boxed">① 按 7.1.5 节的五步判断组态，确认是负反馈。<br>② 串联反馈写 \(u_f\approx u_i\)，并联反馈写 \(i_f\approx i_i\)，并核对参考端电位。<br>③ 用电路原理（分压、分流、欧姆定律）把 \(u_f\) 或 \(i_f\) 用输出量表示。<br>④ 求出本组态的增益；题目要电压增益时，再用 \(u_o\)、\(u_s\) 与 \(i_o\)、\(i_i\) 的关系换算。</div>
+<p>课件的五道例题集中在电压串联和电流并联。先用 7.2 节的电路对照另外两种组态。</p>
+<details class="deriv"><summary>补充练习 · 电压并联与电流串联的增益单位为什么不同</summary>
+<p><b>电压并联。</b> 反相端为虚地，取 \(i_i=20\,\mu\mathrm A\)、\(R_f=10\,\mathrm{k\Omega}\)。反馈电流从虚地流向输出，故 \(i_i\approx i_f=(0-u_o)/R_f\)，得到 \(u_o=-0.20\,\mathrm V\)。增益 \(u_o/i_i=-10\,\mathrm{k\Omega}\)，单位是欧姆。</p>
+<p><b>电流串联。</b> 取 \(u_i=0.20\,\mathrm V\)、\(R_f=1\,\mathrm{k\Omega}\)。负载下端 B 的电位 \(u_B\approx u_i\)，故 \(i_o=u_B/R_f\approx0.20\,\mathrm{mA}\)。增益 \(i_o/u_i=1\,\mathrm{mS}\)，单位是西门子。若 \(R_L=2\,\mathrm{k\Omega}\)，负载两端为 \(0.40\,\mathrm V\)，输出脚对地为 \(0.60\,\mathrm V\)。</p></details>
+
+<div class="ex"><div class="exh"><span class="tag">例 1</span>同相比例电路（电压串联）<a class="src" data-s="42"></a></div>
+<p>\(R_1=10\,\mathrm{k\Omega}\)，\(R_f=90\,\mathrm{k\Omega}\)，电路满足深度负反馈。求闭环电压增益。</p>
+<details class="figfold"><summary>配图：各点数值（\(u_i=0.1\,\mathrm V\)，含解答数值）</summary><div class="fig"><svg id="ex42" class="wide" viewBox="0 0 480 260" role="img" aria-label="例 1 数值"></svg></div></details>
+<div class="reveal">
+<div class="rs">判断：信号在同相端、反馈在反相端，串联；\(R_f\) 接输出端，电压反馈；两端同为 (+)，负反馈。电压串联负反馈。</div>
+<div class="rs">虚断：反相端不取电流，\(R_1\)、\(R_f\) 串联分压：\(F_u=\dfrac{u_f}{u_o}=\dfrac{R_1}{R_1+R_f}=0.1\)。</div>
+<div class="rs">\(A_{uf}\approx\dfrac1{F_u}=1+\dfrac{R_f}{R_1}=10\)。验算：\(u_i=0.1\,\mathrm V\) 时 \(u_o=1\,\mathrm V\)，\(u_f=1\times0.1=0.1\,\mathrm V=u_i\)，虚短成立。</div>
+</div></div>
+
+<div class="ex"><div class="exh"><span class="tag">例 2</span>差分输入级 + 运放 + 射极输出（电压串联）<a class="src" data-s="43"></a></div>
+<p>电路如图，满足深度负反馈，写出 \(A_{uf}=u_o/u_i\)。若 \(R_{b2}=2\,\mathrm{k\Omega}\)、\(R_f=18\,\mathrm{k\Omega}\)，求数值。</p>
+<details class="figfold" open><summary>配图：瞬时极性与反馈通路</summary><div class="fig"><svg id="ex43" class="wide" viewBox="0 0 620 320" role="img" aria-label="例 2 电路"></svg></div></details>
+<div class="reveal">
+<div class="rs">极性：\(T_1\) 基极 (+) → \(T_1\) 集电极 (−) → 接运放反相端，运放输出 (+) → \(T_3\) 射极跟随，\(u_o\) (+) → 经 \(R_f\) 到 \(T_2\) 基极 (+)。</div>
+<div class="rs">信号在 \(T_1\) 基极、反馈在 \(T_2\) 基极，是差分对的两个输入端：串联；两端同号，差模输入减小：负反馈。\(R_f\) 接在输出端：电压反馈。电压串联负反馈。</div>
+<div class="rs">深度负反馈使差模输入 \(u_i-u_f\approx0\)。取 \(i_f\) 沿图中箭头流向 \(T_2\)，则 \(i_f=(u_o-u_f)/R_f=u_f/R_{b2}+i_{b2}\)。若 \(|i_{b2}|\ll |u_f/R_{b2}|\)，可按串联分压计算，\(u_f=\dfrac{R_{b2}}{R_{b2}+R_f}u_o\)。</div>
+<div class="rs">\[A_{uf}=\frac{u_o}{u_i}\approx1+\frac{R_f}{R_{b2}}=1+\frac{18}{2}=10\]\(u_i=50\,\mathrm{mV}\) 时 \(u_o=0.5\,\mathrm V\)，\(R_f\) 中电流 \(0.5\,\mathrm V/20\,\mathrm{k\Omega}=25\,\mu\mathrm A\)，\(u_f=25\,\mu\mathrm A\times2\,\mathrm{k\Omega}=50\,\mathrm{mV}=u_i\)。</div>
+</div></div>
+
+<div class="ex"><div class="exh"><span class="tag">例 3</span>运放电流并联负反馈 <a class="src" data-s="44"></a></div>
+<p>电路即 7.2 节第四个图，信号源 \(u_s\) 经 \(R_s\) 接反相端。\(R_s=10\,\mathrm{k\Omega}\)，\(R_f=10\,\mathrm{k\Omega}\)，\(R=1\,\mathrm{k\Omega}\)，\(R_L=2\,\mathrm{k\Omega}\)。求闭环电流增益 \(A_{if}=i_o/i_i\) 和源电压增益 \(A_{usf}=u_o/u_s\)（\(u_o\) 指 \(R_L\) 两端电压，上正下负；\(i_o\) 取从运放输出端流进负载的方向）。</p>
+<details class="figfold"><summary>配图：各支路电流（\(u_s=0.1\,\mathrm V\)，含解答数值）</summary><div class="fig"><svg id="ex44" class="wide" viewBox="0 0 600 310" role="img" aria-label="例 3 数值"></svg></div></details>
+<div class="reveal">
+<div class="rs">判断：见 7.2 节，电流并联负反馈。</div>
+<div class="rs">反相端 N 为虚地，\(u_N\approx u_p=0\)。忽略输入偏置电流，\(i_i\) 只能经 \(R_f\) 流向 B，故 \(i_f=i_i\approx u_s/R_s\)。</div>
+<div class="rs">B 点电压：\(i_f\) 从反相端（0 V）经 \(R_f\) 流到 B，\(u_B=-i_fR_f\)；\(R\) 中向下的电流 \(i_R=u_B/R=-i_fR_f/R\)。</div>
+<div class="rs">B 点 KCL：流入 \(i_o+i_f\)，流出 \(i_R\)：\[\begin{aligned}
+i_o&=i_R-i_f=-i_f\left(1+\frac{R_f}{R}\right)\\
+A_{if}&=\frac{i_o}{i_i}\approx-\left(1+\frac{R_f}{R}\right)=-11
+\end{aligned}\]</div>
+<div class="rs">\(u_o=i_oR_L\)，\(u_s=i_iR_s\)：\[\begin{aligned}
+A_{usf}&=\frac{u_o}{u_s}=A_{if}\frac{R_L}{R_s}\\
+&=-\left(1+\frac{R_f}{R}\right)\frac{R_L}{R_s}\\
+&=-11\times\frac{2}{10}=-2.2.
+\end{aligned}\]验算（\(u_s=0.1\,\mathrm V\)）：\(i_f=10\,\mu\mathrm A\)，\(u_B=-0.1\,\mathrm V\)，\(i_R=-100\,\mu\mathrm A\)，\(i_o=-110\,\mu\mathrm A\)，\(u_o=-0.22\,\mathrm V\)。</div>
+<div class="rs"><b>用负号还原实际方向。</b> \(i_R\) 和 \(i_o\) 均为负，故有 \(100\,\mu\mathrm A\) 从地流向 B，再加上 N 送来的 \(10\,\mu\mathrm A\)，共 \(110\,\mu\mathrm A\) 从 B 经负载向上流入输出脚 A。对地测得 \(u_A=u_B+u_o=-0.32\,\mathrm V\)。负载下端在 \(-0.10\,\mathrm V\)，所以 \(u_o=u_A-u_B=-0.22\,\mathrm V\)。</div>
+</div>
+<div class="cap">课件 S44 的 \(i_o\) 箭头从 B 指向 A。沿该方向，\(i_o=+110\,\mu\mathrm A\)，\(A_{if}=+11\)。负载电压仍取 A 对 B，故 \(A_{usf}=-2.2\)。</div></div>
+
+<div class="ex"><div class="exh"><span class="tag">例 4</span>两级共射电路，\(R_f\) 从输出接到 \(T_1\) 发射极（电压串联）<a class="src" data-s="45" data-correction="errata45"></a></div>
+<p>设 \(R_{e1}=100\,\Omega\)，\(R_f=1.9\,\mathrm{k\Omega}\)，满足深度负反馈，求 \(A_{uf}=u_O/u_I\)。</p>
+<details class="figfold" open><summary>配图：瞬时极性与反馈通路</summary><div class="fig"><svg id="ex45" class="wide" viewBox="0 0 600 338" role="img" aria-label="例 4 电路"></svg></div></details>
+<div class="reveal">
+<div class="rs">极性：\(T_1\) 基极 (+) → \(T_1\) 集电极 (−) → \(T_2\) 基极 (−) → \(T_2\) 集电极 (+)（\(T_2\) 射极经 \(C_3\) 交流接地，是共射）→ 经 \(R_f\) 到 \(T_1\) 发射极 (+)。</div>
+<div class="rs">输入在基极、反馈在发射极，不同节点、同号：串联负反馈；\(R_f\) 接 \(T_2\) 集电极即输出端：电压反馈。电压串联负反馈。</div>
+<div class="rs">先在 \(T_1\) 的发射极列式。取 \(i_{e1}\) 从管内流出，\(i_f\) 由右向左，故 \(u_f/R_{e1}=i_{e1}+i_f\)，其中 \(i_f=(u_O-u_f)/R_f\)。深度负反馈下 \(u_{be1}\approx0\)，所以 \(u_f=u_{e1}\approx u_I\)。当 \(|i_{e1}|\ll |i_f|\) 时，\[u_I\approx u_{e1}\approx\frac{R_{e1}}{R_{e1}+R_f}u_O\]</div>
+<div class="rs">\[A_{uf}\approx1+\frac{R_f}{R_{e1}}=1+\frac{1.9}{0.1}=20\]\(u_I=10\,\mathrm{mV}\) 时 \(u_O=0.2\,\mathrm V\)。用两支电流核对，\(i_f=(200-10)\,\mathrm{mV}/1.9\,\mathrm{k\Omega}=100\,\mu\mathrm A\)，\(u_f/R_{e1}=10\,\mathrm{mV}/100\,\Omega=100\,\mu\mathrm A\)。</div>
+</div>
+<div class="fix" id="errata45" tabindex="-1"><b>课件 S45 勘误</b>　分压支路由 \(R_{e1}\) 和 \(R_f\) 组成。原页前两行的 \(R_1\)、\(R_4\) 应分别改为 \(R_{e1}\)、\(R_f\)。</div></div>
+
+<div class="ex" id="example-7-5-5"><div class="exh"><span class="tag">例 5</span>电流并联负反馈中的电流汇合与分流 <a class="src" data-s="46" data-correction="errata46">课件 S46</a></div>
+<p>\(T_1\) 为 NPN 管，\(T_2\) 为 PNP 管。设 \(R_s=R_{e2}=1\,\mathrm{k\Omega}\)，\(R_f=9\,\mathrm{k\Omega}\)，\(R_{c2}=R_L=4\,\mathrm{k\Omega}\)。在中频、深度负反馈条件下，忽略 \(T_2\) 的基极交流电流，求 \(A_{if}=i_o/i_i\) 和 \(A_{usf}=u_o/u_s\)。</p>
+<div class="fix" id="errata46" tabindex="-1"><b>课件 S46 勘误</b>　\(R_{e2}\) 旁的电流应标为 \(i_{R_{e2}}\)。<b>\(i_o\) 画在 E 点下方，向下流入 \(T_2\)。</b> 按图中方向，\(i_o=i_{R_{e2}}+i_f\)，课件分流式和电流增益中的负号应去掉。</div>
+<details class="figfold" open><summary>更正后的电路与瞬时极性</summary>
+<div class="fig"><svg id="ex46" class="wide" viewBox="0 0 650 396" role="img" aria-label="电阻电流从上方流入 E，反馈电流从左侧流入 E，合流后向下流入第二管的发射极，集电极电流在 C 分为两支"></svg>
+<div class="cap">上方 \(i_{R_{e2}}\) 与左边 \(i_f\) 在 E 点汇合。管内流出少量基极电流 \(i_{b2}\)，余下 \(i_{c2}\) 在 C 点分给 \(R_{c2}\) 和 \(R_L\)。本题忽略 \(i_{b2}\)，所以 E 点下方与 C 点上方的总电流相等。</div></div></details>
+<div class="reveal">
+<div class="rs"><b>判断反馈。</b> \(T_1\) 基极电位升高，集电极电位降低，\(T_2\) 的基极和发射极电位随之降低。于是 \(R_f\) 从输入节点引走更多电流，抵消输入变化。反馈与输入在同一节点相加，属并联反馈。即使令 \(u_o=0\)，发射极取样仍在，故为<b>电流并联负反馈</b>。</div>
+<div class="rs"><b>先定电流方向。</b> 中频时 \(C_2\) 旁路 \(R_{e1}\)，\(u_{e1}\approx0\)。在深度负反馈下 \(u_{be1}\approx0\)，所以 \(u_{b1}\approx0\)。基极节点满足 \(i_i=i_{b1}+i_f\)，当 \(|i_{b1}|\ll |i_f|\) 时，\(i_i\approx i_f\)。电源是交流地，按两支箭头都指向 \(E\) 列欧姆定律。
+\[\begin{aligned}
+i_f&=\frac{u_{b1}-u_{e2}}{R_f}\approx\frac{-u_{e2}}{R_f},\\
+i_{R_{e2}}&=\frac{0-u_{e2}}{R_{e2}}\approx\frac{R_f}{R_{e2}}i_f.
+\end{aligned}\]
+当 \(u_{e2}\lt0\) 时，两支电流都为正。</div>
+<div class="rs"><b>在 \(E\) 点求和。</b> 汇合后再求比例，得到
+\[\begin{aligned}
+i_o&=i_{R_{e2}}+i_f\approx\left(1+\frac{R_f}{R_{e2}}\right)i_f,\\
+i_f&\approx\frac{R_{e2}}{R_f+R_{e2}}\,i_o,\\
+A_{if}&=\frac{i_o}{i_i}\approx 1+\frac{9}{1}=+10.
+\end{aligned}\]
+若把上方的支路电流当成 \(i_o\)，就会误算成 \(9\)，少了来自 \(R_f\) 的那一份。</div>
+<div class="rs"><b>在 \(C\) 点求输出。</b> 中频下 \(C_3\) 近似短路，故 \(i_o=i_{R_{c2}}+i_L=u_o/R_{c2}+u_o/R_L\)。输入端 \(u_s\approx i_iR_s\approx i_fR_s\)，代入增益定义得
+\[\begin{aligned}
+A_{usf}&\approx A_{if}\frac{R_{c2}\parallel R_L}{R_s}\\
+&=10\times\frac{2\,\mathrm{k\Omega}}{1\,\mathrm{k\Omega}}=+20.
+\end{aligned}\]
+负载上端电压升高，和输入同相，电压增益为正。</div>
+</div>
+<details class="figfold"><summary>数值验算 · 令 \(u_s=10\,\mathrm{mV}\)，逐支核对电流</summary>
+<div class="fig"><svg id="ex46n" class="wide" viewBox="0 0 650 396" role="img" aria-label="九十微安与十微安在 E 点合为一百微安，在 C 点分成两股五十微安"></svg></div>
+<p>由 \(i_f\approx i_i=10\,\mu\mathrm A\) 得 \(u_{e2}\approx-i_fR_f=-90\,\mathrm{mV}\)，因此 \(i_{R_{e2}}=90\,\mu\mathrm A\)。输出 \(u_o=0.2\,\mathrm V\)，两个 \(4\,\mathrm{k\Omega}\) 电阻各流过 \(50\,\mu\mathrm A\)。</p>
+\[\begin{aligned}
+E\text{ 点}\quad &90\,\mu\mathrm A+10\,\mu\mathrm A=100\,\mu\mathrm A,\\
+C\text{ 点}\quad &100\,\mu\mathrm A=50\,\mu\mathrm A+50\,\mu\mathrm A.
+\end{aligned}\]
+</details></div>
+
+<div class="myth"><b>常见误区</b>
+<ul>
+<li><b>不判断组态就套 \(1+R_f/R_1\)。</b>串联反馈才有“\(u_f\approx u_i\)”，并联反馈先用 \(i_f\approx i_i\)，另行判断输入节点能否当作虚地。先判断，再写近似关系。</li>
+<li><b>把 \(A_f\approx1/F\) 当成电压增益。</b>只有电压串联负反馈的 \(1/F\) 直接是电压增益；其余三种要再换算（例 3、例 5）。</li>
+<li><b>先找支路，再定方向。</b>例 3 在同一支路反转箭头，电流只变号。例 5 的箭头若跨过汇合点，电流的大小也会变，需重新列节点电流方程。</li>
+</ul></div>
+
+<h2 id="fbPair"><span class="n">7.6</span>反馈题的完整写法</h2>
+<h3>在图上留下判断依据 <a class="when" href="replay.html#r31">回放 31</a> <a class="when" href="replay.html#r32">回放 32</a> <a class="when" href="replay.html#r33">回放 33</a> <a class="when" href="replay.html#r34">回放 34</a></h3>
+<p>圈出负载的两端和输入信号进入的节点。只在纸面上把负载两端连在一起，保留取样电阻。若输出端变化引起的反馈量随之消失，说明取样的是负载电压。若反馈量仍随负载电流改变，说明取样的是电流。恢复原图，判断反馈信号与源信号在同一节点汇合，还是分别从两个输入端作差。</p>
+<p>沿前向通路标一次微小上升。共射由 b 到 c 反相，射随由 b 到 e 同相，共基由 e 到 c 同相。运放看信号进正端还是负端。跟到返回点，若净输入被削弱就是负反馈。标的是变化趋势，某个直流电位即使是负数也能标上升。</p>
+<div class="ex lab" id="fbDouble"><div class="exh"><span class="tag">对照练习</span>同一负载，取样点移到下端 <a class="when" href="replay.html#r35">回放 35</a> <a class="when" href="replay.html#r36">回放 36</a> <a class="when" href="replay.html#r37">回放 37</a></div>
+<p>图中两放大器均满足深度负反馈，忽略输入电流和输出限幅。\(u_i=0.2\,\mathrm V\)，\(R_1=1\,\mathrm{k}\Omega\)，\(R_f=4\,\mathrm{k}\Omega\)，\(R_L=2\,\mathrm{k}\Omega\)。求两图的反馈组态、输入和输出电阻变化、负载电压与电流。</p>
+<div class="panel fig"><svg id="loopFig" data-lesson="loopFig" class="wide" viewBox="0 0 680 300" role="img" aria-label="电压串联与电流串联的两种外接网络"></svg><div class="cap">红色箭头表示负载电流。右图的负载下端没有接地。抄图时保留 A、B，最后按 \(u_L=u_A-u_B\) 验算。</div></div>
+<div class="reveal"><div class="rs"><b>看返回路径。</b>两图信号进正端，反馈回负端，属串联。\(u_i\) 增大使 A 电位上升，B 也上升，差值 \(u_i-u_B\) 被压低，故为负反馈。把负载两端在纸上相连，左图 A 接地、反馈消失，右图 B 仍可从 \(R_1\) 取样。分别为电压串联和电流串联。</div>
+<div class="rs"><b>左图。</b>输入电阻增大，输出电阻减小。\(u_B\approx u_i\)，\(u_B=u_A R_1/(R_1+R_f)\)。故 \(u_L=u_A\approx5u_i=1\,\mathrm V\)，\(i_L=u_L/R_L=0.5\,\mathrm{mA}\)。这时 \(1/F=5\) 无量纲。</div>
+<div class="rs"><b>右图。</b>输入、输出电阻均增大。\(u_B\approx u_i\)，B 点无电流分入放大器，\(i_L=u_B/R_1=0.2\,\mathrm{mA}\)。所以 \(u_L=0.4\,\mathrm V\)，\(u_A=0.2+0.4=0.6\,\mathrm V\)。此时 \(1/F=1/R_1=1\,\mathrm{mS}\) 是跨导，乘 \(R_L\) 才得到负载电压增益。</div>
+</div></div>
+<details class="again"><summary>再算一次　若负载都从 2 kΩ 改成 4 kΩ，分别有什么量近似保持不变？</summary><div>左图负载电压仍为 1 V，电流降到 0.25 mA。右图电流仍为 0.2 mA，负载电压变成 0.8 V，A 点需达到 1 V。若放大器做不到，先前的线性假设就失效。</div></details>
+<h3>第 37 节的并联接法，重新标一次方向 <a class="when" href="replay.html#r37">回放 37</a> <a class="when" href="replay.html#r38">回放 38</a></h3>
+<p>回到前面例 3 的电路，取课件 S44 的方向，\(i_o\) 从 B 经负载到 A，\(u_o\) 却是 A 对 B。令 \(u_s=100\,\mathrm{mV}\)。运放反相端近似为地，输入电流 \(i_i=u_s/R_s=10\,\mu\mathrm A\) 全部流向 B。于是 \(u_B=-i_iR_f=-0.1\,\mathrm V\)，地经 \(R\) 向 B 提供 \(0.1/1=0.1\,\mathrm{mA}\)。B 点合流得到 \(i_o=110\,\mu\mathrm A\)。负载电流从电压负端流入，\(u_o=-i_oR_L=-0.22\,\mathrm V\)，所以 \(A_{if}=+11\)，\(A_{usf}=-2.2\)。</p>
+<div class="myth">把电流箭头移过汇合点时要重写电流守恒。第 38 节约 20:00 特别说明了箭头位置。<a href="ch7.html#example-7-5-5">回看例 5 的两股电流</a></div>
+
+<h2 id="hw"><span class="n">习题</span>课后习题（课件附带）</h2>
+<div class="key"><b>12 月 22 日课堂作业</b>　<a class="when" href="replay.html#r38">回放 38</a>　先找纸遮住解析，按下方题图各画两条路径。<a href="ch7.html#hw75">7.5</a> 看信号从哪个电极进出，<a href="ch7.html#hw77">7.7</a> 比较单管和差分输入，<a href="ch7.html#hw78">7.8</a> 先辨认交叉点再画电流。点击题号展开对应题图与推导。</div>
+<p>图题 7.3～7.8 按中频小信号分析，直流电源视为交流地。先沿电路标瞬时极性、找反馈量，接着判断组态和输入、输出电阻的变化，最后列深度负反馈下的近似方程。<a class="src" data-s="47"></a>–<a class="src" data-s="50"></a></p>
+<details class="deriv"><summary>图题 7.3 <span class="hint">（两运放电路 a、b）</span></summary>
+<figure class="sl" data-s="47">图题 7.3、7.4</figure>
+<div class="step"><b>(a)</b><div>\(R_L\) 跨在 \(A_1\) 同相端和 \(A_2\) 输出端之间。极性：\(A_1\) 同相端 (+) → \(A_1\) 输出 (+) → \(A_2\) 反相输入，输出 (−)，\(R_L\) 把 \(A_1\) 同相端往下拉，与输入同一节点：并联负反馈；\(R_L\) 短路后电流仍从同相端流向 \(A_2\) 输出端：电流反馈。<b>电流并联负反馈</b>，输入电阻减小、输出电阻增大。<br>深度负反馈：\(A_1\) 同相端虚地，\(i_o=u_i/R_1\)，与 \(R_L\) 无关（电压–电流转换），\(u_o=i_oR_L=\frac{R_L}{R_1}u_i\)。</div></div>
+<div class="step"><b>(b)</b><div>\(u_i\) 接 \(A_1\) 反相端，\(u_o\) 经 \(R_2\)、\(R_1\) 分压接回 \(A_1\) 同相端。极性：\(A_1\) 反相端 (+) → \(A_1\) 输出 (−) → \(A_2\) 反相放大，\(u_o\) (+) → \(A_1\) 同相端 (+)。信号与反馈接在 \(A_1\) 两个输入端、同号：串联负反馈；取自输出端：电压反馈。<b>电压串联负反馈</b>，输入电阻增大、输出电阻减小。<br>\(u_{+}\approx u_-\)：\(\frac{R_1}{R_1+R_2}u_o=u_i\)，\(A_{uf}=1+\frac{R_2}{R_1}\)。</div></div>
+</details>
+<details class="deriv"><summary>图题 7.4 <span class="hint">（运放 + PNP 管、两运放电流反馈）</span></summary>
+<figure class="sl" data-s="47">图题 7.4 见下半页</figure>
+<div class="step"><b>(a)</b><div>极性：\(u_i\) (+) 加在 \(A_1\) 反相端 → \(A_1\) 输出 (−) → PNP 管基极 (−) → 集电极 (+)（共射反号）→ 经 \(R_2\)、\(R_1\) 分压到 \(A_1\) 同相端 (+)。不同输入端、同号：串联负反馈；取自集电极即输出端：电压反馈。<b>电压串联负反馈</b>，输入电阻增大、输出电阻减小。<br>反馈电压由输出分压得到，\(u_f=u_o R_1/(R_1+R_2)\approx u_i\)，所以 \(A_{uf}\approx1+\frac{R_2}{R_1}\)。</div></div>
+<div class="step"><b>(b)</b><div>级间反馈是从 \(R_L\) 下端（\(R_6\) 上端）接回 \(A_1\) 同相端的导线，\(u_f=i_oR_6\)。极性：\(A_1\) 反相端 (+) → \(A_1\) 输出 (−) → \(A_2\) 反相，输出 (+) → \(i_o\) 增大，\(R_6\) 上端 (+) → \(A_1\) 同相端 (+)。不同输入端、同号：串联负反馈；\(R_L\) 短路后 \(u_f\) 仍在：电流反馈。<b>电流串联负反馈</b>，输入电阻增大、输出电阻增大。<br>\(R_2\)、\(R_5\) 分别是 \(A_1\)、\(A_2\) 的本级负反馈，把两级的增益限制在有限值，所以级间环路增益有限，直接写 \(1/F\) 不准。<br>按理想运放逐级列式。\(A_1\) 两端虚短 \(u_{-}=u_B=i_oR_6\)，反相端 KCL 得 \(u_{o1}=\left(1+\frac{R_2}{R_1}\right)i_oR_6-\frac{R_2}{R_1}u_i\)；\(A_2\) 反相比例 \(i_o(R_L+R_6)=-\frac{R_5}{R_3}u_{o1}\)。联立两级方程得\[i_o=\frac{\frac{R_5}{R_3}\cdot\frac{R_2}{R_1}\,u_i}{R_L+R_6+\frac{R_5}{R_3}\left(1+\frac{R_2}{R_1}\right)R_6}\]分母中第三项远大于前两项时 \(i_o\approx\frac{R_2}{(R_1+R_2)R_6}u_i\)，与 \(R_L\) 无关，这就是电流负反馈的效果。</div></div>
+</details>
+<details class="deriv" id="hw75"><summary>图题 7.5 <span class="hint">（共基 + 射随、三级共射）</span></summary>
+<figure class="sl" data-s="48">图题 7.5、7.6</figure>
+<div class="step"><b>(a)</b><div>\(T_1\) 基极接地，是共基电路：发射极 (+) → 集电极 (+) → \(T_2\) 基极 (+) → \(T_2\) 集电极 (−) → 经 \(R_1\) 回到 \(T_1\) 发射极（输入节点）。同一节点、反号：并联负反馈。输出取自 \(T_2\) 发射极，反馈取自 \(T_2\) 集电极，负载短路后 \(T_2\) 集电极电流照样变化，反馈仍在：电流反馈。<b>电流并联负反馈</b>，输入电阻减小、输出电阻增大。<br>深度负反馈：输入节点交流接地，\(i_i\approx u_s/R_s\approx i_f\)；集电极节点 \(R_1\)、\(R_2\) 并联分走 \(i_{c2}\)，\(i_f=\frac{R_2}{R_1+R_2}i_{c2}\)；\(u_o=i_{e2}(R_4/\!/R_L)\approx i_{c2}(R_4/\!/R_L)\)。\(A_{usf}\approx\frac{R_1+R_2}{R_2}\cdot\frac{R_4/\!/R_L}{R_s}\)（正号，与极性法一致）。</div></div>
+<div class="step"><b>(b)</b><div>\(R_3\)、\(R_7\) 中点经 \(C_2\) 交流接地，这条通路只有<b>直流反馈</b>（稳定各级 Q 点）。交流级间反馈是 \(R_4\)：\(T_1\) 基极 (+) → \(T_1\) 集电极 (−) → \(T_2\) 基极 (−) → \(T_2\) 集电极 (+) → \(T_3\) 基极 (+) → \(T_3\) 发射极 (+) → 经 \(R_4\) 到 \(T_1\) 发射极 (+)。基极输入、发射极反馈、同号：串联负反馈；取自 \(T_3\) 发射极（与输出电流成正比）而输出在集电极：电流反馈。<b>电流串联负反馈</b>，输入电阻和输出电阻都增大。<br>深度负反馈：\(u_i\approx u_{e1}\)，\(i_{e1}\approx0\)，\(T_3\) 发射极电流在 \(R_9\) 与 \((R_4+R_2)\) 间分流：\(u_f=\frac{R_2R_9}{R_2+R_4+R_9}i_{o}\)，其中 \(i_o\) 取为流入末级集电极的交流电流。<p>再看输出。\(C_2\) 把 \(R_7\) 的左端交流接地，因而 \(R_7\) 虽然不再传回交流信号，仍然会分流。令 \(R_L'=R_7\parallel R_8\parallel R_L\)，则</p>
+\[u_o=-i_oR_L',\qquad A_{uf}\approx-\frac{(R_2+R_4+R_9)R_L'}{R_2R_9}.\]
+<p>只有当 \(R_7\gg R_8\parallel R_L\) 时，才可近似取 \(R_L'=R_8\parallel R_L\)。</p></div></div>
+</details>
+<details class="deriv"><summary>图题 7.6 <span class="hint">（运放 + 射随、带跟随器的反相电路）</span></summary>
+<figure class="sl" data-s="48">图题 7.6 见下半页</figure>
+<div class="step"><b>(a)</b><div>运放同相端 (+) → 输出 (+) → \(T\) 射随，\(u_O\) (+) → 经 \(R_2\)、\(R_1\) 分压回到反相端 (+)：<b>电压串联负反馈</b>，输入电阻增大、输出电阻减小。<br>反馈电压由输出分压得到，\(u_f=u_o R_1/(R_1+R_2)\approx u_i\)，所以 \(A_{uf}\approx1+\frac{R_2}{R_1}=1+\frac{10}{1}=11\)。\(T\) 扩大了输出电流，运放只需提供基极电流。</div></div>
+<div class="step"><b>(b)</b><div>\(A_2\) 的输出端（画在左边）与它的反相端相连，是电压跟随器，同相端接 \(u_o\)，所以 \(A_2\) 输出等于 \(u_o\)。\(R_3\) 从 \(A_2\) 输出接回 \(A_1\) 反相端，相当于从 \(u_o\) 接回：与输入同一节点、输出 (−)：<b>电压并联负反馈</b>，环内输入电阻和输出电阻都减小。<br>反相端近似为虚地，\(u_i/R_1\approx-u_o/R_3\)，故 \(A_{uf}\approx-\frac{R_3}{R_1}\)。跟随器的作用是让反馈网络不从输出端取电流。</div></div>
+</details>
+<details class="deriv" id="hw77"><summary>图题 7.7 <span class="hint">（单管反馈、差分 + PNP 输出级）</span></summary>
+<figure class="sl" data-s="49">图题 7.7</figure>
+<div class="step"><b>(a)</b><div>\(R_f\) 跨在集电极和基极之间：基极 (+) → 集电极 (−) → 经 \(R_f\) 回到基极，同一节点、反号：<b>电压并联负反馈</b>（本级）。输入电阻减小，输出电阻减小。按深度负反馈：基极交流接地，\(u_s/R_s\approx-u_o/R_f\)，\(A_{usf}\approx-\frac{R_f}{R_s}\)。单管增益有限，这个近似比较粗。</div></div>
+<div class="step"><b>(b)</b><div>与例 2 同一类电路：\(T_1\) 基极 (+) → \(T_1\) 集电极 (−) → \(T_3\)（PNP，共射）基极 (−) → 集电极即 \(u_o\) (+) → 经 \(R_f\) 到 \(T_2\) 基极 (+)。差分对两个基极、同号：串联负反馈；取自输出端：电压反馈。<b>电压串联负反馈</b>，输入电阻增大、输出电阻减小。<br>\(A_{uf}\approx1+\frac{R_f}{R_{b2}}\)。</div></div>
+</details>
+<details class="deriv" id="hw78"><summary>图题 7.8 <span class="hint">（两种直接耦合电路）</span></summary>
+<figure class="sl" data-s="50">图题 7.8</figure>
+<div class="step"><b>注意</b><div>两个图里反馈支路的导线都从 \(T_1\) 发射极引线旁边横穿过去，交叉处<b>没有圆点</b>，不相连。\(R_4\)、\(R_f\) 接的是 \(T_1\) 基极。</div></div>
+<div class="step"><b>(a)</b><div>\(T_1\) 基极 (+) → 集电极 (−) → \(T_2\) 基极 (−) → \(T_2\) 发射极即 \(u_o\) (−) → 经 \(R_4\) 回到 \(T_1\) 基极，同一节点、反号：并联负反馈；取自输出端：电压反馈。<b>电压并联负反馈</b>，输入电阻减小、输出电阻减小。<br>忽略 \(R_3\) 上的交流压降和基极电流，把基极近似看作交流地，列节点方程得 \(\frac{u_i}{R_1}\approx-\frac{u_o}{R_4}\)，\(A_{uf}\approx-\frac{R_4}{R_1}\)。</div></div>
+<div class="step"><b>(b)</b><div>\(T_1\) 基极 (+) → 集电极 (−) → \(T_2\) 基极 (−) → \(T_2\) 发射极 (−)，经 \(R_f\) 回到 \(T_1\) 基极：并联负反馈；输出在 \(T_2\) 集电极，反馈取自发射极：电流反馈。<b>电流并联负反馈</b>，输入电阻减小、输出电阻增大。<br>本图 \(T_2\) 是 NPN 管，发射极电流 \(i_{e2}\) 从管内流出。\(R_{e1}\) 没有旁路，在环路增益足够大、\(T_1\) 的发射极交流压降和基极电流均可忽略时，\(u_{b1}\approx0,\ i_i\approx i_f\)。令 \(i_f\) 从 \(T_1\) 基极流向 \(T_2\) 发射极，\(i_{R_{e2}}\) 向下流入地。此时
+\[
+ i_{R_{e2}}=i_{e2}+i_f,\quad i_{R_{e2}}=\frac{u_{e2}}{R_{e2}},\quad i_f\approx-\frac{u_{e2}}{R_f}.
+\]
+忽略 \(i_{b2}\)，从集电极流入管内的 \(i_{c2}\approx i_{e2}\approx-(1+R_f/R_{e2})i_f\)。集电极电阻的上端是交流地，\(u_o=-i_{c2}R_{c2}\)，又有 \(u_s\approx i_f R_s\)，所以
+\[A_{usf}\approx\left(1+\frac{R_f}{R_{e2}}\right)\frac{R_{c2}}{R_s}.\]
+此处 \(i_f\) 与 \(i_{c2}\) 异号，例 5 的两股电流则同向汇入 PNP 管的发射极。</div></div>
+</details>
+
+<h2 id="sum"><span class="n">小结</span>本章小结与自测</h2>
+<div class="tbl"><table><tbody>
+<tr><td><b>判断五步</b></td><td>反馈通路 → 交流/直流 → 瞬时极性定正负 → 负载短路定电压/电流 → 同一节点为并联、不同节点为串联</td></tr>
+<tr><td><b>正负</b></td><td>同一节点：反馈端 (−) 为负反馈；不同节点：反馈端 (+) 为负反馈</td></tr>
+<tr><td><b>一般式</b></td><td>\(A_f=\dfrac{A}{1+AF}\)，\(1+AF\) 为反馈深度；深度负反馈 \(A_f\approx1/F\)</td></tr>
+<tr><td><b>性能</b></td><td>增益相对变化缩小 \(1+AF\) 倍；串联 \(R_i\uparrow\)、并联 \(R_i\downarrow\)；电压 \(R_o\downarrow\) 稳 \(u_o\)、电流 \(R_o\uparrow\) 稳 \(i_o\)；只对环内有效</td></tr>
+<tr><td><b>近似计算</b></td><td>\(x_{id}\approx0\)：串联写 \(u_f\approx u_i\)，并联写 \(i_f\approx i_i\)、输入节点接地；再由电阻网络求增益</td></tr>
+</tbody></table></div>
+<div class="q" data-a="1"><div class="qt">1. 运放同相端接信号，反馈电阻从输出接到反相端，反馈组态为（　）。</div><div class="opts"><button>电压并联负反馈</button><button>电压串联负反馈</button><button>电流串联负反馈</button></div>
+<div class="qex">✓ 正确。信号和反馈在两个不同输入端（串联），反馈取自输出端（电压），两端同为 (+)（负反馈）。</div></div>
+<div class="q" data-a="2"><div class="qt">2. 要求放大电路输入电阻大、输出电流稳定，应引入（　）。</div><div class="opts"><button>电压串联负反馈</button><button>电流并联负反馈</button><button>电流串联负反馈</button></div>
+<div class="qex">✓ 正确。串联负反馈增大输入电阻，电流负反馈稳定输出电流。</div></div>
+<div class="q" data-a="0"><div class="qt">3. 开环增益 \(A=10^5\)，反馈系数 \(F=0.01\)，闭环增益约为（　）。</div><div class="opts"><button>100</button><button>1000</button><button>\(10^5\)</button></div>
+<div class="qex">✓ 正确。\(AF=1000\gg1\)，\(A_f\approx1/F=100\)（精确值 99.9）。</div></div>
+<div class="q" data-a="1"><div class="qt">4. 开环增益变化 20%，反馈深度为 50，闭环增益约变化（　）。</div><div class="opts"><button>20%</button><button>0.4%</button><button>10%</button></div>
+<div class="qex">✓ 正确。\(\mathrm dA_f/A_f=\frac{1}{1+AF}\cdot\mathrm dA/A=20\%/50=0.4\%\)。</div></div>
+<div class="q" data-a="2"><div class="qt">5. 分压偏置共射电路中，射极电阻 \(R_e\) 两端并联了足够大的旁路电容 \(C_e\)，\(R_e\) 引入的是（　）。</div><div class="opts"><button>交、直流负反馈</button><button>交流负反馈</button><button>直流负反馈</button></div>
+<div class="qex">✓ 正确。交流电流从 \(C_e\) 流走，\(R_e\) 只在直流通路中起作用。</div></div>
+<div class="q" data-a="1"><div class="qt">6. 沿用例 5 的方向，\(i_{R_{e2}}=90\,\mu\mathrm A\)、\(i_f=10\,\mu\mathrm A\)，若还有 \(2\,\mu\mathrm A\) 从 PNP 管基极流出，分流前的集电极电流为多少？</div><div class="opts"><button>\(90\,\mu\mathrm A\)</button><button>\(98\,\mu\mathrm A\)</button><button>\(100\,\mu\mathrm A\)</button></div>
+<div class="qex">✓ 正确。E 点下方为 \(90+10=100\,\mu\mathrm A\)，管内再扣除基极电流，集电极电流为 \(100-2=98\,\mu\mathrm A\)。</div></div>
+<p class="key">电压负反馈能降低输出电阻，但驱动低阻负载还要提供足够的电流。下面从电源供给的能量算起。 <a href="ch8.html#req">进入第 8 章 →</a></p>
+</article>
+</div>
+
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/auto-render.min.js"></script>
+<script src="assets/common.js?v=20261229d"></script>
+<script src="assets/ch7.js?v=20261222g"></script>
+<script>initPage(7);</script>
+<script src="assets/figures.js?v=20261229d" data-chapter="7"></script>
+<script src="assets/lessons.js?v=20261229d"></script>
+<script src="assets/study.js?v=20261214c"></script>
+<script src="assets/class.js?v=20261229d"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>读图、列式与期末练习 · 模电讲义</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css?v=20261222g">
+<link rel="stylesheet" href="assets/study.css?v=20261221b">
+<link rel="stylesheet" href="assets/class.css?v=20261229d">
+</head>
+<body>
+<div class="layout">
+<article>
+<div class="eyebrow">第 0 章　·　读图与期末复习</div>
+<h1>看到电路，第一行写什么</h1>
+<p class="lead">从一条支路认出电压和电流，再用同一张图练习分压、分流与验算。已经学过一遍，可以直接看 <a href="#exam">老师的期末提示</a>、<a href="#drill">八道限时练习</a> 或 <a href="replay.html">39 节课堂笔记</a>。</p>
+<h2 id="read"><span class="n">0.1</span>先认点，再沿线走</h2>
+<p>把一根没有穿过元件的连续导线涂成同一种颜色。它连接的各点电位相同。导线打了实心圆点就是相连，交叉但没有圆点时看图示的跨线和去向。所有同名的地都表示同一参考点。同一节点可有多条支路。</p>
+<b>电压</b>要说清哪两点。若正号在 A，负号在 B，就写 \(u_{AB}=V_A-V_B\)。B 接地时才可简写为 \(V_A\)。<b>电流</b>先任选箭头，算出负数说明实际方向相反。电阻的电流从正端流入时才写 \(u=Ri\)。
+<div class="ex lab" id="firstQ"><div class="exh"><span class="tag">入门</span>一接负载，为什么输出就下降</div>
+<p>有一组分压电阻，电源 12 V。先让右侧端口开路，再接上 3 kΩ 负载。两次的 \(u_o\) 各是多少？</p>
+<div class="panel fig"><svg id="firstFig" data-lesson="firstFig" class="wide" viewBox="0 0 600 246" role="img" aria-label="负载接入前后的电位与支路电流"></svg><div class="cap">同色节点指同一电位。两个接地符号都代表 0 V。箭头从电源流向 A，在右图 A 点分成两路。</div></div>
+<div class="reveal"><div class="rs"><b>开路。</b>端口没有负载电流，两个电阻串联。总电流 \(12/(3+6)=1.333\,\mathrm{mA}\)，\(u_o=1.333\times6\approx8\,\mathrm V\)。上边掉了 4 V，下边掉了 8 V，沿回路加起来等于 12 V。这叫回路电压定律（KVL）。</div>
+<div class="rs"><b>接负载。</b>下面的 6 kΩ 和右边的 3 kΩ 接在同一对节点上，合成 \(6\parallel3=6\times3/(6+3)=2\,\mathrm{k}\Omega\)。重新分压，\(V_A=12\times2/(3+2)=4.8\,\mathrm V\)。</div>
+<div class="rs"><b>不会合并也能列式。</b>在 A 点写流入等于流出，即节点电流定律（KCL）。\((12-V_A)/3=V_A/6+V_A/3\)。同乘 6 得 \(24-2V_A=3V_A\)，解得 \(V_A=4.8\,\mathrm V\)。</div>
+<div class="rs"><b>查电流。</b>流入 \((12-4.8)/3=2.4\,\mathrm{mA}\)，流出 \(4.8/6+4.8/3=0.8+1.6=2.4\,\mathrm{mA}\)。电源到 A 的电流增加，上臂压降增加，A 点自然降低。</div>
+</div></div>
+<details class="again"><summary>再算一次　若右边负载变成 6 kΩ，输出应落在哪两个数之间？</summary><div>比 3 kΩ 时高，比开路时低。\(6\parallel6=3\,\mathrm{k}\Omega\)，所以 \(u_o=12\times3/(3+3)=6\,\mathrm V\)。两支路各 1 mA。</div></details>
+<h2 id="units"><span class="n">0.2</span>一行式子只用一套单位</h2>
+<div class="tbl"><table><tr><th>你手里的量</th><th>写法</th><th>验算</th></tr><tr><td>电流与电阻</td><td>mA × kΩ = V</td><td>0.5 × 6 = 3 V</td></tr><tr><td>热电压与电流</td><td>mV ÷ mA = Ω</td><td>26 ÷ 0.040 = 650 Ω</td></tr><tr><td>时间常数</td><td>kΩ × μF = ms</td><td>10 × 0.1 = 1 ms</td></tr><tr><td>纯电阻平均功率</td><td>有效值平方 ÷ Ω = W</td><td>正弦峰值 4 V，8 Ω 得 1 W</td></tr></table></div>
+<div class="key">\(1\,\mathrm{mA}=1000\,\mu\mathrm A\)，\(1\,\mathrm{k}\Omega=1000\,\Omega\)。正弦有效值为峰值除以 \(\sqrt2\)，峰峰值是峰值的两倍。电压增益本身带正负号，换成分贝时取 \(20\lg|A_u|\)，相位另记。</div>
+<h2 id="choose"><span class="n">0.3</span>为同一张原图画两张草图</h2>
+<h3>直流图回答“没有输入变化时各点是多少”</h3>
+<p>把信号的交流分量置零，保留直流电源和偏置。稳态电容断开。标出 b、c、e 和仍有直流通路的负载，求电流与管压降，检查管子能否处在假定工作区。把这组电流电压合在一起叫静态工作点 Q。<a href="ch2.html#static">看一遍共射极静态分析</a></p>
+<h3>交流图回答“输入轻轻改变，输出怎样跟着变”</h3>
+<p>在 Q 点附近研究小变化。理想直流电压源对交流短路，理想恒流源对交流开路。中频题给定足够大的耦合、旁路电容才按短路。保留受控源。看输入和输出时要分别量对哪一个节点，记清 \(u_s\) 是信号源电压，\(u_i\) 是放大器实际收到的电压。<a href="ch2.html#partialE">对照部分旁路原图</a></p>
+<details class="again"><summary>再算一次　电容短路这个做法什么时候不能搬过去？</summary><div>求低频截止时要保留 \(1/(j\omega C)\)。求积分器输出要保留 \(i=C\,\mathrm du/\mathrm dt\)。看整流滤波时充放电本身就是问题。先读所求，再决定用哪种近似。</div></details>
+<h2 id="start"><span class="n">0.4</span>按题图决定第一行</h2>
+<div class="tbl"><table><tr><th>先看哪里</th><th>第一行</th><th>最后查什么</th></tr><tr><td><a href="ch1.html#examples">二极管两端</a></td><td>先按断开算 \(V_P-V_N\)</td><td>导通后电流方向</td></tr><tr><td><a href="ch2.html#swing">晶体管的直流回路</a></td><td>标出电源、Q 点与负载</td><td>两边摆幅谁更小</td></tr><tr><td><a href="ch5.html#pairs">差分对</a></td><td>拆差模、共模</td><td>负载跨接还是对地</td></tr><tr><td><a href="ch6.html#ideal">运放回送端</a></td><td>判断反馈和输出范围</td><td>在线性区才用虚短</td></tr><tr><td><a href="ch7.html#fbPair">反馈取样点</a></td><td>标负载两端和输入节点</td><td>箭头、量纲及环内外</td></tr><tr><td><a href="ch8.html#heat">互补功放</a></td><td>先写电源到峰值的余量</td><td>功率守恒、单管或双管</td></tr><tr><td><a href="ch9.html#compare">选频支路</a></td><td>先写串、并联阻抗</td><td>起振的相位和幅度</td></tr><tr><td><a href="ch10.html#bottom">整流稳压</a></td><td>画每半周的导通管</td><td>纹波谷底够不够</td></tr></table></div>
+<h2 id="exam"><span class="n">0.5</span>老师的期末提示</h2>
+<div class="key"><b>先看 12 月 22 日的补充</b>　<a class="when" href="replay.html#r38">回放 38</a>　约 23:20，老师明确提到第 7、8、9 章都有大题，第 8、9 章会出现在最后两道。紧接着讲功放时强调乙类或甲乙类互补电路。这段话没有指定第 9 章的具体小节。以下按课堂信息安排练习，具体以课程组最终通知为准。</div>
+<h3>做题范围和速度</h3>
+<a class="when" href="replay.html#r39">回放 39</a>　约 05:00，老师要求<b>除第 3、4 章外，其他各章的课后题都做一遍</b>，不要只做点名交的几题。约 06:20 建议训练时闭卷，用正式考试时长的 <b>80%</b> 完成，留出检查和临场波动的余量。这是练习要求，不能据此断言第 3、4 章从试卷中排除。讲义只收录已取得的题图和自拟练习，刷全题时仍需配合教材。
+<a class="when" href="replay.html#r01">回放 01</a>　09:20 的开课说明为考试 50%、平时 50%。16:40～17:18 回顾往年卷面 100 分、8 道计算题，也提到今年可能调整。下面的八道练习按知识点编排，不预测分值和顺序。
+<h3>课堂强调的答题动作</h3>
+<div class="tbl"><table><tr><th>位置</th><th>听到的提醒</th><th>在纸上练什么</th></tr><tr><td><a class="when" href="replay.html#r06">回放 06</a>　24:20<br><a class="when" href="replay.html#r07">回放 07</a>　38:00</td><td>往年稳压管常见，A、B 卷不一定相同。先花约一分钟读电路、条件和所求。</td><td><a href="ch1.html#z15">把电流上下限分别代入</a>，把区间端点再验一遍。</td></tr><tr><td><a class="when" href="replay.html#r18">回放 18</a>　33:20<br><a class="when" href="replay.html#r19">回放 19</a>　36:40</td><td>第 2、5、6 章计算量较大。室温热电压 26 mV，基区体电阻未给时课堂取 200 Ω，题设优先。</td><td><a href="ch2.html#hw25">反推偏置</a>　<a href="ch5.html#hw516">单端差放</a></td></tr><tr><td><a class="when" href="replay.html#r25">回放 25</a>　10:20<br><a class="when" href="replay.html#r30">回放 30</a>　18:00</td><td>连练差分、线性运放、非线性运放和反馈。双门限题要会从输入画到输出。</td><td><a href="ch6.html#swap">先写旧状态，再找翻转点</a>，保留初始条件。</td></tr><tr><td><a class="when" href="replay.html#r34">回放 34</a>　08:40<br><a class="when" href="replay.html#r37">回放 37</a>　22:40</td><td>反馈不能只报名称。标瞬时极性，判断电压或电流、串联或并联、正或负，再处理电阻变化与闭环增益。</td><td><a href="ch7.html#fbPair">对照两幅图</a>　<a href="ch7.html#hw">第 7 章作业</a></td></tr><tr><td><a class="when" href="replay.html#r39">回放 39</a>　36:20</td><td>若已给饱和压降，最大幅值必须扣掉它。单管管耗要按整周期平均。</td><td><a href="ch8.html#realOCL">按实际摆幅求效率</a>　<a href="ch9.html#compare">第 9 章课件综合练习</a></td></tr></table></div>
+<h2 id="drill"><span class="n">0.6</span>八道闭卷混合练习</h2>
+<p>每题先在纸上画简图，写完再点题目看答案。下面是自拟短练习，所附计时器按你输入的正式时长计算八成训练时间，也可以单独用一分钟练读题。回到讲义核对时，先找自己从哪一行开始走偏。</p>
+<div class="ztest" id="training"><label>正式时长（分钟） <input id="duration" type="number" min="5" max="360" step="1" placeholder="自行填写"></label><div class="ty"><button id="read60">读题 1 分钟</button><button id="start80">按八成开始</button><button id="pauseClock" disabled>暂停</button><button id="stopClock">重置</button><output id="displayTime">--:--</output></div><span id="clockNote" aria-live="polite">计时只在本页运行，离开页面会停止。</span></div>
+<details class="again"><summary>再算一次　1　12 V 经电阻给 6 V 稳压管与 1 kΩ 负载供电。要求稳压管电流 4～14 mA，求电阻范围。</summary><div>负载拿走 6 mA，电阻应流过 10～20 mA。压降 6 V，故 \(300\,\Omega\le R\le600\,\Omega\)。300 Ω 对应电流上限。<a href="ch1.html#z15">对照完整电路</a></div></details>
+<details class="again"><summary>再算一次　2　共射极中频电路的 e 接交流地，β 为 80，输入电阻 1 kΩ，管子输入电阻 1.6 kΩ，集电极等效负载 2 kΩ，源内阻 1 kΩ。求源增益。</summary><div>先算 \(A_u=-80\times2/1.6=-100\)，再乘输入分压 \(1/(1+1)\) 得 \(A_{us}=-50\)。管子输入电阻和整个放大器输入电阻出现在不同的式子里。<a href="ch2.html#bias16">核对源分压</a></div></details>
+<details class="again"><summary>再算一次　3　对称差分对两输入为 18 和 2 mV。差模增益 −40，共模增益 −0.1，按同一输出端求交流输出。</summary><div>\(u_{id}=16\,\mathrm{mV}\)，\(u_{ic}=10\,\mathrm{mV}\)，\(u_o=-40\times16-0.1\times10=-641\,\mathrm{mV}\)。原输入相减得差模，原输入的平均值得共模，增益已按题设给出，无需再除以二。<a href="ch5.html#pairs">对照差分计算</a></div></details>
+<details class="again"><summary>再算一次　4　两级运放输出范围均为 ±10 V，第一级为增益 3 的同相放大，第二级反相增益 −0.5。输入 4 V，还能直接相乘吗？</summary><div>第一级线性解 12 V 超限，实际取 +10 V。第二级仍能线性工作，输出 −5 V。<a href="ch6.html#chain">逐级验算</a></div></details>
+<details class="again"><summary>再算一次　5　反相滞回比较器上门限 3 V、下门限 −1 V，初始高电平。输入依次从 0 连续变化到 4、2、−2、0 V，各点输出如何？</summary><div>依次为高、低、低、高、高。上升越过 3 V 跳低，下降回到 2 V 时需继续等到低于 −1 V 才能跳高。<a href="ch6.html#hysReview">对比同相图</a></div></details>
+<details class="again"><summary>再算一次　6　同相输入，输出经 30 kΩ 接反相端，再经 10 kΩ 到地，负载接输出与地。判断反馈，求电阻变化和深负反馈增益。</summary><div>输出升高使反相端升高，净输入被削弱。负载短路使反馈消失，返回点与输入端不同，故为电压串联负反馈。输入电阻增大，输出电阻减小，\(A_{uf}\approx1+30/10=4\)。<a href="ch7.html#fbDouble">对照两种取样</a></div></details>
+<details class="again"><summary>再算一次　7　乙类双电源 ±15 V，饱和压降 1 V，负载 8 Ω。求最大正弦输出功率与相应效率。</summary><div>峰值 14 V，\(P_o=14^2/16=12.25\,\mathrm W\)，\(\eta=(\pi/4)(14/15)=73.3\%\)。比理想上限低。<a href="ch8.html#heat">核对积分与管耗</a></div></details>
+<details class="again"><summary>再算一次　8　等值 RC 文氏桥，R 为 20 kΩ，C 为 10 nF，同相端选频，反相端对地电阻 10 kΩ、反馈电阻 19 kΩ。可否起振？</summary><div>\(f_0=1/(2\pi RC)\approx796\,\mathrm{Hz}\)。\(A=2.9\)，选频点环路增益 \(2.9/3&lt;1\)，不能自行起振。应使启动时反馈电阻大于 20 kΩ，并设置稳幅。<a href="ch9.html#nineMix">回看阻抗推导</a></div></details>
+<div class="key">订正时在错行旁写一个具体原因，例如“把峰值当有效值”或“忘记把负载画进直流图”。隔天把这一题的接法或数值改一处，重新独立推一遍。</div>
+</article></div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/auto-render.min.js"></script>
+<script src="assets/common.js?v=20261229d"></script>
+<script>initPage(0);</script>
+<script src="assets/figures.js?v=20261229d" data-chapter="0"></script>
+<script src="assets/lessons.js?v=20261229d"></script>
+<script src="assets/study.js?v=20261214c"></script>
+<script src="assets/class.js?v=20261229d"></script>
+</body></html>
