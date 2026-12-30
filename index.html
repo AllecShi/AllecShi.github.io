@@ -87,6 +87,13 @@ footer a:hover{color:var(--cyan)}
 }
 </style>
 <link rel="stylesheet" href="assets/index.css?v=20261215.1">
+<style>
+.bar .calendar-link{display:grid;place-items:center;flex:none;width:36px;height:36px;margin-inline:-15px;color:#aabed5;border-radius:50%;transition:color .2s}
+.bar .calendar-link svg{width:17px;height:17px}
+.bar .calendar-link:is(:hover,:focus-visible){color:var(--gold);background:#ffffff0c}
+@media(max-width:899px),(max-aspect-ratio:23/20){.bar .calendar-link{margin-inline:-7px -6px}}
+@media(max-width:380px){.bar{gap:9px}.bar .search{gap:4px;padding:0 6px}.bar #q{width:min(26vw,100px)}}
+</style>
 </head>
 <body>
 <script>document.documentElement.className += ' js';</script>
@@ -99,6 +106,7 @@ footer a:hover{color:var(--cyan)}
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
     <input id="q" type="search" placeholder="搜索课程或章节" aria-label="搜索课程或章节" autocomplete="off"><span class="kbd">/</span>
   </label>
+  <a class="calendar-link" href="https://allecshi.github.io/previews/schedule/" aria-label="日程表" title="日程表"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18M7 14h2m2 0h2m2 0h2M7 17h2m2 0h2"/></svg></a>
   <a class="gh" href="https://github.com/AllecShi/AllecShi.github.io">GitHub <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
 </header>
 <section class="hero" id="top">
