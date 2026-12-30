@@ -7,14 +7,14 @@
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/style.css?v=20261222g">
 <link rel="stylesheet" href="assets/study.css?v=20261221b">
-<link rel="stylesheet" href="assets/class.css?v=20261229f">
+<link rel="stylesheet" href="assets/class.css?v=20261230g">
 </head>
 <body>
 <div class="layout">
 <article>
 <div class="eyebrow">第 0 章　·　读图与期末复习</div>
 <h1>看到电路，第一行写什么</h1>
-<p class="lead">从一条支路认出电压和电流，再用同一张图练习分压、分流与验算。已经学过一遍，可以直接看 <a href="#exam">老师的期末提示</a>、<a href="#drill">八道限时练习</a> 或 <a href="replay.html">39 节课堂笔记</a>。</p>
+<p class="lead">从一条支路认出电压和电流，再用同一张图练习分压、分流与验算。已经学过一遍，可以直接看 <a href="#exam">老师的期末提示</a>、<a href="#drill">八道限时练习</a> 或 <a href="replay.html">两班 81 节笔记</a>。</p>
 <h2 id="read"><span class="n">0.1</span>先认点，再沿线走</h2>
 <p>把一根没有穿过元件的连续导线涂成同一种颜色。它连接的各点电位相同。导线打了实心圆点就是相连，交叉但没有圆点时看图示的跨线和去向。所有同名的地都表示同一参考点。同一节点可有多条支路。</p>
 <b>电压</b>要说清哪两点。若正号在 A，负号在 B，就写 \(u_{AB}=V_A-V_B\)。B 接地时才可简写为 \(V_A\)。<b>电流</b>先任选箭头，算出负数说明实际方向相反。电阻的电流从正端流入时才写 \(u=Ri\)。
@@ -39,16 +39,22 @@
 <h2 id="start"><span class="n">0.4</span>按题图决定第一行</h2>
 <div class="tbl"><table><tr><th>先看哪里</th><th>第一行</th><th>最后查什么</th></tr><tr><td><a href="ch1.html#examples">二极管两端</a></td><td>先按断开算 \(V_P-V_N\)</td><td>导通后电流方向</td></tr><tr><td><a href="ch2.html#swing">晶体管的直流回路</a></td><td>标出电源、Q 点与负载</td><td>两边摆幅谁更小</td></tr><tr><td><a href="ch5.html#pairs">差分对</a></td><td>拆差模、共模</td><td>负载跨接还是对地</td></tr><tr><td><a href="ch6.html#ideal">运放回送端</a></td><td>判断反馈和输出范围</td><td>在线性区才用虚短</td></tr><tr><td><a href="ch7.html#fbPair">反馈取样点</a></td><td>标负载两端和输入节点</td><td>箭头、量纲及环内外</td></tr><tr><td><a href="ch8.html#heat">互补功放</a></td><td>先写电源到峰值的余量</td><td>功率守恒、单管或双管</td></tr><tr><td><a href="ch9.html#compare">选频支路</a></td><td>先写串、并联阻抗</td><td>起振的相位和幅度</td></tr><tr><td><a href="ch10.html#bottom">整流稳压</a></td><td>画每半周的导通管</td><td>纹波谷底够不够</td></tr></table></div>
 <h2 id="exam"><span class="n">0.5</span>老师的期末提示与题型分布</h2>
-<div id="outline" class="outlineHead"><b>八道大题，七类内容</b><p>按本次复习提纲，运放分线性、非线性两道来练。表中序号是练习顺序，正式题序、题量和分值以实际试卷为准。点题型做题，点知识点查看对应讲解。</p></div>
-<div class="examMap"><a href="#paper1">01　二极管</a><div>独立练导通判断与波形。先断开、比电位、定优先次序，再验算电流方向。以理想和恒压降模型为主，折线模型留作拓展。<a href="ch1.html#examples">断开试算</a>　<a href="ch1.html#apps">限幅画图</a></div><a href="#paper2">02　BJT</a><div>先求直流工作点，再画交流等效图。分清静态 \(I_{CQ}\)、增量 \(i_c\) 和瞬时总量 \(i_C\)。<a href="ch2.html#satQ">共射极完整例题</a></div><a href="#paper3">03　差分</a><div>先静态，再拆共模与差模。分别比较单、双端输入和单、双端输出，查清两倍和一半从哪来。<a href="ch5.html#pairs">三道作业详解</a></div><a href="#paper4">04　线性运放</a><div>比例、求和、减法、微分可以出现在同一张图上。逐级写节点方程，查中间输出是否饱和。<a href="ch6.html#sumsub">求和与减法</a>　<a href="ch6.html#intdiff">微分</a></div><a href="#paper5">05　非线性运放</a><div>画单门限、双门限比较器的传输关系和输出波形。记下初态与越线方向。<a href="ch6.html#comp">单门限</a>　<a href="ch6.html#swap">双门限</a></div><a href="#paper6">06　反馈</a><div>用瞬时极性判正负，再写串并联、电压或电流取样、四种增益及输入输出电阻变化。<a href="ch7.html#four">四种组态</a>　<a href="ch7.html#fbPair">完整答法</a></div><a href="#paper7">07　功放</a><div>分别求电源功率、负载功率、管耗。区分实际工作点和单管最热的工作点。<a href="ch8.html#heat">单管管耗推导</a></div><a href="#paper8">08　RC 振荡</a><div>识别选频网络，列相位与幅度条件，区分起振和稳态。<a href="ch9.html#wien">文氏桥</a>　<a href="ch9.html#phase">RC 移相</a></div></div>
-<div class="paperJump"><a href="#drill">开始八题练习 ↓</a><a href="#talks">核对回放时间点 ↓</a></div>
+<div id="outline"><div class="crossIntro"><div class="eyebrow">12 月 29 日　·　两班对照</div><p><b>最适合先听的是陈班第 41 节 05:45～15:45。</b>老师按章回顾了往年常见的八题安排。与复习提纲合看，第 6 章分成线性、非线性两道，余下六类各练一道。具体电路、题序与分值仍以实际试卷为准。下列时间均从陈班第 41 节回放开头算起。</p><div class="paperJump"><a href="#drill">做八道大题</a><a href="#talks">查分值和范围</a><a href="replay.html#c41">读这节笔记</a></div></div>
+<div class="examMap"><a href="#paper1">01　二极管</a><div><b>断开试算，再画波形。</b>　06:05　陈老师预计第一题较基础。先练理想模型和多管优先导通，再练输出有负载时如何找拐点。<a href="ch1.html#hw110">1.10</a>　<a href="ch1.html#hw112">1.12</a>　<a href="ch1.html#loadClip">多一个电阻</a>　<a href="ch1.html#zener">稳压管</a></div><a href="#paper2">02　BJT</a><div><b>共射、共集各会一套。</b>　06:40～07:50　常见共射含分压偏置，射极旁路电容可能保留或拿掉。时间紧也要练共集。<a href="ch2.html#partialE">部分旁路</a>　<a href="ch2.html#cgCC">共集</a>　<a href="ch2.html#cg23">读负载线</a>　<a href="ch2.html#cg28">双输出</a></div><a href="#paper3">03　差分</a><div><b>先定静态和负载接法。</b>　07:55～09:00　单端输入也可以拆成共模和差模。差模半电路按对称近似处理，单端输出保留共模项。<a href="ch5.html#hw515">双端</a>　<a href="ch5.html#hw516">单端</a>　<a href="ch5.html#chenRight">右端接负载</a></div><a href="#paper4">04　线性运放</a><div><b>两级比例、加法与减法。</b>　09:00～10:15　先标中间输出，再按同相、反相逐级计算。陈老师说近几年积分、微分较少出现，原提纲列出的微分保留在拓展题。<a href="ch6.html#cg55">反求电阻</a>　<a href="ch6.html#checkSub">差分减法</a>　<a href="ch6.html#extraDiff">微分拓展</a></div><a href="#paper5">05　比较器</a><div><b>单门限和迟滞都练，正负端都试。</b>　10:15～12:05　看输入接在哪一端，反馈取自限幅前还是限幅后。门限要代入旧输出。<a href="ch6.html#comp">单门限</a>　<a href="ch6.html#reverseTest">反相迟滞</a>　<a href="ch6.html#sampleZ">同相迟滞</a></div><a href="#paper6">06　反馈</a><div><b>写出判断依据，再推关系式。</b>　12:15～13:40　用瞬时极性法判正负，写出四种组态中的哪一种、输入和输出电阻的变化，再按深度负反馈近似求关系。<a href="ch7.html#fbPair">完整写法</a>　<a href="ch7.html#hw">两班作业</a></div><a href="#paper7">07　功放</a><div><b>乙类双电源互补电路优先。</b>　13:40～15:35　前面加偏置也可能按乙类近似来算。分清电源供给、负载所得、单管与双管消耗，再求效率。<a href="ch8.html#chenOcl">课堂计算</a>　<a href="ch8.html#heat">实际与最大管耗</a></div><a href="#paper8">08　RC 振荡</a><div><b>先练 RC 桥式。</b>　15:35 起　会写选频支路、相位条件、反馈系数和增益条件。另练看图判断是否可能振荡。<a href="ch9.html#wien">文氏桥</a>　<a href="ch9.html#cannot">能否起振</a>　<a href="ch9.html#phase">移相</a>　<a href="ch9.html#lc">LC</a></div></div></div>
 <h3 id="talks">回放中的期末信息</h3>
-<div class="key"><b>先看 12 月 22 日的补充</b>　<a class="when" href="replay.html#r38">回放 38</a>　约 23:20，老师明确提到第 7、8、9 章都有大题，第 8、9 章会出现在最后两道。紧接着讲功放时强调乙类或甲乙类互补电路。这段话没有指定第 9 章的具体小节。题型表中 RC 振荡的重点来自本次复习提纲，具体以课程组最终通知为准。</div>
+<h3>两班的提示如何一起用</h3>
+<div class="key"><b>12 月 29 日，陈老师班</b>　<a class="when chen" href="replay.html#c40">陈班 40</a>　约 06:32～07:40，明确第 9 章重点是 9.2 正弦波振荡，尤其是 RC 桥式。也提到往年有过移相式和 LC。<a class="when chen" href="replay.html#c41">陈班 41</a>　约 15:40～17:25 用反馈系数的虚部解释选频。<a class="when chen" href="replay.html#c42">陈班 42</a>　约 40:10 再次提到今年重点可能在 RC 桥式。优先做文氏桥，遇到三节移相网络或 LC 回路要换公式。</div>
+<h3>分值只用来安排练习次序</h3>
+<a class="when chen" href="replay.html#c02">陈班 02</a>　9 月 22 日开课时在目录旁写下大概分值。<a class="when chen" href="replay.html#c41">陈班 41</a>　12 月 29 日约 12:20～12:55 又说分值只记得大概，三极管可能略多，二极管可能较少。下表是两次提醒的对照。估数没有覆盖所有题目，不适合相加或按比例补成 100 分。
+<div class="tbl"><table><tr><th>内容</th><th>开课时的估计</th><th>临近期末的练习重点</th></tr><tr><td>二极管</td><td>约 10 分</td><td>先做基本模型，留出时间验导通区间。</td></tr><tr><td>三极管</td><td>约 15～20 分</td><td>共射与共集均会从原图画交流图。</td></tr><tr><td>差分</td><td>约 15 分</td><td>单、双端输出都练，负载可能破坏对称。</td></tr><tr><td>运放</td><td>整章约 15～20 分</td><td>第 23 节和第 41 节进一步强调两题。线性级联、比较器各练一次。</td></tr><tr><td>反馈、功放</td><td>各约 10 分</td><td>反馈重在判断和近似关系，功放分开算三项功率。</td></tr><tr><td>振荡</td><td>没有据此定分</td><td>按第 40～42 节的提醒，优先练 RC 桥式。</td></tr></table></div>
+<div class="myth"><b>复习取舍</b>　陈班第 42 节 41:00 左右说明第 3、4 章在本班略过，谈及第 10 章时按不考处理。王班第 39 节给的是课后题练习范围。两处信息用途不同。先做完上表八类，再按课程组通知决定其他章节的复习量。王班第 17 节的级联和陈班第 16 节略过的多级 BJT 分析放在第二轮，别漏掉第 6 章的两级运放。</div>
+<h3>王老师班的提醒与限时要求</h3>
+<div class="key"><b>12 月 22 日，王老师班</b>　<a class="when" href="replay.html#r38">王班 38</a>　约 23:20，老师明确提到第 7、8、9 章都有大题，第 8、9 章会出现在最后两道。紧接着讲功放时强调乙类或甲乙类互补电路。随后陈班在 12 月 29 日具体说明了第 9 章的复习范围。</div>
 <h3>做题范围和速度</h3>
-<a class="when" href="replay.html#r39">回放 39</a>　约 05:00，老师要求<b>除第 3、4 章外，其他各章的课后题都做一遍</b>，不要只做点名交的几题。约 06:20 建议训练时闭卷，用正式考试时长的 <b>80%</b> 完成，留出检查和临场波动的余量。这是练习要求，不能据此断言第 3、4 章从试卷中排除。讲义只收录已取得的题图和自拟练习，刷全题时仍需配合教材。
-<a class="when" href="replay.html#r01">回放 01</a>　09:20 的开课说明为考试 50%、平时 50%。16:40～17:18 回顾往年卷面 100 分、8 道计算题，也提到今年可能调整。下面的八道练习按复习提纲编排，不预测分值和题序。
+<a class="when" href="replay.html#r39">王班 39</a>　约 05:00，老师要求<b>除第 3、4 章外，其他各章的课后题都做一遍</b>，不要只做点名交的几题。约 06:20 建议训练时闭卷，用正式考试时长的 <b>80%</b> 完成，留出检查和临场波动的余量。这是练习要求，不能据此断言第 3、4 章从试卷中排除。讲义只收录已取得的题图和自拟练习，刷全题时仍需配合教材。
+<a class="when" href="replay.html#r01">王班 01</a>　09:20 的开课说明为考试 50%、平时 50%。16:40～17:18 回顾往年卷面 100 分、8 道计算题，也提到今年可能调整。下面的八道练习按复习提纲编排，不预测分值和题序。
 <h3>课堂强调的答题动作</h3>
-<div class="tbl"><table><tr><th>位置</th><th>听到的提醒</th><th>在纸上练什么</th></tr><tr><td><a class="when" href="replay.html#r06">回放 06</a>　24:20<br><a class="when" href="replay.html#r07">回放 07</a>　38:00</td><td>往年稳压管常见，A、B 卷不一定相同。先花约一分钟读电路、条件和所求。</td><td><a href="ch1.html#z15">把电流上下限分别代入</a>，把区间端点再验一遍。</td></tr><tr><td><a class="when" href="replay.html#r18">回放 18</a>　33:20<br><a class="when" href="replay.html#r19">回放 19</a>　36:40</td><td>第 2、5、6 章计算量较大。室温热电压 26 mV，基区体电阻未给时课堂取 200 Ω，题设优先。</td><td><a href="ch2.html#hw25">反推偏置</a>　<a href="ch5.html#hw516">单端差放</a></td></tr><tr><td><a class="when" href="replay.html#r25">回放 25</a>　10:20<br><a class="when" href="replay.html#r30">回放 30</a>　18:00</td><td>连练差分、线性运放、非线性运放和反馈。双门限题要会从输入画到输出。</td><td><a href="ch6.html#swap">先写旧状态，再找翻转点</a>，保留初始条件。</td></tr><tr><td><a class="when" href="replay.html#r34">回放 34</a>　08:40<br><a class="when" href="replay.html#r37">回放 37</a>　22:40</td><td>反馈不能只报名称。标瞬时极性，判断电压或电流、串联或并联、正或负，再处理电阻变化与闭环增益。</td><td><a href="ch7.html#fbPair">对照两幅图</a>　<a href="ch7.html#hw">第 7 章作业</a></td></tr><tr><td><a class="when" href="replay.html#r39">回放 39</a>　36:20</td><td>若已给饱和压降，最大幅值必须扣掉它。单管管耗要按整周期平均。</td><td><a href="ch8.html#realOCL">按实际摆幅求效率</a>　<a href="ch9.html#compare">第 9 章课件综合练习</a></td></tr></table></div>
+<div class="tbl"><table><tr><th>位置</th><th>听到的提醒</th><th>在纸上练什么</th></tr><tr><td><a class="when" href="replay.html#r06">王班 06</a>　24:20<br><a class="when" href="replay.html#r07">王班 07</a>　38:00</td><td>往年稳压管常见，A、B 卷不一定相同。先花约一分钟读电路、条件和所求。</td><td><a href="ch1.html#z15">把电流上下限分别代入</a>，把区间端点再验一遍。</td></tr><tr><td><a class="when" href="replay.html#r18">王班 18</a>　33:20<br><a class="when" href="replay.html#r19">王班 19</a>　36:40</td><td>第 2、5、6 章计算量较大。室温热电压 26 mV，基区体电阻未给时课堂取 200 Ω，题设优先。</td><td><a href="ch2.html#hw25">反推偏置</a>　<a href="ch5.html#hw516">单端差放</a></td></tr><tr><td><a class="when" href="replay.html#r25">王班 25</a>　10:20<br><a class="when" href="replay.html#r30">王班 30</a>　18:00</td><td>连练差分、线性运放、非线性运放和反馈。双门限题要会从输入画到输出。</td><td><a href="ch6.html#swap">先写旧状态，再找翻转点</a>，保留初始条件。</td></tr><tr><td><a class="when" href="replay.html#r34">王班 34</a>　08:40<br><a class="when" href="replay.html#r37">王班 37</a>　22:40</td><td>反馈不能只报名称。标瞬时极性，判断电压或电流、串联或并联、正或负，再处理电阻变化与闭环增益。</td><td><a href="ch7.html#fbPair">对照两幅图</a>　<a href="ch7.html#hw">第 7 章作业</a></td></tr><tr><td><a class="when" href="replay.html#r39">王班 39</a>　36:20</td><td>若已给饱和压降，最大幅值必须扣掉它。单管管耗要按整周期平均。</td><td><a href="ch8.html#realOCL">按实际摆幅求效率</a>　<a href="ch9.html#compare">第 9 章课件综合练习</a></td></tr></table></div>
 <h2 id="drill"><span class="n">0.6</span>按题型练一套八道大题</h2>
 <p>这套自拟卷按上表编排，题目数值与接法用于练习。每题先独立画图列式，再点“看第 1 步”逐行订正。每个题目旁的自评只保存在当前浏览器。计时可以按你填入的考试时长折算，单题读图也可以只计一分钟。</p>
 <div class="ztest" id="training"><label>正式时长（分钟） <input id="duration" type="number" min="5" max="360" step="1" placeholder="自行填写"></label><div class="ty"><button id="read60">读题 1 分钟</button><button id="start80">按八成开始</button><button id="pauseClock" disabled>暂停</button><button id="stopClock">重置</button><output id="displayTime">--:--</output></div><span id="clockNote" aria-live="polite">计时只在本页运行，离开页面会停止。</span></div>
@@ -77,13 +83,14 @@
 <div class="rs"><b>共模看尾电阻。</b>两支射极电流同向变，单边看公共电阻是 \(2R_e\)。\(A_{uc1}=-297/(2.70+100\times10)=-0.2962\)，双端相减为 0。左端 \(u_{c1}=-55u_{id}-0.2962u_{ic}\)，双端 \(u_{od}=-110u_{id}\)。</div>
 <div class="rs"><b>三次代入。</b>第一组 \(u_{id}=10\)、\(u_{ic}=5\) mV，左端 −551.48 mV，双端 −1.10 V。第二组 \(u_{id}=10\)、\(u_{ic}=0\) mV，左端 −550 mV，双端 −1.10 V。第三组 \(u_{id}=20\)、\(u_{ic}=0\) mV，左端 −1.10 V，双端 −2.20 V。以上均为小信号近似。第三组是输入差值翻倍，前两组的双端结果一样。<a href="ch5.html#pairs">对照带负载的三题</a></div>
 </div></div>
-<div class="ex lab" id="paper4"><div class="exh"><span class="tag">第4题</span>线性运放的加减、比例与微分</div>
-<p>两级理想运放均在线性区。第一级同相端接 1 V，\(u_2=2\,\mathrm V\)。\(u_1\) 在 0～2 ms 从 0 V 匀速升到 1 V，之前和之后保持不变。求第一级的表达式，画两级输出。第二级若把反馈电阻换成 20 kΩ，结果怎样改变？</p>
-<div class="panel fig"><svg id="examLin" data-lesson="examLin" class="wide" viewBox="0 0 644 267" role="img" aria-label="两输入求和放大后接反相微分器"></svg><div class="cap">左侧先确定求和节点 N 的电位。中间的 A 是第二级输入，电容在输入支路。</div></div>
-<div class="reveal"><div class="rs"><b>先写。</b>N 点 \(u_N=u_+=1\,\mathrm V\)。按流入为正，\((u_1-u_N)/10+(u_2-u_N)/20+(u_A-u_N)/20=0\)。正端有参考电压，不能直接把 N 写成地。</div>
-<div class="rs"><b>化成加权和。</b>同乘 20，移项得 \(u_A=4u_N-2u_1-u_2=2-2u_1\)。它先保持 2 V，接着以 −1 V/ms 下降，2 ms 后保持 0 V。若令 1 V 参考端接地，第一项消失，就得到反相加权求和。</div>
-<div class="rs"><b>看电容的位置。</b>\(i_C=C\,\mathrm du_A/\mathrm dt\) 流向第二级虚地点，\(u_o=-R_f i_C\)。\(R_fC=10\,\mathrm{k}\Omega\times0.1\,\mu\mathrm F=1\,\mathrm{ms}\)。斜坡期间输出 +1 V，两边的平段输出均为零，理想折点按左右极限画竖边。</div>
-<div class="rs"><b>改反馈电阻。</b>第二级时间常数变 2 ms，输出矩形脉冲改为 +2 V，宽度仍为 2 ms。只改第二级，前级波形保持不变。<a href="ch6.html#intdiff">对照积分与微分</a><div class="panel fig"><svg id="linAns" data-lesson="linAns" class="wide" viewBox="0 0 520 244" role="img" aria-label="求和级输出与微分级的矩形脉冲"></svg><div class="cap">同一时间轴。上图为中间电压，下图为原 10 kΩ 的最终输出。</div></div></div>
+<div class="ex lab" id="paper4"><div class="exh"><span class="tag">第4题</span>两级运放的比例、减法与输入变化</div>
+<p>两级理想运放的输出极限均为 ±10 V。初始 \(u_1=0.30\,\mathrm V\)，\(u_2=1.20\,\mathrm V\)。求中间输出 \(u_A\) 和最终输出 \(u_o\)，再把 \(u_1\) 增大 0.10 V，求输出变化量。最后只将第一级改成同相跟随器，再算两路原输入下的结果。</p>
+<div class="panel fig"><svg id="cExam4" data-lesson="cExam4" class="wide" viewBox="0 0 650 290" role="img" aria-label="第一级同相放大，第二级的两个输入经电阻分别接正负端"></svg><div class="cap">A 是第一级输出。第二级先求正端的分压，再对负端列式。每级算完都检查是否在输出范围内。</div></div>
+<div class="reveal"><div class="rs"><b>第一级确定A点。</b>同相端接 \(u_1\)，反相端从输出经 20 kΩ、10 kΩ 分压得到 \(u_1=u_A/3\)。故 \(u_A=3u_1=0.90\,\mathrm V\)，未饱和。</div>
+<div class="rs"><b>第二级先找参考电位。</b>正端虚断，\(u_+=u_2\times20/(10+20)=0.80\,\mathrm V\)。负反馈在线性区工作，\(u_-=0.80\,\mathrm V\)。反相端并非虚地。</div>
+<div class="rs"><b>从电流写减法。</b>\((u_A-u_-)/10=(u_--u_o)/20\)。移项得 \(u_o=3u_--2u_A=2u_2-6u_1=0.60\,\mathrm V\)。检查电流，左侧 \(0.10/10=0.010\,\mathrm{mA}\)，右侧 \(0.20/20=0.010\,\mathrm{mA}\)，相等。</div>
+<div class="rs"><b>改输入看方向。</b>\(u_1\) 增大 0.10 V，A 增大 0.30 V，\(u_o\) 减小 0.60 V 到 0 V。此时 A 与正端分压相同，正好符合差分相减的结果。两级都未饱和。</div>
+<div class="rs"><b>换为跟随器。</b>\(u_A=u_1=0.30\,\mathrm V\)，故 \(u_o=2(1.20-0.30)=1.80\,\mathrm V\)。若想继续练反相加法，将两路经各自电阻同时接到反相端，在该节点列电流之和。<a href="ch6.html#sumsub">复习加减法</a>　<a href="ch6.html#extraDiff">原微分题</a></div>
 </div></div>
 <div class="ex lab" id="paper5"><div class="exh"><span class="tag">第5题</span>单门限与双门限画在同一时间轴上</div>
 <p>输入依次连线通过 \((0,0),(6,6),(15,-3),(18,0)\)，横坐标为 ms，纵坐标为 V。两图的电平都是 ±6 V，输出初始均为 −6 V。求两种比较器的门限，画出传输关系和输出随时间的波形，并指出输入为 2 V 时哪一个输出可能有两种取值。</p>
@@ -122,10 +129,10 @@
 </article></div>
 <script src="assets/katex/katex.min.js"></script>
 <script src="assets/katex/auto-render.min.js"></script>
-<script src="assets/common.js?v=20261229f"></script>
+<script src="assets/common.js?v=20261230g"></script>
 <script>initPage(0);</script>
-<script src="assets/figures.js?v=20261229f" data-chapter="0"></script>
-<script src="assets/lessons.js?v=20261229f"></script>
+<script src="assets/figures.js?v=20261230g" data-chapter="0"></script>
+<script src="assets/lessons.js?v=20261230g"></script>
 <script src="assets/study.js?v=20261214c"></script>
-<script src="assets/class.js?v=20261229f"></script>
+<script src="assets/class.js?v=20261230g"></script>
 </body></html>

@@ -66,14 +66,15 @@
 
 图解自学讲义 · USST　·　[GitHub 仓库](https://github.com/AllecShi/AllecShi.github.io/tree/main/previews/analog)
 
-从第 0 章的读图、期末提示和闭卷练习开始，串起十章电路图、推导和作业例题。39 节课堂笔记可按日期、题号或知识点查找。
+从第 0 章的读图、期末提示和闭卷练习开始，串起十章电路图、推导和作业例题。王、陈两班 81 节笔记可按班级、日期和题号查找，含 12 月 29 日八道题的复习提示。
 
 | 章节 | 页面 |
 |---|---|
 | 第 0 章 | [读图、列式与期末练习](https://allecshi.github.io/previews/analog/ch0.html) |
 | 期末提示 | [八题分布与课堂提示](https://allecshi.github.io/previews/analog/ch0.html#exam) |
 | 限时练习 | [八道大题与逐步图解](https://allecshi.github.io/previews/analog/ch0.html#drill) |
-| 回放笔记 | [39 节课堂对照](https://allecshi.github.io/previews/analog/replay.html) |
+| 回放笔记 | [两班 81 节课堂对照](https://allecshi.github.io/previews/analog/replay.html) |
+| 考前串讲 | [陈班第 41 节 · 八题回顾](https://allecshi.github.io/previews/analog/replay.html#c41) |
 | 第 1 章 | [半导体二极管及其基本应用电路](https://allecshi.github.io/previews/analog/ch1.html) |
 | 第 2 章 | [双极结型晶体管及其放大电路](https://allecshi.github.io/previews/analog/ch2.html) |
 | 第 3 章 | [场效应晶体管及其放大电路](https://allecshi.github.io/previews/analog/ch3.html) |

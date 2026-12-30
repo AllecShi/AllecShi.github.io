@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/style.css?v=20261222g">
 <link rel="stylesheet" href="assets/study.css?v=20261221b">
-<link rel="stylesheet" href="assets/class.css?v=20261229f">
+<link rel="stylesheet" href="assets/class.css?v=20261230g">
 </head>
 <body>
 <div class="layout">
@@ -163,7 +163,7 @@ P_{T1}&=\frac{1}{2\pi}\int_0^\pi u_{CE1}i_{C1}\,\mathrm d\theta\\
 <p>OCL 直接驱动负载，低频响应好，需要正、负两路电源。若把 \(8\,\Omega\) 换成 \(4\,\Omega\)，保持 \(12\,\mathrm V\) 峰值，电流就从 \(1.5\,\mathrm A\) 增至 \(3\,\mathrm A\)，要重新核对管子和电源能否供给这股电流。<a class="src" data-s="18"></a></p>
 
 <h2 id="heat"><span class="n">8.2+</span>满幅与最热是同一个工作点吗</h2>
-<div class="ex lab" id="realOCL"><div class="exh"><span class="tag">课堂变式</span>饱和压降给了 0.3 V，效率还能写 78.5% 吗 <a class="when" href="replay.html#r38">回放 38</a> <a class="when" href="replay.html#r39">回放 39</a></div>
+<div class="ex lab" id="realOCL"><div class="exh"><span class="tag">课堂变式</span>饱和压降给了 0.3 V，效率还能写 78.5% 吗 <a class="when" href="replay.html#r38">王班 38</a> <a class="when" href="replay.html#r39">王班 39</a></div>
 <p>沿用例 8.2 互补乙类 OCL 电路，电源 \(\pm12\,\mathrm V\)，\(R_L=8\,\Omega\)。只改变一项，两管饱和压降的绝对值均为 0.3 V。忽略交越失真和基极电流，求最大不失真正弦输出功率、相应效率与单管最大管耗。</p>
 <div class="panel fig"><svg id="pwrReal" data-lesson="pwrReal" class="wide" viewBox="0 0 602 254" role="img" aria-label="双电源乙类功放与单管耗散曲线"></svg><div class="cap">左图两管轮流向负载供电。右图横轴是输出峰值，纵轴是上管在一整个周期中的平均管耗。两处圆点对应最热和满幅。</div></div>
 <div class="reveal"><div class="rs"><b>定摆幅。</b>正峰时 \(12=u_{CE1}+u_o\)，负峰同理，所以上限是 \(U_m=12-0.3=11.7\,\mathrm V\)。正弦有效值是 \(11.7/\sqrt2\)。\(P_{om}=11.7^2/(2\times8)=8.56\,\mathrm W\)。</div>
@@ -171,12 +171,21 @@ P_{T1}&=\frac{1}{2\pi}\int_0^\pi u_{CE1}i_{C1}\,\mathrm d\theta\\
 <div class="rs"><b>用守恒检查。</b>每管满幅平均管耗为 \((11.173-8.556)/2=1.31\,\mathrm W\)。如果写成 2.62 W，算到的是两只管的总和。</div>
 <div class="rs"><b>寻找最热点。</b>在任意峰值 \(U\) 下，单管 \(P_T=(P_V-P_o)/2=V_{CC}U/(\pi R_L)-U^2/(4R_L)\)。令导数 \(V_{CC}/(\pi R_L)-U/(2R_L)=0\)，得 \(U=2V_{CC}/\pi=7.64\,\mathrm V\)。它小于 11.7 V，确实能达到，\(P_{T,\max}=V_{CC}^2/(\pi^2 R_L)=1.82\,\mathrm W\)。若峰值上限比这个驻点还低，就在可达区间的右端取最大值。</div>
 </div></div>
-<h3>从老师的换元步骤再推一遍 <a class="when" href="replay.html#r39">回放 39</a></h3>
+<h3>从老师的换元步骤再推一遍 <a class="when" href="replay.html#r39">王班 39</a></h3>
 <p>上管导通时 \(u_{CE1}=V_{CC}-U\sin\omega t\)，\(i_{C1}=(U/R_L)\sin\omega t\)。下半周上管电流为零。做整周期平均，分母仍取 \(T\)，积分只需做到 \(T/2\)。令 \(x=\omega t\)，则 \(\mathrm dt=\mathrm dx/\omega\)，上限变成 \(\pi\)，且 \(\omega T=2\pi\)。</p>
 \[\begin{aligned}P_{T1}&=\frac1{2\pi R_L}\int_0^\pi (V_{CC}U\sin x-U^2\sin^2 x)\,\mathrm dx\\&=\frac{2V_{CC}U-(\pi/2)U^2}{2\pi R_L}.\end{aligned}\]
 <p>其中 \(\int_0^\pi\sin x\,\mathrm dx=2\)，\(\sin^2 x=(1-\cos2x)/2\) 在半周的积分为 \(\pi/2\)。结果应与功率守恒法相同。</p>
 <details class="again"><summary>再算一次　若换成单电源 12 V、静态中点 6 V 的理想对称 OTL，仍扣 0.3 V，求峰值与功率。</summary><div>中点到任一电源轨只剩 6 V，扣去饱和压降后是 5.7 V。中频忽略耦合电容压降，\(P_{om}=5.7^2/16\approx2.03\,\mathrm W\)。小心区分单电源总电压和双电源每侧电压。</div></details>
 
+<div class="ex lab" id="chenOcl"><div class="exh"><span class="tag">陈班课堂例</span>从三条器件限制中找到允许的摆幅 <a class="when chen" href="replay.html#c36">陈班 36</a> <a class="when chen" href="replay.html#c38">陈班 38</a> <a class="when chen" href="replay.html#c41">陈班 41</a></div>
+<p>沿用上方乙类 OCL 结构，电源 ±12 V、\(R_L=8\,\Omega\)，\(I_{CM}=2\,\mathrm A\)，允许反压绝对值 30 V，允许单管功耗 5 W，饱和压降 2 V。求最大正弦输出功率、电源功率、效率、对应单管管耗和单管最大管耗。忽略前级耗电。</p>
+<div class="panel fig"><svg id="cgPower" data-lesson="cgPower" class="wide" viewBox="0 0 586 238" role="img" aria-label="峰值变化时负载功率和两管消耗的分配"></svg><div class="cap">每条横线的总长度代表电源功率，青段给负载，蓝段是两管合计。标在左边的是正弦峰值。比较后两条蓝段，满幅时管耗已经回落。</div></div>
+<div class="reveal"><div class="rs"><b>决定峰值。</b>饱和压降限制峰值为 \(12-2=10\,\mathrm V\)。对应电流峰值 \(10/8=1.25\,\mathrm A\) 小于 2 A。另一只处于截止的管子最大承受约 \(12+10=22\,\mathrm V\)，低于 30 V。即使用 \(2V_{CC}=24\,\mathrm V\) 保守估算也符合要求。</div>
+<div class="rs"><b>负载与电源。</b>\(P_{om}=10^2/(2\times8)=6.25\,\mathrm W\)，\(P_V=2\times12\times10/(\pi\times8)=9.55\,\mathrm W\)，\(\eta=6.25/9.55\approx65.45\%\)。这里不能把理论极限 78.5% 直接写成实际效率。</div>
+<div class="rs"><b>满幅时的管耗。</b>两管合计消耗 \(9.55-6.25=3.30\,\mathrm W\)，每管约 1.65 W。写 \(P_T\) 前先说清是单管还是一对，避免少除一个 2。</div>
+<div class="rs"><b>查最热点。</b>最大单管管耗出现在 \(U_m=24/\pi\approx7.64\,\mathrm V\)，能在 10 V 上限内达到。\(P_{T1m}=12^2/(8\pi^2)\approx1.82\,\mathrm W\)，小于题给的 5 W。不能仅凭满幅的 1.65 W 就结束校核。</div>
+</div></div>
+<div class="key">第 41 节约 14:10～15:35 提到，若前端加偏置以减小交越失真，在题目允许忽略偏置支路功耗和静态电流时，沿用乙类输出级的近似。若另给不可忽略的静态电流或明确要求整机效率，就要按给定条件重新计算供电功率。</div>
 <h2 id="otl"><span class="n">8.3</span>交越失真与甲乙类单电源互补电路（OTL）</h2>
 <h3>两只管子交接时的输出 <a class="src" data-s="19"></a></h3>
 <p>回到没有预偏置的 OCL 电路。把硅管导通压降取为 \(0.6\,\mathrm V\)。当两管都截止时，负载电流为零，O 点被 \(R_L\) 拉到地。输入要越过 \(+0.6\,\mathrm V\) 或 \(-0.6\,\mathrm V\) 才能让其中一管导通。</p>
@@ -258,12 +267,12 @@ U_{B_1B_2}&=U_{R_1}+U_{\mathrm{VD}1}+U_{\mathrm{VD}2}\\
 
 <script src="assets/katex/katex.min.js"></script>
 <script src="assets/katex/auto-render.min.js"></script>
-<script src="assets/common.js?v=20261229f"></script>
+<script src="assets/common.js?v=20261230g"></script>
 <script src="assets/ch8.js?v=20261222g"></script>
 <script>initPage(8);</script>
-<script src="assets/figures.js?v=20261229f" data-chapter="8"></script>
-<script src="assets/lessons.js?v=20261229f"></script>
+<script src="assets/figures.js?v=20261230g" data-chapter="8"></script>
+<script src="assets/lessons.js?v=20261230g"></script>
 <script src="assets/study.js?v=20261214c"></script>
-<script src="assets/class.js?v=20261229f"></script>
+<script src="assets/class.js?v=20261230g"></script>
 </body>
 </html>

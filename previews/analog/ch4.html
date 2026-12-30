@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/style.css?v=20261222g">
 <link rel="stylesheet" href="assets/study.css?v=20261221b">
-<link rel="stylesheet" href="assets/class.css?v=20261229f">
+<link rel="stylesheet" href="assets/class.css?v=20261230g">
 </head>
 <body>
 <div class="layout">
@@ -62,7 +62,7 @@
 <div class="cap">实线：精确曲线；虚线：折线近似；红点：当前频率。</div>
 </div>
 
-<div class="ex lab" id="rcCheck"><div class="exh"><span class="tag">读图练习</span>同一对元件，输出端一换会怎样 <a class="when" href="replay.html#r21">回放 21</a></div>
+<div class="ex lab" id="rcCheck"><div class="exh"><span class="tag">读图练习</span>同一对元件，输出端一换会怎样 <a class="when" href="replay.html#r21">王班 21</a></div>
 <p>用 \(R=10\,\mathrm{k}\Omega\)，\(C=10\,\mathrm{nF}\)。输入有效值 1 V，负载开路。求两图的转折频率、此处的输出大小和相位。</p>
 <div class="panel fig"><svg id="rcFig" data-lesson="rcFig" class="wide" viewBox="0 0 580 204" role="img" aria-label="同一低通及高通电路取样对比"></svg><div class="cap">先看极限。直流时电容断开，左边电阻没有压降，右边电阻没有电流。频率很高时电容近似短路，两图恰好交换。</div></div>
 <div class="reveal"><div class="rs"><b>确定取样元件。</b>写出 \(Z_C=1/(j\omega C)\)。左图 \(H_L=Z_C/(R+Z_C)=1/(1+j\omega RC)\)；右图 \(H_H=R/(R+Z_C)=j\omega RC/(1+j\omega RC)\)。</div>
@@ -233,7 +233,7 @@ f_L&\approx1.1\sqrt{\sum_{k=1}^n f_{Lk}^2},\\
 
 <script src="assets/katex/katex.min.js"></script>
 <script src="assets/katex/auto-render.min.js"></script>
-<script src="assets/common.js?v=20261229f"></script>
+<script src="assets/common.js?v=20261230g"></script>
 <script>
 (function(){
 function lg(x){ return Math.log10(x); }
@@ -365,9 +365,9 @@ bindSliders(['nst'], {nst:function(v){ return v + ' 级'; }}, function(v){
 initPage(4);
 })();
 </script>
-<script src="assets/figures.js?v=20261229f" data-chapter="4"></script>
-<script src="assets/lessons.js?v=20261229f"></script>
+<script src="assets/figures.js?v=20261230g" data-chapter="4"></script>
+<script src="assets/lessons.js?v=20261230g"></script>
 <script src="assets/study.js?v=20261214c"></script>
-<script src="assets/class.js?v=20261229f"></script>
+<script src="assets/class.js?v=20261230g"></script>
 </body>
 </html>

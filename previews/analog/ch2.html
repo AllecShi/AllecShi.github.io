@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/style.css?v=20261222g">
 <link rel="stylesheet" href="assets/study.css?v=20261221b">
-<link rel="stylesheet" href="assets/class.css?v=20261229f">
+<link rel="stylesheet" href="assets/class.css?v=20261230g">
 </head>
 <body>
 <div class="layout">
@@ -294,8 +294,8 @@ u_{CE}&=V_{CC}-i_CR_c\\
 <div class="step"><b>③</b><div>\(r_e\) 上流的是 \(i_e=(1+\beta)i_b\)。从基极看，同样的电压 \(i_er_e\) 只对应 \(i_b\) 的电流，等效电阻放大 \((1+\beta)\) 倍：\((1+\beta)r_e\)。</div></div>
 <div class="step"><b>④</b><div>外端口的电压增量满足 \(\Delta u_{BE}=i_b r_{bb'}+\Delta u_{B'E}\)。两边同除以 \(i_b\)，得 \(r_{be}=r_{bb'}+(1+\beta)\dfrac{26\,\mathrm{mV}}{I_{EQ}}\)。\(I_{EQ}\) 越大，\(r_{be}\) 越小。</div></div>
 </details>
-<div class="key"><b>把单位写进代入式</b>　<a class="when" href="replay.html#r03">回放 03</a> <a class="when" href="replay.html#r12">回放 12</a> <a class="when" href="replay.html#r18">回放 18</a>　室温用 \(V_T=26\,\mathrm{mV}\)。题目另给 \(r_{bb'}\) 时用给定值。如 \(I_B=40\,\mu\mathrm A=0.040\,\mathrm{mA}\)，\(\beta=80\)，则 \(I_E=81\times0.040=3.24\,\mathrm{mA}\)。用发射极电流写成 \(200+81\times26/3.24=850\,\Omega\)，也能用 \(200+26/0.040\) 复核。把 40 直接放在分母会把结电阻缩小一千倍。</div>
-<h3>从原图重画小信号图 <a class="when" href="replay.html#r14">回放 14</a></h3>
+<div class="key"><b>把单位写进代入式</b>　<a class="when" href="replay.html#r03">王班 03</a> <a class="when" href="replay.html#r12">王班 12</a> <a class="when" href="replay.html#r18">王班 18</a>　室温用 \(V_T=26\,\mathrm{mV}\)。题目另给 \(r_{bb'}\) 时用给定值。如 \(I_B=40\,\mu\mathrm A=0.040\,\mathrm{mA}\)，\(\beta=80\)，则 \(I_E=81\times0.040=3.24\,\mathrm{mA}\)。用发射极电流写成 \(200+81\times26/3.24=850\,\Omega\)，也能用 \(200+26/0.040\) 复核。把 40 直接放在分母会把结电阻缩小一千倍。</div>
+<h3>从原图重画小信号图 <a class="when" href="replay.html#r14">王班 14</a></h3>
 <p>盖住下方答案，先在纸上留下 b、c、e 三个点。直流电压源对交流相当于短路。中频把题设足够大的耦合、旁路电容换成导线，再把所有等电位的地画成一条线。先画管外元件，最后在 b、e 间接 \(r_{be}\)，在 c、e 间画从 c 到 e 的受控源 \(\beta i_b\)。若 e 没有交流接地，受控源的下端必须和 \(r_{be}\) 的下端一起接回 e。把它们直接接地会漏掉反馈。</p>
 <h3>用小信号模型分析共射放大电路</h3>
 <p>把交流通路中的三极管替换成小信号模型：</p>
@@ -342,14 +342,14 @@ A_{us}&=A_u\frac{R_i}{R_s+R_i}
 </div></div>
 
 <h2 id="swing"><span class="n">2.3.1</span>由负载线反推参数与信号源有效值</h2>
-<div class="ex lab" id="graphQ"><div class="exh"><span class="tag">课堂例4</span>从两条直线还原电路 <a class="when" href="replay.html#r18">回放 18</a></div>
+<div class="ex lab" id="graphQ"><div class="exh"><span class="tag">课堂例4</span>从两条直线还原电路 <a class="when" href="replay.html#r18">王班 18</a></div>
 <p>发射极接地，基极电阻接电源。电容把负载与直流隔开。图中 \(I_{BQ}=60\,\mu\mathrm A\)，取 \(U_{BEQ}=0.7\,\mathrm V\)、\(U_{CES}=0.5\,\mathrm V\)。求直流电源、三只电阻和最大不失真输出幅值。</p>
 <div class="panel fig"><svg id="graphLoad" data-lesson="graphLoad" class="wide" viewBox="0 0 550 265" role="img" aria-label="共射电路的直流和交流负载线"></svg><div class="cap">两线交点就是 Q。直流线连 (0, 4) 和 (12, 0)，交流线连 (0, 6) 和 (6, 0)。横坐标用 V，纵坐标用 mA，斜率单位是 mA/V。</div></div>
 <div class="reveal"><div class="rs"><b>读直流。</b>截距给 \(V_{CC}=12\,\mathrm V\)、\(R_c=12/4=3\,\mathrm{k\Omega}\)。交点给 \(U_{CEQ}=3\,\mathrm V\)、\(I_{CQ}=3\,\mathrm{mA}\)。由基极回路 \(R_b=(12-0.7)/0.060\approx188.3\,\mathrm{k\Omega}\)。</div>
 <div class="rs"><b>读交流。</b>交流线斜率是 \(-1/R_L'\)。沿线走到截止点，横向增加 3 V，电流减少 3 mA，故 \(R_L'=1\,\mathrm{k\Omega}\)。解 \(1/R_L=1/R_L'-1/R_c\) 得 \(R_L=1.5\,\mathrm{k\Omega}\)。</div>
 <div class="rs"><b>比较余量。</b>朝截止端输出可升 \(3\times1=3\,\mathrm V\)，朝饱和端可降 \(3-0.5=2.5\,\mathrm V\)。正弦以 Q 为中心上下等幅，故幅值取 2.5 V，峰峰值为 5 V。若沿直流线读出截止方向能走 9 V，就漏掉了交流负载。</div>
 </div></div>
-<div class="ex lab" id="satQ"><div class="exh"><span class="tag">课堂例5</span>从最先削平的一侧反求信号源 <a class="when" href="replay.html#r18">回放 18</a> <a class="when" href="replay.html#r19">回放 19</a></div>
+<div class="ex lab" id="satQ"><div class="exh"><span class="tag">课堂例5</span>从最先削平的一侧反求信号源 <a class="when" href="replay.html#r18">王班 18</a> <a class="when" href="replay.html#r19">王班 19</a></div>
 <p>图中 \(\beta=150\)，\(r_{bb'}=200\,\Omega\)，\(U_{BEQ}=0.7\,\mathrm V\)，\(U_{CES}=0.4\,\mathrm V\)，耦合电容足够大。求工作点、放大倍数、首次失真类型、此时正弦信号源的有效值，以及调整 \(R_b\) 的方向。</p>
 <div class="panel fig"><svg id="satCircuit" data-lesson="satCircuit" class="wide" viewBox="0 0 576 259" role="img" aria-label="固定偏置共射级的信号源、基极和输出端"></svg><div class="cap">电源同时向基极与集电极供电。左下是信号源，经过内阻再到输入端。右端负载隔着电容，只在交流分析时参与分流。</div></div>
 <div class="reveal"><div class="rs"><b>直流三式。</b>电容开路，先写输入回路、管子关系、输出回路。这里用 kΩ 和 mA。\[\begin{aligned}I_{BQ}&=(12-0.7)/620=0.01823\,\mathrm{mA}\\I_{CQ}&=150I_{BQ}\approx2.734\,\mathrm{mA}\\U_{CEQ}&=12-3I_{CQ}\approx3.798\,\mathrm V\end{aligned}\]集电极电位高于基极的 0.7 V，放大假设成立。</div>
@@ -369,21 +369,21 @@ U_B'&=I_BR_B'+U_{BE}+(\beta+1)I_BR_E\\
 I_E&=\frac{U_B'-U_{BE}}{R_E+R_B'/(\beta+1)}.
 \end{aligned}\]
 <p>若 \(R_E\gg R_B'/(\beta+1)\)，电流主要由分压和 \(R_E\) 决定。温升使电流趋于增大时，发射极电位升高，\(U_{BE}\) 随之减小，抵消部分变化。这是<a href="ch7.html#dcac">直流负反馈</a>。</p>
-<h3>发射极电阻在两张图中的去留 <a class="when" href="replay.html#r15">回放 15</a></h3>
+<h3>发射极电阻在两张图中的去留 <a class="when" href="replay.html#r15">王班 15</a></h3>
 <p>把三极管的 b、c、e 先标好，再看交流时 e 到地还剩多少电阻，记为 \(R_e^*\)。无旁路时它等于整个 \(R_e\)，完全旁路时为零，部分旁路时只留下没有并接大电容的那一段。直流时电容总是开路，两段电阻都必须保留。</p>
 <div class="panel fig"><svg id="degFig" data-lesson="degFig" class="wide" viewBox="0 0 554 236" role="img" aria-label="发射极电阻未完全旁路时的小信号等效图"></svg><div class="cap">以回放 19 的例 6 为例。两只基极偏置电阻对交流并联。红色箭头分别标 \(i_b\) 和 \(i_e\)，两股电流在 e 点汇合后才流过 200 Ω。</div></div>
 <p>输入电压是从 b 到 e 再到地的两段压降。先保留 \(i_b\)，最后再把它约掉。忽略管子输出电阻时有</p>
 \[\begin{aligned}i_e&=i_b+\beta i_b=(1+\beta)i_b\\u_i&=i_b r_{be}+i_eR_e^*\\u_o&=-\beta i_b(R_c\parallel R_L)\\A_u&=\frac{-\beta(R_c\parallel R_L)}{r_{be}+(1+\beta)R_e^*}\end{aligned}\]
 <p>从输入端看，流入三极管的只是 \(i_b\)，还有两股电流流入偏置电阻。把三条支路的电流相加再用 \(u_i\) 去除，得</p>
 \[R_i=R_{b1}\parallel R_{b2}\parallel [r_{be}+(1+\beta)R_e^*].\]
-<div class="ex lab" id="partialE"><div class="exh"><span class="tag">课堂例6</span>两段射极电阻只旁路一段 <a class="when" href="replay.html#r19">回放 19</a></div>
+<div class="ex lab" id="partialE"><div class="exh"><span class="tag">课堂例6</span>两段射极电阻只旁路一段 <a class="when" href="replay.html#r19">王班 19</a></div>
 <p>电源 12 V 到地的分压链依次为 10、20、10 kΩ，基极接下方 10 kΩ 的上端，最上方 10 kΩ 的下端另有大电容到地。射极串联 200 Ω 和 1 kΩ，只有下方 1 kΩ 被旁路。\(R_c=R_L=3\,\mathrm{k\Omega}\)，\(\beta=100\)，\(U_{BEQ}=0.6\,\mathrm V\)，\(r_{bb'}=100\,\Omega\)。求 Q、\(A_u,R_i,R_o\)。</p>
 <div class="panel fig"><svg id="partDC" data-lesson="partDC" class="wide" viewBox="0 0 460 301" role="img" aria-label="电源端去耦和射极部分旁路的原图"></svg><div class="cap">直流断开所有电容。中频时，最上端 10 kΩ 两头都是交流地。下端 1 kΩ 被电容短接。把图和上面的小信号图逐点对照。</div></div>
 <div class="reveal"><div class="rs"><b>直流估算。</b>忽略分压网络的基极负载，\(V_B\approx12\times10/40=3\,\mathrm V\)，\(I_E=(3-0.6)/1.2=2\,\mathrm{mA}\)。用 \(I_C\simeq I_E\)，\(I_B\simeq20\,\mu\mathrm A\)，\(U_{CE}\approx12-2(3+1.2)=3.6\,\mathrm V\)。</div>
 <div class="rs"><b>换管。</b>\(r_{be}=100+101\times26/2=1413\,\Omega\)。输入支路中未旁路的 200 Ω 折算到基极为 \(101\times0.2=20.2\,\mathrm{k\Omega}\)，因此 \(u_i/i_b=21.613\,\mathrm{k\Omega}\)。</div>
 <div class="rs"><b>代回。</b>\(A_u=-100\times1.5/21.613\approx-6.94\)，\(R_i=10\parallel20\parallel21.613\approx5.10\,\mathrm{k\Omega}\)。移去负载、信号源置零，忽略管子输出电阻，\(R_o\approx R_c=3\,\mathrm{k\Omega}\)。若把 200 Ω 也误删，增益绝对值会超过 100。</div>
 </div></div>
-<div class="ex lab" id="bias16"><div class="exh"><span class="tag">课堂例</span>完全旁路时的源电压增益 <a class="when" href="replay.html#r16">回放 16</a></div>
+<div class="ex lab" id="bias16"><div class="exh"><span class="tag">课堂例</span>完全旁路时的源电压增益 <a class="when" href="replay.html#r16">王班 16</a></div>
 <p>电源 16 V，分压上、下臂分别取 50、20 kΩ。\(R_c=3.3\,\mathrm{k\Omega}\)，\(R_e=2\,\mathrm{k\Omega}\)，\(R_L=6.2\,\mathrm{k\Omega}\)，\(R_s=0.5\,\mathrm{k\Omega}\)。\(\beta=80\)，\(U_{BEQ}=0.6\,\mathrm V\)，\(r_{ce}=100\,\mathrm{k\Omega}\)。射极电容在中频充分旁路。</p>
 <div class="panel fig"><svg id="fullDC" data-lesson="fullDC" class="wide" viewBox="0 0 470 302" role="img" aria-label="带完全旁路电容的分压偏置共射电路"></svg><div class="cap">右侧电容与整个射极电阻并联。左侧 0.5 kΩ 在信号源与输入端之间，计算源增益时才计入。</div></div>
 <div class="reveal"><div class="rs"><b>先估算。</b>\(V_B\approx16\times20/70=4.571\,\mathrm V\)，\(I_E\approx(4.571-0.6)/2=1.986\,\mathrm{mA}\)。\(I_B=I_E/81\approx24.5\,\mu\mathrm A\)，\(I_C=80I_B\approx1.961\,\mathrm{mA}\)，\(U_{CE}=16-3.3 I_C-2 I_E\approx5.56\,\mathrm V\)（电流用 mA）。</div>
@@ -391,8 +391,8 @@ I_E&=\frac{U_B'-U_{BE}}{R_E+R_B'/(\beta+1)}.
 <div class="rs"><b>求带载增益。</b>\(r_{be}=0.2+81\times0.026/1.986\approx1.261\,\mathrm{k\Omega}\)。先忽略很大的 \(r_{ce}\)，令 \(R_e^*=0\)。\[A_u=-\frac{80(3.3\parallel6.2)}{1.261}\approx-136.7,\quad R_i=50\parallel20\parallel1.261\approx1.16\,\mathrm{k\Omega}.\]</div>
 <div class="rs"><b>再接信号源。</b>\(A_{us}=A_uR_i/(0.5+R_i)\approx-95.5\)。绝对值必须小于 \(|A_u|\)。开路看输出得 \(R_o\simeq3.3\,\mathrm{k\Omega}\)。若计入 \(r_{ce}\)，\(R_o=3.3\parallel100\approx3.19\,\mathrm{k\Omega}\)，增益分子中的并联负载也应加入 100 kΩ。</div>
 </div></div>
-<div class="myth"><b>回放 16 的电阻值。</b>29:57 题干写的是 50 kΩ，34:30 计算输入电阻的一行写成 56 kΩ。分压得到约 1.986 mA 对应 50 kΩ，所以上面始终使用 50 kΩ。</div>
-<div class="ex lab" id="hw25"><div class="exh"><span class="tag">作业2.5</span>从指定工作点反推分压上臂 <a class="when" href="replay.html#r19">回放 19</a></div>
+<div class="myth"><b>王班 16 的电阻值。</b>29:57 题干写的是 50 kΩ，34:30 计算输入电阻的一行写成 56 kΩ。分压得到约 1.986 mA 对应 50 kΩ，所以上面始终使用 50 kΩ。</div>
+<div class="ex lab" id="hw25"><div class="exh"><span class="tag">作业2.5</span>从指定工作点反推分压上臂 <a class="when" href="replay.html#r19">王班 19</a></div>
 <p>\(V_{CC}=16\,\mathrm V\)，\(R_{b1}=60\,\mathrm{k\Omega}\)、\(R_{b2}=20\,\mathrm{k\Omega}\)、\(R_e=2\,\mathrm{k\Omega}\)、\(R_c=3\,\mathrm{k\Omega}\)、\(R_L=6\,\mathrm{k\Omega}\)，\(\beta=60\)。接法和上例相同，输入直接给 \(u_i\)。估算 Q，画交流小信号图，求 \(r_{be}\)、\(A_u\)，再改上臂使 \(U_{CEQ}=4\,\mathrm V\)。</p>
 <div class="panel fig"><svg id="ac25" data-lesson="ac25" class="wide" viewBox="0 0 548 204" role="img" aria-label="习题2.5中频小信号等效电路"></svg><div class="cap">射极交流接地。两个分压电阻由基极接向同一个地，集电极上的 3 kΩ 和 6 kΩ 对交流并联。中间留白表示输入与输出通过受控源联系。</div></div>
 <div class="reveal"><div class="rs"><b>求。</b>Q 按投影前半段取 \(U_{BEQ}=0.6\,\mathrm V\) 并忽略分压支路带载。\(V_B=16\times20/80=4\,\mathrm V\)，\(I_E=3.4/2=1.70\,\mathrm{mA}\)，\(I_B=1.70/61=0.02787\,\mathrm{mA}\)，\(I_C\approx1.672\,\mathrm{mA}\)，\(U_{CE}=16-1.672\times3-1.7\times2\approx7.58\,\mathrm V\)。</div>
@@ -401,6 +401,7 @@ I_E&=\frac{U_B'-U_{BE}}{R_E+R_B'/(\beta+1)}.
 <div class="rs"><b>对照与验算。</b>投影末问改取 0.7 V，使 \(V_B=5.5\,\mathrm V\)，才得到 38.2 kΩ。若题目指定压降，所有小问统一用指定值。上臂由 60 kΩ 减小，基极电位和管流上升，\(U_{CE}\) 下降，方向符合要求。</div>
 </div></div>
 <details class="again"><summary>再算一次　若不忽略分压负载，仍取 0.6 V，应选多大的上臂。</summary><div>保留 \(I_C=60I_E/61\)，得 \(I_E=12/(2+3\times60/61)=2.424\,\mathrm{mA}\)。\(V_B=2I_E+0.6\approx5.448\,\mathrm V\)。上臂供电还要多给基极一股电流，\(R_{b1}=(16-V_B)/(V_B/20+I_E/61)\approx33.81\,\mathrm{k\Omega}\)。与空载分压解的偏差来自模型精度。</div></details>
+<div class="key"><a class="when chen" href="replay.html#c13">陈班 13</a>　判断 \(R_E\) 是否被短接，要将电容短路后重新追一次导线。<a class="when chen" href="replay.html#c41">陈班 41</a>　约 06:50～07:50 提到这种变化。做完本节，再去 <a href="ch2.html#cgCC">计算共集级</a> 比较输出取样位置。</div>
 <h2 id="configs"><span class="n">2.5</span>共集、共基与两路输出</h2>
 <h3>从发射极取输出</h3>
 <p>集电极交流接地，输出改从发射极取。发射极电阻 \(R_E\) 和负载 \(R_L\) 并联，记 \(R_E'=R_E\parallel R_L\)。</p>
@@ -418,7 +419,7 @@ A_u&=\frac{u_o}{u_i}=\frac{(1+\beta)R_E'}{r_{be}+(1+\beta)R_E'}.
 <h3>把后一级接上</h3>
 <p>第二级的输入电阻就是第一级的负载。若第一级 \(R_c=2\,\mathrm{k\Omega}\)，第二级 \(R_{i2}=2\,\mathrm{k\Omega}\)，则第一级交流负载变为 \(1\,\mathrm{k\Omega}\)，增益只有空载时的一半。先重算各级带载增益，再用 \(u_o/u_i=(u_o/u_1)(u_1/u_i)\) 相乘。</p>
 
-<div class="ex lab" id="twoPorts"><div class="exh"><span class="tag">作业2.10</span>同一只管同时取反相和同相输出 <a class="when" href="replay.html#r19">回放 19</a></div>
+<div class="ex lab" id="twoPorts"><div class="exh"><span class="tag">作业2.10</span>同一只管同时取反相和同相输出 <a class="when" href="replay.html#r19">王班 19</a></div>
 <p>\(V_{CC}=10\,\mathrm V\)，\(R_{b1}=20\,\mathrm{k\Omega}\)、\(R_{b2}=15\,\mathrm{k\Omega}\)、\(R_c=R_e=R_s=2\,\mathrm{k\Omega}\)，\(\beta=100\)，取 \(U_{BEQ}=0.6\,\mathrm V\)。两路输出均开路，电容在中频视为短路。求 Q、\(R_i\)、两个输出电阻及两个源增益。</p>
 <div class="panel fig"><svg id="twoCE" data-lesson="twoCE" class="wide" viewBox="0 0 480 302" role="img" aria-label="集电极和发射极分别经过耦合电容输出"></svg><div class="cap">没有射极旁路电容。两个输出端均对公共地取电压。输入升高时，集电极下移，射极上移。</div></div>
 <div class="panel fig"><svg id="twoAC" data-lesson="twoAC" class="wide" viewBox="0 0 570 238" role="img" aria-label="习题2.10的交流小信号图"></svg><div class="cap">左侧 8.57 kΩ 是分压网络的并联值。红箭头规定 \(i_b\) 与 \(i_e\)。两个输出均在电阻的上端取样。计算输出电阻时只把最左侧电压源置零。</div></div>
@@ -427,12 +428,53 @@ A_u&=\frac{u_o}{u_i}=\frac{(1+\beta)R_E'}{r_{be}+(1+\beta)R_E'}.
 <div class="rs"><b>由同一个基极电流求两个输出。</b>\(u_{o1}=-100i_bR_c\)，\(u_{o2}=101i_bR_e\)，所以 \[\begin{aligned}A_{us1}&=\frac{-100\times2}{203.625}\times0.804\approx-0.790\\ A_{us2}&=\frac{101\times2}{203.625}\times0.804\approx+0.798.\end{aligned}\]两路的比值为 \(-100/101\)，符号和数量级都能复核。</div>
 <div class="rs"><b>置零求输出电阻。</b>信号电压源短路，内阻仍在。忽略 \(r_{ce}\) 时，集电极加测试电压不会改变 \(i_b\)，故 \(R_{o1}=R_c=2\,\mathrm{k\Omega}\)。射极加测试电压 \(u_x\)，基极到地为 \(R_B^*=2\parallel20\parallel15=1.622\,\mathrm{k\Omega}\)。从 e 经基极支路流出的电流大小为 \(u_x/(r_{be}+R_B^*)\)，连同受控源，流入管子 e 端的总电流是该值的 101 倍，另有一股 \(u_x/R_e\)。故 \[R_{o2}=R_e\parallel\frac{r_{be}+R_B^*}{101}\approx31.6\,\Omega.\]输出幅度接近，带低阻负载的能力却相差很大。</div>
 </div></div>
-<h3>共基输入与共射－共基级联 <a class="when" href="replay.html#r17">回放 17</a></h3>
+<h3>共基输入与共射－共基级联 <a class="when" href="replay.html#r17">王班 17</a></h3>
 <p>共基级的基极交流接地。从发射极输入时，\(u_{be}=0-u_i\)，于是 \(i_b=-u_i/r_{be}\)，\(u_o=-\beta i_b(R_c\parallel R_L)\)，电压增益为正。流入发射极的电流大小为 \((1+\beta)u_i/r_{be}\)，故管子呈现的输入电阻仅为 \(r_{be}/(1+\beta)\)，若还有偏置电阻需再并联。</p>
 <div class="panel fig"><svg id="cascode" data-lesson="cascode" class="wide" viewBox="0 0 486 258" role="img" aria-label="共射级的集电极接到共基级的发射极"></svg><div class="cap">这是中频交流图。T₂ 的基极接交流地，中间点 x 是 T₁ 的集电极和 T₂ 的发射极，图中省略偏置网络。把 x 点切开，就能看清两级之间的负载。</div></div>
 <p>取两管 \(\beta=99\)、\(r_{be}=2\,\mathrm{k\Omega}\)，上端合成交流负载 2 kΩ，忽略管子输出电阻。第二级从 e 看入只有 \(2000/100=20\,\Omega\)。因此第一级 \(u_x/u_i=-99\times20/2000=-0.99\)，第二级 \(u_o/u_x=+99\times2000/2000=99\)。总增益为 \(-98.01\)。这里第一级的负载是 20 Ω，若直接套上端的 2 kΩ 就多算了 100 倍。</p>
 <details class="again"><summary>再算一次　输入 1 mV，分别写出 x 点和输出端的增量。</summary><div>\(u_x=-0.99\,\mathrm{mV}\)，\(u_o=-98.01\,\mathrm{mV}\)。第二级同相，两个负号应保留。</div></details>
 
+<h2 id="twoBjt"><span class="n">2.6</span>共射与共集换着考，怎样从题图重建公式</h2>
+<div class="key"><a class="when chen" href="replay.html#c14">陈班 14</a>　约 32:30，陈老师回顾往年共射极和共集电极在不同卷上交替出现的情况。下面把两种接法都练一次。先圈负载接在哪个电极，再定输出正负和等效负载。练习卷 <a href="ch0.html#paper2">第 2 题</a> 从集电极取输出，做完接着练本节的射极输出题。</div>
+<h3>先分清两种电流放大系数 <a class="when chen" href="replay.html#c07">陈班 07</a> <a class="when chen" href="replay.html#c08">陈班 08</a></h3>
+<p>把 \(U_{CE}\) 固定在 6 V。陈老师第 8 节图上有两个点，\((I_B,I_C)\) 分别为 \((40\,\mu\mathrm A,1.55\,\mathrm{mA})\)、\((60\,\mu\mathrm A,2.35\,\mathrm{mA})\)。过原点看一个点，用直流比值 \(\bar\beta=I_C/I_B\)。在相邻两点之间看变化，用交流比值 \(\beta=\Delta I_C/\Delta I_B\)。</p>
+\[\bar\beta_1=\frac{1.55}{0.040}=38.75,\quad\bar\beta_2=\frac{2.35}{0.060}\approx39.17,\quad\beta=\frac{2.35-1.55}{0.060-0.040}=40.\]
+<p>三者接近，后面只给一个 \(\beta\) 时按本课常用近似统一代入。若题目分别给出直流和交流值，静态电流、交流受控源要各用自己的值。</p>
+<div class="ex lab" id="cg23"><div class="exh"><span class="tag">作业2.3</span>负载线读到的 3 V 应该除以什么 <a class="when chen" href="replay.html#c16">陈班 16</a></div>
+<p>固定偏置共射级，发射极接地，基极电阻接电源，负载通过耦合电容接集电极。按投影重画的两条线如下。求电源、Q 点、三只电阻及输入输出的最大不失真正弦幅值。本题按该节课堂口径取 \(U_{BEQ}=0.6\,\mathrm V\)，\(r_{bb'}=200\,\Omega\)。</p>
+<div class="panel fig"><svg id="cgLines" data-lesson="cgLines" class="wide" viewBox="0 0 600 273" role="img" aria-label="共射级直流与交流负载线的两个不同横截距"></svg><div class="cap">蓝线是直流负载线，青线是交流负载线。Q 落在基极电流 40 μA 对应的输出特性上。坐标和单位写在轴旁。</div></div>
+<div class="reveal"><div class="rs"><b>读原图。</b>交点给出 \(I_{BQ}=0.040\,\mathrm{mA}\)、\(I_{CQ}=2\,\mathrm{mA}\)、\(U_{CEQ}=5\,\mathrm V\)，故 \(\beta\simeq2/0.040=50\)。直流横截距为 10 V，纵截距为 4 mA，\(V_{CC}=10\,\mathrm V\)，\(R_C=10/4=2.5\,\mathrm{k}\Omega\)。输入回路给 \(R_B=(10-0.6)/0.040=235\,\mathrm{k}\Omega\)。</div>
+<div class="rs"><b>从Q点沿交流线走。</b>横坐标从 5 V 到 8 V，电流从 2 mA 到 0，斜率的负倒数为 \(R'_L=(8-5)/2=1.5\,\mathrm{k}\Omega\)。\(1/R_L=1/1.5-1/2.5\)，所以 \(R_L=3.75\,\mathrm{k}\Omega\)。图上 8 V 是带载时交流线的截距，电源仍为 10 V。</div>
+<div class="rs"><b>比两边的距离。</b>课堂把明显弯曲区边缘粗读为约 1 V，朝饱和侧约能走 \(5-1=4\,\mathrm V\)，朝截止侧只能走 \(8-5=3\,\mathrm V\)。正弦要求两侧等幅，取小者，\(U_{om}=3\,\mathrm V\)。题目若给饱和压降，应改用给定值。</div>
+<div class="rs"><b>反推输入幅值。</b>\(r_{be}=200+26/0.040=850\,\Omega\)，\(A_u=-50\times1.5/0.85=-88.24\)。故 \(U_{im}=U_{om}/|A_u|\approx34.0\,\mathrm{mV}\)。本问要输入端的峰值，没有源内阻分压，也不用除以 \(\sqrt2\)。若问输入端有效值才是约 24.0 mV。<a href="ch2.html#satQ">对照王老师的信号源有效值题</a></div>
+</div></div>
+<div class="ex lab" id="cgCC"><div class="exh"><span class="tag">共集变式</span>负电源、PNP 管和射极输出 <a class="when chen" href="replay.html#c14">陈班 14</a></div>
+<p>按第 14 节约 38:35 的电路补出计算细节。电源为 −12 V，\(\beta=50\)，\(U_{BEQ}=-0.6\,\mathrm V\)，未给基区体电阻时取 200 Ω。中频忽略管子输出电阻。求静态量、\(A_u,R_i,R_o\) 和信号源增益。</p>
+<div class="panel fig"><svg id="cgPNP" data-lesson="cgPNP" class="wide" viewBox="0 0 545 319" role="img" aria-label="负电源与PNP射极输出器"></svg><div class="cap">电压都对地测量。静态电流从地经 \(R_E\) 进入发射极，再经集电极、基极支路流向负电源。先用电流大小计算，再按实际方向标各点电位。</div></div>
+<div class="reveal"><div class="rs"><b>直流时取电流大小。</b>两电容开路，\(R_L,R_s\) 不参加直流计算。从地走向 −12 V，沿途压降相加为 12 V。\(12=(1+\beta)I_B R_E+0.6+I_B R_B\)，得 \(I_B=11.4/(200+51\times1.2)=0.04364\,\mathrm{mA}\)。\(I_C=2.182\,\mathrm{mA}\)，\(I_E=2.226\,\mathrm{mA}\)。</div>
+<div class="rs"><b>给电位补回符号。</b>\(V_E=-2.226\times1.2=-2.671\,\mathrm V\)，\(V_B=V_E-0.6=-3.271\,\mathrm V\)，\(V_C=-12+2.182\times1=-9.818\,\mathrm V\)。故 \(U_{CE}=V_C-V_E=-7.147\,\mathrm V\)。代回 \(V_E&gt;V_B&gt;V_C\)，符合 PNP 放大状态。</div>
+<div class="rs"><b>交流时只看变化。</b>电源是交流地。\(R_E'=1.2\parallel1.8=0.72\,\mathrm{k}\Omega\)，\(r_{be}=0.2+0.026/0.04364=0.796\,\mathrm{k}\Omega\)。用交流参考方向写 \(u_i=i_b[r_{be}+51R_E']\) 和 \(u_o=51i_b R_E'\)，所以 \(A_u=36.72/37.516=+0.979\)。输入电压上升时，射极电压也上升。PNP 与 NPN 的直流极性相反，射极跟随的相位关系相同。</div>
+<div class="rs"><b>输入与源分压。</b>\(R_i=200\parallel37.516=31.59\,\mathrm{k}\Omega\)。\(A_{us}=0.979\times31.59/(1+31.59)\approx0.949\)。\(R_C\) 影响直流余量，在这个忽略 \(r_{ce}\) 的射极输出小信号模型中不进入电压增益。</div>
+<div class="rs"><b>测输出电阻。</b>取掉负载并把 \(u_s\) 置零，保留内阻。基极对地电阻 \(R_B^*=1\parallel200=0.995\,\mathrm{k}\Omega\)。发射极加电压 \(u_x\)，通过管子的电流为 \(51u_x/(r_{be}+R_B^*)\)，另有 \(u_x/R_E\)。故 \(R_o=1.2\parallel[(0.796+0.995)/51]\,\mathrm{k}\Omega\approx34.1\,\Omega\)。这和算增益时带入负载的做法不同。</div>
+</div></div>
+<div class="ex lab" id="cg28"><div class="exh"><span class="tag">作业2.8</span>只有一只基极偏置电阻时，两个输出怎样算 <a class="when chen" href="replay.html#c16">陈班 16</a> <a class="when chen" href="replay.html#c17">陈班 17</a></div>
+<p>\(V_{CC}=12\,\mathrm V\)，\(R_B=300\,\mathrm{k}\Omega\)，\(R_C=R_E=2\,\mathrm{k}\Omega\)，\(\beta=50\)，两端均开路测量。按 \(U_{BEQ}=0.6\,\mathrm V\)，\(r_{bb'}=200\,\Omega\) 估算。信号源直接加到输入端。求 Q、两个电压增益和三个端口电阻。</p>
+<div class="panel fig"><svg id="cgDual" data-lesson="cgDual" class="wide" viewBox="0 0 548 300" role="img" aria-label="单电阻偏置双输出放大器"></svg><div class="cap">上端取集电极交流电压，下端取射极交流电压。射极电阻未旁路。电源、阻值和两个输出端都已标出。</div></div>
+<div class="panel fig"><svg id="cgDualAC" data-lesson="cgDualAC" class="wide" viewBox="0 0 568 241" role="img" aria-label="作业2.8的中频小信号图"></svg><div class="cap">中频时 \(R_B\) 直接接交流地。红箭头是规定的基极电流和射极电流方向。两个输出使用同一条输入回路。</div></div>
+<div class="reveal"><div class="rs"><b>从基极支路列式。</b>直流时 \(12=I_B R_B+0.6+51I_B R_E\)，\(I_B=11.4/402=28.36\,\mu\mathrm A\)。\(I_C=1.418\,\mathrm{mA}\)，\(I_E=1.446\,\mathrm{mA}\)，\(U_{CE}=12-2I_C-2I_E\approx6.27\,\mathrm V\)。电流按 mA 代入。</div>
+<div class="rs"><b>写出共同分母。</b>\(r_{be}=0.2+0.026/0.02836=1.117\,\mathrm{k}\Omega\)。\(u_i=i_b r_{be}+51i_b R_E=i_bD\)，\(D=103.117\,\mathrm{k}\Omega\)，\(R_i=300\parallel D=76.74\,\mathrm{k}\Omega\)。</div>
+<div class="rs"><b>分别找输出电流。</b>上侧 \(u_{o1}=-50i_b R_C\)，下侧 \(u_{o2}=51i_bR_E\)。所以 \(A_{u1}=-100/D=-0.970\)，\(A_{u2}=102/D=+0.989\)，其中 \(D\) 按 kΩ 计。两输出之比为 \(-50/51\)。</div>
+<div class="rs"><b>从端口往里看。</b>令理想输入电压源为零，基极被短到交流地。\(R_{o1}=R_C=2\,\mathrm{k}\Omega\)，\(R_{o2}=R_E\parallel(r_{be}/51)=21.7\,\Omega\)。若另有 2 kΩ 源内阻，射极输出电阻公式中的 \(r_{be}\) 要先加上 \(2\parallel300\)，再除以 51。</div>
+</div></div>
+<div class="key"><b>和作业 2.10 对读</b>　<a href="ch2.html#twoPorts">打开 2.10 的两张图</a>　2.8 只有单个 \(R_B\)，静态列基极回路。2.10 是分压偏置，先求分压点。2.8 问 \(u_o/u_i\)，2.10 问 \(u_o/u_s\)，要多乘输入分压。把信号源置零后，2.10 还留有源内阻。</div>
+<div class="ex lab" id="cg211"><div class="exh"><span class="tag">作业2.11</span>共基级的输入电阻为什么很小 <a class="when chen" href="replay.html#c23">陈班 23</a></div>
+<p>共基放大电路的发射极接 1.01 mA 理想恒流源，基极接地，\(R_s=0\)、\(R_C=7.5\,\mathrm{k}\Omega\)、\(R_L=\infty\)、\(\beta=100\)，正负电源各 15 V。取 \(U_{BEQ}=0.6\,\mathrm V\)、\(r_{bb'}=200\,\Omega\)。求 Q 点、输入输出电阻和电压增益。</p>
+<div class="panel fig"><svg id="cgCB" data-lesson="cgCB" class="wide" viewBox="0 0 596 294" role="img" aria-label="从发射极输入、基极为交流地的共基级"></svg><div class="cap">左图恒流源决定直流电流。右图把独立恒流源开路后，基极接地，受控源保留。箭头是参考方向，算出负号表示实际增量与参考方向相反。</div></div>
+<div class="reveal"><div class="rs"><b>直流已给射极电流。</b>\(I_B=1.01/101=0.010\,\mathrm{mA}\)，\(I_C=1.00\,\mathrm{mA}\)，\(V_E=-0.6\,\mathrm V\)，\(V_C=15-1.00\times7.5=7.5\,\mathrm V\)。所以 \(U_{CE}=8.1\,\mathrm V\)。</div>
+<div class="rs"><b>交流看哪个端口动。</b>\(r_{be}=200+26/0.010=2800\,\Omega\)。输入在 e，b 不动，\(u_{be}=0-u_i\)，\(i_b=-u_i/r_{be}\)。\(u_o=-\beta i_bR_C\)，两个负号相消，故 \(A_u=100\times7.5/2.8=+267.86\)。</div>
+<div class="rs"><b>别只看一只电阻。</b>从输入口流入 e 的电流 \(i_i=-(1+\beta)i_b=101u_i/r_{be}\)，\(R_i=2.8/101=0.0277\,\mathrm{k}\Omega=27.7\,\Omega\)。输入置零后 \(i_b=0\)，忽略 \(r_{ce}\)，\(R_o=R_C=7.5\,\mathrm{k}\Omega\)。</div>
+</div></div>
+<details class="again"><summary>再算一次　若给这个信号源串 100 Ω，为什么源增益会骤降？</summary><div>输入端只分到 \(27.7/(100+27.7)\approx21.7\%\)。\(A_{us}\approx267.86\times0.217=58.1\)。共基级有较高电压增益，同时对信号源的内阻很敏感。<a href="ch2.html#configs">对照共射接共基</a></div></details>
 <h2 id="sum"><span class="n">小结</span>本章小结与自测</h2>
 <div class="tbl"><table><tbody>
 <tr><td><b>放大条件</b></td><td>内部：发射区掺杂浓、基区薄；外部：发射结正偏、集电结反偏</td></tr>
@@ -460,7 +502,7 @@ A_u&=\frac{u_o}{u_i}=\frac{(1+\beta)R_E'}{r_{be}+(1+\beta)R_E'}.
 
 <script src="assets/katex/katex.min.js"></script>
 <script src="assets/katex/auto-render.min.js"></script>
-<script src="assets/common.js?v=20261229f"></script>
+<script src="assets/common.js?v=20261230g"></script>
 <script>
 (function(){
 /* ---------- structure ---------- */
@@ -819,9 +861,9 @@ ceSSV('exSupD', {ui:'u_i', ib:'i_b', uo:'u_o',
 initPage(2);
 })();
 </script>
-<script src="assets/figures.js?v=20261229f" data-chapter="2"></script>
-<script src="assets/lessons.js?v=20261229f"></script>
+<script src="assets/figures.js?v=20261230g" data-chapter="2"></script>
+<script src="assets/lessons.js?v=20261230g"></script>
 <script src="assets/study.js?v=20261214c"></script>
-<script src="assets/class.js?v=20261229f"></script>
+<script src="assets/class.js?v=20261230g"></script>
 </body>
 </html>

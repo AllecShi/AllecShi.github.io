@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/style.css?v=20261222g">
 <link rel="stylesheet" href="assets/study.css?v=20261221b">
-<link rel="stylesheet" href="assets/class.css?v=20261229f">
+<link rel="stylesheet" href="assets/class.css?v=20261230g">
 </head>
 <body>
 <div class="layout">
@@ -68,7 +68,7 @@ A_v&=\frac{v_o}{v_i}=A_{vo}\frac{R_L}{R_o+R_L}.
 <p class="muted">分贝换算：\(A_v(\mathrm{dB}) = 20\lg|A_v|\)。例如放大 100 倍就是 40 dB。</p>
 
 <!-- ================= 1.1 ================= -->
-<div class="ex lab" id="splitI"><div class="exh"><span class="tag">自拟</span>电流放大器的两次分流 <a class="src" data-s="23"></a> <a class="when" href="replay.html#r02">回放 02</a></div>
+<div class="ex lab" id="splitI"><div class="exh"><span class="tag">自拟</span>电流放大器的两次分流 <a class="src" data-s="23"></a> <a class="when" href="replay.html#r02">王班 02</a></div>
 <p>若信号源给的是电流 \(i_s\)，内阻 \(R_s\) 与输入电阻 \(R_i\) 并联。输出端的受控源提供 \(A_{is}i_i\)，内阻 \(R_o\) 与负载 \(R_L\) 并联。取 \(i_s=1\,\mathrm{mA}\)、短路电流增益 \(A_{is}=20\)，其余数据见图，求负载电流。</p>
 <div class="panel fig"><svg id="splitFig" data-lesson="splitFig" class="wide" viewBox="0 0 580 190" role="img" aria-label="电流源和负载两端的并联分流"></svg><div class="cap">左右两侧只通过受控关系相联。红色箭头规定电流正方向。左边先求流入放大器的电流，右边再求流入负载的份额。</div></div>
 <div class="reveal"><div class="rs"><b>输入分流。</b>两支路电压相同，\(i_iR_i=(i_s-i_i)R_s\)，因此 \(i_i=i_sR_s/(R_s+R_i)=1\times9/10=0.9\,\mathrm{mA}\)。</div>
@@ -180,7 +180,7 @@ A_v&=\frac{v_o}{v_i}=A_{vo}\frac{R_L}{R_o+R_L}.
 <div class="reveal">
 <div class="rs"><b>断开二极管，求开路电压。</b>断开后 R 中没有电流，A 点电位等于 12V 电池负极：\(V_A = -12\,\mathrm{V}\)。阳极接 6V 电池负极：\(V_P=-6\,\mathrm{V}\)。
 \[U_{D,开路}=V_P - V_N = -6-(-12)=6\,\mathrm{V}>0\]
-这里的 \(6\,\mathrm V\) 是断开后 P、N 两个悬空端之间的电位差，足以超过题设三种模型的门槛。<b>一旦判定导通，就要重算 A 点。</b>电池把 P 点固定在 \(-6\,\mathrm V\)，电阻有了电流，A 点便不再等于 \(-12\,\mathrm V\)。<a class="when" href="replay.html#r03">回放 03 · 42:00</a></div>
+这里的 \(6\,\mathrm V\) 是断开后 P、N 两个悬空端之间的电位差，足以超过题设三种模型的门槛。<b>一旦判定导通，就要重算 A 点。</b>电池把 P 点固定在 \(-6\,\mathrm V\)，电阻有了电流，A 点便不再等于 \(-12\,\mathrm V\)。<a class="when" href="replay.html#r03">王班 03 · 42:00</a></div>
 <div class="rs"><b>理想模型：</b>二极管换成导线，A 点直接等于阳极电位：
 \[U_{AB}=-6\,\mathrm{V}\]</div>
 <div class="rs"><b>恒压降模型：</b>二极管换成 0.7V 电压源（正极在阳极一侧）：
@@ -248,7 +248,7 @@ I_D&=\frac{-6.7-(-12)}{3\,\mathrm{k\Omega}}\approx 1.77\,\mathrm{mA}
 <div class="ctl"><label for="cA">输入幅值</label><input type="range" id="cA" min="2" max="20" step="0.5" value="18"><output for="cA"></output></div>
 <div class="ctl"><label for="cE">参考电压</label><input type="range" id="cE" min="0" max="15" step="0.5" value="8"><output for="cE"></output></div>
 <div class="fig"><svg id="clipw1" class="wide" viewBox="0 0 640 260" role="img" aria-label="单向限幅波形"></svg></div>
-<div class="cap">灰虚线画输入，青绿实线画输出。沿琥珀色参考线找交点，再向下投影。只把两交点之间超过门槛的部分改成水平线。<a class="when" href="replay.html#r04">回放 04 · 26:20</a><div id="crossRead" aria-live="polite"></div></div>
+<div class="cap">灰虚线画输入，青绿实线画输出。沿琥珀色参考线找交点，再向下投影。只把两交点之间超过门槛的部分改成水平线。<a class="when" href="replay.html#r04">王班 04 · 26:20</a><div id="crossRead" aria-live="polite"></div></div>
 </div>
 </div>
 <div class="tab">
@@ -257,7 +257,7 @@ I_D&=\frac{-6.7-(-12)}{3\,\mathrm{k\Omega}}\approx 1.77\,\mathrm{mA}
 <div class="panel"><p>已知 \(u_i=18\sin\omega t\ \mathrm{V}\)，二极管理想：</p>
 <p>\(u_i>3\,\mathrm{V}\)：D1 导通，\(u_o=+3\,\mathrm{V}\)<br>\(u_i\lt -3\,\mathrm{V}\)：D2 导通，\(u_o=-3\,\mathrm{V}\)<br>\(-3\le u_i\le 3\)：都截止，\(u_o=u_i\)</p></div>
 </div>
-<h3>从两条导通条件画数轴 <a class="when" href="replay.html#r05">回放 05</a></h3>
+<h3>从两条导通条件画数轴 <a class="when" href="replay.html#r05">王班 05</a></h3>
 <p>把两管都断开，电阻里暂时没有电流，输出点电位就等于 \(u_i\)。上限支路看 \(u_i-3\)，下限支路看 \(-3-u_i\)。把各自严格大于零的区间涂在同一条数轴上，剩下的区间就对应两管都截止。</p>
 <div class="tbl"><table><tr><th>输入区间（V）</th><th>通路</th><th>检验电流</th></tr><tr><td>\(u_i&lt;-3\)</td><td>D2 向上，输出 −3 V</td><td>\((-3-u_i)/R&gt;0\)</td></tr><tr><td>\(-3\le u_i\le 3\)</td><td>都断开，输出跟随</td><td>\(0\)</td></tr><tr><td>\(u_i&gt;3\)</td><td>D1 向下，输出 3 V</td><td>\((u_i-3)/R&gt;0\)</td></tr></table></div>
 <details class="again"><summary>再算一次　改用正向压降 0.7 V 的硅管，再标两个拐点。</summary><div>导通判据改为对应的开路压差超过 0.7 V。上、下平台分别移到 \(3+0.7=3.7\,\mathrm V\) 和 \(-3-0.7=-3.7\,\mathrm V\)。把 \(u_i=0\) 代回，两管仍截止。</div></details>
@@ -322,9 +322,9 @@ I_L&=\frac{U_Z}{R_L}=\frac{6}{1}=6\,\mathrm{mA}
 <div class="tbl"><table>
 <thead><tr><th>题号</th><th>内容</th><th>用到的知识</th></tr></thead>
 <tbody>
-<tr><td>1.10 <a class="src" data-s="86"></a></td><td>锯齿波输入的二极管电路，画输出波形</td><td>理想模型、分段判断导通</td></tr>
+<tr><td><a href="#hw110">1.10 详解</a> <a class="src" data-s="86"></a></td><td>锯齿波输入的二极管电路，画输出波形</td><td>理想模型、分段判断导通</td></tr>
 <tr><td><a href="#z11">1.11 详解</a> <a class="src" data-s="87"></a></td><td>两个稳压管不同接法求 \(U_o\)</td><td>稳压管正向 0.7V / 反向 \(U_Z\)</td></tr>
-<tr><td>1.12 <a class="src" data-s="88"></a></td><td>画电压传输特性和输出波形</td><td>限幅电路（1.4.3）</td></tr>
+<tr><td><a href="#hw112">1.12 详解</a> <a class="src" data-s="88"></a></td><td>画电压传输特性和输出波形</td><td>限幅电路（1.4.3）</td></tr>
 <tr><td>1.13 <a class="src" data-s="89"></a></td><td>二极管门电路，不同输入求 \(V_Y\)</td><td>多管并联优先导通（与门）</td></tr>
 <tr><td><a href="#z14">1.14 详解</a> <a class="src" data-s="90"></a></td><td>两个稳压管串联，正弦输入画波形</td><td>稳压管 + 限幅</td></tr>
 <tr><td><a href="#z15">1.15 详解</a> <a class="src" data-s="91"></a></td><td>稳压电路求限流电阻范围</td><td>\(I_{Z\min}\le I_Z\le I_{Z\max}\) 两个极端情况</td></tr>
@@ -334,7 +334,7 @@ I_L&=\frac{U_Z}{R_L}=\frac{6}{1}=6\,\mathrm{mA}
 <h2 id="zener"><span class="n">1.6</span>稳压管的三种状态与限流电阻</h2>
 <p>先沿普通二极管的方向标阳极 P、阴极 N。令 \(u_D=V_P-V_N\)，规定正向电流从 P 流到 N。硅稳压管的折线近似有两条边界。先让支路开路，比较开路压差与边界，接回器件以后再检查电流方向。</p>
 <div class="tbl"><table><tr><th>试算的开路压差</th><th>接回时使用的模型</th><th>复核</th></tr><tr><td>\(u_D&gt;0.7\,\mathrm V\)</td><td>\(V_P-V_N=0.7\,\mathrm V\)</td><td>电流从 P 到 N</td></tr><tr><td>\(-U_Z\le u_D\le0.7\,\mathrm V\)</td><td>开路</td><td>电流为零，临界点也归入本行</td></tr><tr><td>\(u_D&lt;-U_Z\)</td><td>\(V_N-V_P=U_Z\)</td><td>电流从 N 到 P，再验稳压范围</td></tr></table></div>
-<p>开路法适用于能确定端电位的支路。两只管串联且中点悬空时，先按整条支路试电流方向，把沿途所需的压降相加。并联时各支路电压相等，先试最早达到门槛的一支，再检查其余支路。<a class="when" href="replay.html#r07">回放 07</a></p>
+<p>开路法适用于能确定端电位的支路。两只管串联且中点悬空时，先按整条支路试电流方向，把沿途所需的压降相加。并联时各支路电压相等，先试最早达到门槛的一支，再检查其余支路。<a class="when" href="replay.html#r07">王班 07</a></p>
 <div class="ex lab" id="z11"><div class="exh"><span class="tag">习题1.11</span>同一电源下的四种接法 <a class="src" data-s="87"></a></div>
 <p>电源 25 V，经 \(1\,\mathrm{k\Omega}\) 接稳压支路。两管正向均按 0.7 V 算，反向稳压值分别为 5 V、10 V。不计动态电阻，求各图输出与串联电阻电流。</p>
 <div class="panel fig"><svg id="zGroup" data-lesson="zGroup" class="wide" viewBox="0 0 600 250" role="img" aria-label="四种稳压支路的方向对照"></svg><div class="cap">四图共用同一个供电条件。每一列画的是电阻之后的支路，上端接输出正端，下端接公共负端。先用手指沿上到下的路径逐管读极性。</div></div>
@@ -349,7 +349,7 @@ I_L&=\frac{U_Z}{R_L}=\frac{6}{1}=6\,\mathrm{mA}
 <div class="rs"><b>交换两管角色。</b>负半周从下端向上，第二管正向、第一管反向，平台为 \(-8.7\,\mathrm V\)。中间两管串联支路没有电流，电阻也没有压降。\[u_o=\begin{cases}8.7\,\mathrm V&u_i&gt;8.7\,\mathrm V\\u_i&|u_i|\le8.7\,\mathrm V\\-8.7\,\mathrm V&u_i&lt;-8.7\,\mathrm V\end{cases}\]</div>
 <div class="rs"><b>标交点。</b>再将输入换成正弦。\(\theta_1=\arcsin(8.7/15)\approx35.45^\circ\)。在 \(35.45^\circ\) 至 \(144.55^\circ\) 之间画正平台，平移 \(180^\circ\) 得负平台。四个端点两侧电压连续，过零时输出也为零。</div>
 </div></div>
-<div class="ex lab" id="z15"><div class="exh"><span class="tag">习题1.15</span>用稳压范围反推电阻 <a class="src" data-s="91"></a> <a class="when" href="replay.html#r07">回放 07</a> <a class="when" href="replay.html#r08">回放 08</a></div>
+<div class="ex lab" id="z15"><div class="exh"><span class="tag">习题1.15</span>用稳压范围反推电阻 <a class="src" data-s="91"></a> <a class="when" href="replay.html#r07">王班 07</a> <a class="when" href="replay.html#r08">王班 08</a></div>
 <p>\(U_I=10\,\mathrm V\)，\(U_Z=6\,\mathrm V\)，\(R_L=600\,\Omega\)。要求稳压管电流在 \(5\sim25\,\mathrm{mA}\) 之间，求 \(R\) 的范围。</p>
 <div class="panel fig"><svg id="zRange" data-lesson="zRange" class="wide" viewBox="0 0 520 226" role="img" aria-label="限流电阻之后的两条电流支路"></svg><div class="cap">在分流点标上三股电流。红色箭头是参考方向。稳压管和负载的电压相同，电流通常不同。</div></div>
 <div class="reveal"><div class="rs"><b>从目标出发。</b>题目要求稳压，所以先按反向稳压状态试算。输出为 6 V，负载先取走 \(I_o=6/600=0.010\,\mathrm A=10\,\mathrm{mA}\)。电阻两端的电压是 \(10-6=4\,\mathrm V\)。</div>
@@ -359,6 +359,33 @@ I_L&=\frac{U_Z}{R_L}=\frac{6}{1}=6\,\mathrm{mA}
 <div class="panel ztest"><h3>动手试 · 电阻越大，稳压支路还剩多少电流</h3><div class="ctl"><label for="zAdjust">限流电阻</label><input id="zAdjust" type="range" min="80" max="500" step="1" value="200"><output for="zAdjust"></output></div><div id="zLive" aria-live="polite"></div><p class="muted">依次试 100、200、300、500 Ω。试算值越界后，不能再把 6 V 当作保证值。模型忽略温度、动态电阻和器件容差。</p></div>
 <details class="again"><summary>再算一次　把负载换成 300 Ω，仍取 200 Ω 限流。</summary><div>6 V 时负载要 20 mA，电阻只能给 20 mA，稳压管分不到电流。开路分压 \(10\times300/(200+300)=6\,\mathrm V\) 正好碰到门槛，达不到最小稳压电流。</div></details>
 
+<h2 id="moreD"><span class="n">1.7</span>电路多一个电阻，波形怎么变</h2>
+<p>陈老师第 6 节投影列了 1.10、1.11、1.12、1.14。<a class="when chen" href="replay.html#c06">陈班 06</a>　前两种常见题面，一种让你从时间图画输出，另一种还要求画传输特性。传输图横轴是 \(u_i\)，波形图横轴是时间或相角。两张图的拐点坐标不能互抄。<a href="ch1.html#z11">1.11 的四种接法</a>　<a href="ch1.html#z14">1.14 的双向限幅</a></p>
+<div class="ex lab" id="hw110"><div class="exh"><span class="tag">作业1.10</span>已知输入斜率，找输出折点 <a class="src" data-s="86"></a></div>
+<p>在 \(0&lt;t&lt;5\,\mathrm{ms}\) 内，输入由 0 V 匀速升到 10 V。两只电阻均为 200 Ω，电池正端为 6 V，二极管理想。求输出波形。</p>
+<div class="panel fig"><svg id="cRamp" data-lesson="cRamp" class="wide" viewBox="0 0 624 228" role="img" aria-label="锯齿输入的二极管电路和输入输出折线"></svg><div class="cap">左图的输出取在二极管阴极。右图虚线为输入，实线为输出。先用手挡住右图，把电阻两端分别标出电位。</div></div>
+<div class="reveal"><div class="rs"><b>断开试算。</b>先令 \(i_D=0\)。两个电阻都没有压降，阳极电位为 \(u_i\)，阴极电位为 6 V。设 \(t_m\) 是以毫秒计的时间数值，则 \(u_i=2t_m\,\mathrm V\)，第一次相等发生在 \(t_m=3\)。</div>
+<div class="rs"><b>断开时输出在哪里。</b>\(0&lt;t_m\le3\) 时二极管电流为零，输出端由下方电池维持在 6 V。即使输入从 0 升到 6 V，输出也始终是 6 V。</div>
+<div class="rs"><b>导通后重新分压。</b>\(3&lt;t_m&lt;5\) 时，两只 200 Ω 共用 \(u_i-6\,\mathrm V\) 这段电压。\(i_D=(u_i-6\,\mathrm V)/400\,\Omega\)，\(u_o=6\,\mathrm V+200\,\Omega\,i_D=(3+t_m)\,\mathrm V\)。</div>
+<div class="rs"><b>画线与检查。</b>在图上从 \((0,6)\) 水平画到 \((3,6)\)，再斜连到 \((5,8)\) 的左极限。斜率由 0 变为每毫秒 1 V。输入回零后管子重新截止，若继续画下个周期，输出跳回 6 V。题目只问开区间，末端不必多画一个周期。</div>
+</div></div>
+<details class="again"><summary>再算一次　若改成正向压降 0.7 V 的恒压降模型，哪两个坐标会变？</summary><div>转折点移到 \((3.35\,\mathrm{ms},6\,\mathrm V)\)。终点左极限为 \(6+(10-6-0.7)/2=7.65\,\mathrm V\)。先扣管压降再给两只电阻平分。</div></details>
+<div class="ex lab" id="hw112"><div class="exh"><span class="tag">作业1.12</span>同一个正弦输入，分别画传输特性和波形 <a class="src" data-s="88"></a></div>
+<p>\(u_i=5\sin\omega t\,\mathrm V\)，两图均用理想二极管。图 (a) 串联二极管后接电阻到地。图 (b) 正、负参考端分别是 +3 V 和 −3 V。求各图的传输关系，标折点，并画输出。</p>
+<div class="panel fig"><svg id="cTwo" data-lesson="cTwo" class="wide" viewBox="0 0 646 358" role="img" aria-label="两种二极管电路及其传输曲线和时间波形"></svg><div class="cap">每行从左往右读电路、传输图、波形图。中列两轴单位为 V，右列横轴为相角。灰虚线是原正弦，青线是输出。</div></div>
+<div class="reveal"><div class="rs"><b>图(a)。</b>断开时电阻把输出拉到 0 V。输入大于零，管子才有正向电流，故 \(u_o=\max(0,u_i)\)。传输图在原点折转，左半段水平，右半段斜率为 1。正半周保留，负半周画成零线。正峰为 5 V。</div>
+<div class="rs"><b>图(b)。</b>两管先都断开，此时电阻没有电流，输出跟随输入。上管导通需 \(u_i&gt;3\,\mathrm V\)，下管导通需 \(u_i&lt;-3\,\mathrm V\)。传输图通过 \((-3,-3)\) 和 \((3,3)\)，中段斜率为 1，外侧各是一段水平线。</div>
+<div class="rs"><b>投影到一个周期。</b>取 \(\theta=\arcsin(3/5)=36.87^\circ\)。从 \(36.87^\circ\) 到 \(143.13^\circ\) 画 +3 V 平台，从 \(216.87^\circ\) 到 \(323.13^\circ\) 画 −3 V 平台，其余部分沿原正弦。两端点处电流为零，两段电压相等。</div>
+<div class="rs"><b>验算。</b>在 \(u_i=-5\,\mathrm V\) 试一次。图 (a) 输出 0 V，图 (b) 输出 −3 V，电阻中电流从 −3 V 流向 −5 V。电流方向正好与输入正峰时相反。</div>
+</div></div>
+<div class="ex lab" id="loadClip"><div class="exh"><span class="tag">课堂变式</span>单向限幅器多接一个负载 <a class="when chen" href="replay.html#c05">陈班 05</a></div>
+<p>第 5 节约 17:40，陈老师在 8 V 限幅器输出端另画了一只电阻。下面取自拟数值 \(R_1=1\,\mathrm{k}\Omega\)，\(R_2=2\,\mathrm{k}\Omega\)，\(u_i=18\sin\omega t\,\mathrm V\)。二极管理想。求开始限幅时的输入和输出，画出波形。</p>
+<div class="panel fig"><svg id="cClip" data-lesson="cClip" class="wide" viewBox="0 0 634 246" role="img" aria-label="带负载的单向限幅和门槛电压"></svg><div class="cap">输出从 A 对地取。蓝虚线是断开二极管后 A 点的电压，青线是接回后的输出。红箭头规定支路电流正方向。</div></div>
+<div class="reveal"><div class="rs"><b>关断时还有别的通路。</b>从输入经 \(R_1\)、\(R_2\) 到地仍能闭合，故 \(u_A=u_iR_2/(R_1+R_2)=2u_i/3\)。旧图的“断开后没有电流”只适用于输出开路的情形。</div>
+<div class="rs"><b>比较的是A点。</b>令 \(2u_i/3=8\,\mathrm V\) 得 \(u_i=12\,\mathrm V\)。输入门槛 12 V 和输出平台 8 V 是不同的量。导通后由 KCL 得 \(i_D=(u_i-8\,\mathrm V)/R_1-8\,\mathrm V/R_2\)，恰好在输入超过 12 V 时为正。</div>
+<div class="rs"><b>画输出。</b>因此 \(u_o=\min(12\sin\omega t,8)\,\mathrm V\)。正半周从 \(41.81^\circ\) 到 \(138.19^\circ\) 为平顶，负峰为 −12 V。输入正峰时，\(R_1\) 送来 10 mA，负载取走 4 mA，管中还剩 6 mA。</div>
+</div></div>
+<details class="again"><summary>再算一次　把负载改为 500 Ω，还会有平顶吗？</summary><div>断开时分压比只有 \(1/3\)，正峰仅 6 V，碰不到 8 V。全周期 \(u_o=6\sin\omega t\,\mathrm V\)。同一只管换个负载，整段导通区间都可能消失。</div></details>
 <h2 id="sum"><span class="n">小结</span>本章小结与自测</h2>
 <div class="tbl"><table><tbody>
 <tr><td><b>半导体</b></td><td>N 型多子是电子，P 型多子是空穴；整体电中性</td></tr>
@@ -389,7 +416,7 @@ I_L&=\frac{U_Z}{R_L}=\frac{6}{1}=6\,\mathrm{mA}
 
 <script src="assets/katex/katex.min.js"></script>
 <script src="assets/katex/auto-render.min.js"></script>
-<script src="assets/common.js?v=20261229f"></script>
+<script src="assets/common.js?v=20261230g"></script>
 <script>
 (function(){
 /* ---------- signals ---------- */
@@ -721,9 +748,9 @@ zc.text(160, 205, '阴极接高电位（反接）', 'ts', 'middle');
 initPage(1);
 })();
 </script>
-<script src="assets/figures.js?v=20261229f" data-chapter="1"></script>
-<script src="assets/lessons.js?v=20261229f"></script>
+<script src="assets/figures.js?v=20261230g" data-chapter="1"></script>
+<script src="assets/lessons.js?v=20261230g"></script>
 <script src="assets/study.js?v=20261214c"></script>
-<script src="assets/class.js?v=20261229f"></script>
+<script src="assets/class.js?v=20261230g"></script>
 </body>
 </html>

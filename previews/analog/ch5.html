@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/style.css?v=20261222g">
 <link rel="stylesheet" href="assets/study.css?v=20261221b">
-<link rel="stylesheet" href="assets/class.css?v=20261229f">
+<link rel="stylesheet" href="assets/class.css?v=20261230g">
 </head>
 <body>
 <div class="layout">
@@ -296,7 +296,7 @@ u_o&=u_{o1}-u_{o2}=A_du_d
 
 <h2 id="pairs"><span class="n">精讲</span>先看负载接在哪两点，再拆差分电路</h2>
 <p>下面三道题连着做。直流先把输入置零，看负载两端有没有静态压差。交流把两端输入拆为 \(u_{i1}=u_{ic}+u_{id}/2\)、\(u_{i2}=u_{ic}-u_{id}/2\)，其中 \(u_{id}=u_{i1}-u_{i2}\)、\(u_{ic}=(u_{i1}+u_{i2})/2\)。下文按课堂估算法取 \(I_C\approx I_E\)，忽略管子的输出电阻。电阻统一用 kΩ，电流用 mA，相乘得到 V。</p>
-<div class="ex lab" id="hw515"><div class="exh"><span class="tag">作业5.15</span>滑片居中，负载跨接两集电极 <a class="src" data-s="64"></a> <a class="when" href="replay.html#r23">回放 23</a></div>
+<div class="ex lab" id="hw515"><div class="exh"><span class="tag">作业5.15</span>滑片居中，负载跨接两集电极 <a class="src" data-s="64"></a> <a class="when" href="replay.html#r23">王班 23</a></div>
 <p>两边完全对称，\(\beta=100\)，\(r_{bb'}=100\,\Omega\)，\(U_{BEQ}=0.7\,\mathrm V\)。求每管静态射极电流、差模和共模电压增益、差模输入电阻、输出电阻。左集电极为输出正端。</p>
 <div class="panel fig"><svg id="d515" data-lesson="d515" class="wide" viewBox="0 0 600 344" role="img" aria-label="长尾差分对和跨接负载"></svg><div class="cap">滑片在正中。图中把 100 Ω 的调零电位器拆成两段 50 Ω，中点向下接公共尾电阻。两边的输入为大小相等、方向相反的半个差模电压。</div></div>
 <div class="reveal"><div class="rs"><b>沿左边走到负电源。</b>静态时基极为 0 V，发射极为 −0.7 V。50 Ω 中只有左边一管的电流，5.1 kΩ 中有两管电流。\(6-0.7=0.05I_E+5.1(2I_E)\)，得每管 \(I_E=0.517\,\mathrm{mA}\)。两集电极都约为 \(12-10\times0.517=6.83\,\mathrm V\)，负载中直流为零。</div>
@@ -305,7 +305,7 @@ u_o&=u_{o1}-u_{o2}=A_du_d
 <div class="rs"><b>共模与输出电阻。</b>同向输入使两端同升同降，差值为零，\(A_{uc}=0\)。拆下外接负载，输入置零，看两集电极之间，测试电流经两只 \(R_c\) 串联，\(R_o=20\,\mathrm{k}\Omega\)。</div>
 </div></div>
 <details class="again"><summary>再算一次　若忘记接负载，哪个增益会变成原来的三倍？</summary><div>\(10\parallel5\) 变成 10 kΩ，差模增益变成约 \(-97.8\)。共模仍在双端相减时抵消。</div></details>
-<div class="ex lab" id="hw516"><div class="exh"><span class="tag">作业5.16</span>只从左管取输出，负载直接接地 <a class="src" data-s="65"></a> <a class="when" href="replay.html#r23">回放 23</a></div>
+<div class="ex lab" id="hw516"><div class="exh"><span class="tag">作业5.16</span>只从左管取输出，负载直接接地 <a class="src" data-s="65"></a> <a class="when" href="replay.html#r23">王班 23</a></div>
 <p>\(\beta=50\)，\(r_{bb'}=200\,\Omega\)，\(U_{BEQ}=0.6\,\mathrm V\)。求两管静态工作点、差模和共模增益、共模抑制比。</p>
 <div class="panel fig"><svg id="d516" data-lesson="d516" class="wide" viewBox="0 0 600 344" role="img" aria-label="从左集电极到地直接接负载"></svg><div class="cap">单端输出，左集电极对地量。12 kΩ 上方没有隔直电容。直流也能沿这条支路流到地。</div></div>
 <div class="reveal"><div class="rs"><b>定尾电流。</b>公共射极为 −0.6 V，尾电流 \((6-0.6)/10=0.54\,\mathrm{mA}\)。每管 \(I_E=0.27\,\mathrm{mA}\)，\(I_B=0.27/51=5.29\,\mu\mathrm A\)。按估算取每管 \(I_C\approx0.27\,\mathrm{mA}\)。</div>
@@ -314,7 +314,10 @@ u_o&=u_{o1}-u_{o2}=A_du_d
 <div class="rs"><b>共模两管一起动。</b>尾电阻上的变化量是 \(2i_eR_e\)。从单管看等效为 \(2R_e\)，\(A_{uc}=-50\times7.5/[5.11+51\times20]\approx-0.366\)。\(K_{CMR}=|A_{ud}/A_{uc}|\approx100\)，换成分贝为 \(20\lg100=40\,\mathrm{dB}\)。</div>
 </div></div>
 <details class="again"><summary>再算一次　若在 12 kΩ 前串一个足够大的耦合电容，哪些值会变？</summary><div>直流断开，\(U_{C1}\) 回到 6.6 V，\(U_{CE1}\) 回到 7.2 V。中频交流时电容视作短路，两项增益保持原估算。</div></details>
-<div class="ex lab" id="hw517"><div class="exh"><span class="tag">作业5.17</span>单端输入，恒流源偏置，双端输出 <a class="src" data-s="66"></a> <a class="when" href="replay.html#r24">回放 24</a></div>
+<h3>同一道5.16，两种近似如何核对 <a class="when chen" href="replay.html#c29">陈班 29</a></h3>
+<div class="myth" id="compare516"><b>2.475 V 与 2.515 V 的差别</b>　沿用 5.16 的电路，陈老师第 29 节约 10:00～13:00 用叠加法算左侧集电极电位。先令管电流为零，分压得 \(12\times12/(20+12)=4.5\,\mathrm V\)。再把电源置零，电流源从节点抽走 \(I_C\)，产生 \(-I_C(20\parallel12)\)。所以 \(V_{C1}=4.5-7.5I_C\)，其中电流用 mA。</div>
+<p>保留 \(\beta/(\beta+1)\) 得 \(I_C=0.27\times50/51=0.264706\,\mathrm{mA}\)，故 \(V_{C1}\approx2.515\,\mathrm V\)、\(V_{C2}\approx6.706\,\mathrm V\)，相应 \(U_{CE1}\approx3.115\,\mathrm V\)、\(U_{CE2}\approx7.306\,\mathrm V\)。若按前文粗估 \(I_C\approx I_E=0.27\,\mathrm{mA}\)，就得到 2.475 V。相差约 \(7.5(0.27-0.264706)=0.0397\,\mathrm V\)。两种解法的节点电流关系相同，区别是代入的静态电流精度。卷面上写清近似，若题设给出 \(\beta\)，可以直接保留比例。</p>
+<div class="ex lab" id="hw517"><div class="exh"><span class="tag">作业5.17</span>单端输入，恒流源偏置，双端输出 <a class="src" data-s="66"></a> <a class="when" href="replay.html#r24">王班 24</a></div>
 <p>\(\beta=50\)，\(r_{bb'}=300\,\Omega\)，\(U_{BEQ}=0.7\,\mathrm V\)。左端给 20 mV，右端接地，滑片居中。求开路以及接上图中负载后的 \(u_{od}=u_{c1}-u_{c2}\)。</p>
 <div class="panel fig"><svg id="d517" data-lesson="d517" class="wide" viewBox="0 0 600 344" role="img" aria-label="恒流源差分对左侧加信号"></svg><div class="cap">图中画的是第 2 问。第 1 问擦去上方横跨的 10 kΩ 即可。两只 100 Ω 基极电阻和两段 50 Ω 射极电阻都要保留。</div></div>
 <div class="reveal"><div class="rs"><b>拆输入。</b>\(u_{id}=20-0=20\,\mathrm{mV}\)，\(u_{ic}=(20+0)/2=10\,\mathrm{mV}\)。左右差模分量分别为 +10、−10 mV，各加上 10 mV 共模量就还原为原输入。对称双端输出把共模消去。</div>
@@ -324,6 +327,24 @@ u_o&=u_{o1}-u_{o2}=A_du_d
 </div></div>
 <div class="key"><b>三个不同的 2</b>　纯差模时每边输入分一半，跨接负载按一半折算，双端电压再相减。共模时两管电流相加，公共尾电阻折算成两倍。每个 2 都能从图上找到来历。</div>
 
+<h2 id="tailReal"><span class="n">5.6</span>尾电流源的输出电阻有限时怎么算</h2>
+<div class="ex lab" id="chenTail"><div class="exh"><span class="tag">陈班课堂例</span>先看取哪两点，再算共模抑制比 <a class="when chen" href="replay.html#c20">陈班 20</a> <a class="when chen" href="replay.html#c22">陈班 22</a></div>
+<p>两管完全匹配，\(\beta=100\)、\(U_{BEQ}=0.7\,\mathrm V\)、\(r_{bb'}=200\,\Omega\)。电源为 ±10 V，每边 \(R_C=5\,\mathrm{k}\Omega\)，尾电流 2 mA，尾电流源的小信号输出电阻 \(r_o=800\,\mathrm{k}\Omega\)。两集电极均不另接负载。求双端与左侧单端电压增益，比较共模信号的作用。</p>
+<div class="panel fig"><svg id="cTail" data-lesson="cTail" class="wide" viewBox="0 0 618 302" role="img" aria-label="带输出电阻的恒流源和两种半电路"></svg><div class="cap">左图为原电路，尾电流源的 800 kΩ 只用于小信号分析。右图分别画出差模和共模下从一侧射极看出去的等效通路。</div></div>
+<div class="reveal"><div class="rs"><b>直流平分尾电流。</b>\(I_E=2/2=1\,\mathrm{mA}\)，\(I_C=100/101=0.9901\,\mathrm{mA}\)。\(V_E=-0.7\,\mathrm V\)，\(V_C=10-0.9901\times5=5.0495\,\mathrm V\)，故 \(U_{CE}=5.75\,\mathrm V\)。\(r_{be}=0.2+101\times0.026/1=2.826\,\mathrm{k}\Omega\)。</div>
+<div class="rs"><b>差模从左边算起。</b>两管电流增量相反，公共射极交流电位不变。\(A_{ud1}=-100\times5/(2\times2.826)=-88.46\)。右边相反，双端 \(A_{ud}=A_{ud1}-A_{ud2}=-176.93\)，\(R_{id}=5.652\,\mathrm{k}\Omega\)，\(R_{od}=10\,\mathrm{k}\Omega\)。</div>
+<div class="rs"><b>共模两边一起算。</b>两边的射极电流增量都是 \(i_e\)，流经 \(r_o\) 的增量是 \(2i_e\)。从单边看射极电压是 \(i_e(2r_o)\)。故 \(A_{uc1}=-500/[2.826+101\times(2\times800)]\approx-0.003094\)。左右共模电压相同，双端相减后 \(A_{uc}=0\)。若题设改成理想尾电流源，再令 \(r_o\) 趋于无穷。</div>
+<div class="rs"><b>分子分母选同一个输出口。</b>看左端时 \(K_{CMR}=|A_{ud1}/A_{uc1}|\approx2.86\times10^4\)，即 \(89.1\,\mathrm{dB}\)。把双端的 −176.93 除以左端的 −0.003094 会把结果算大一倍。双端在本题理想对称假设下共模完全抵消。</div>
+</div></div>
+<details class="again"><summary>再算一次　现在左输入 10 mV，右输入接地。双端输出要再除以二吗？</summary><div>\(u_{id}=10\,\mathrm{mV}\)、\(u_{ic}=5\,\mathrm{mV}\)。左、右差模分量分别为 +5、−5 mV，再各加 5 mV 共模量才还原题设。双端输出 \(-176.93\times0.010\approx-1.769\,\mathrm V\)，无需再除以二。切换到左侧单端才用 \(-88.46\times0.010-0.003094\times0.005\approx-0.885\,\mathrm V\)。<a href="ch0.html#paper3">用三组输入复查</a></div></details>
+<div class="ex lab" id="chenRight"><div class="exh"><span class="tag">陈班课堂例</span>负载接右管，静态列哪一个节点 <a class="when chen" href="replay.html#c21">陈班 21</a></div>
+<p>第 21 节约 25:16 提醒过这类题的直流部分容易出错。两管 \(\beta=50\)、\(U_{BEQ}=0.6\,\mathrm V\)，\(r_{bb'}=200\,\Omega\)。正负电源各 12 V，\(R_E=10\,\mathrm{k}\Omega\)，两只 \(R_C\) 和右端对地负载 \(R_L\) 都为 6 kΩ。求两集电极的直流电位，再求右端差模和共模增益。</p>
+<div class="panel fig"><svg id="cgRight" data-lesson="cgRight" class="wide" viewBox="0 0 564 316" role="img" aria-label="从右侧集电极取输出，负载直接接地"></svg><div class="cap">右集电极的电流分为两股。把右边放大看，电源经 \(R_C\) 送来的电流只有一部分进管子。</div></div>
+<div class="reveal"><div class="rs"><b>尾电流不变。</b>基极静态为零，\(I_E=(12-0.6)/(2\times10)=0.57\,\mathrm{mA}\)，每边 \(I_C=50I_E/51=0.5588\,\mathrm{mA}\)。先核实两管都在放大区，再接受左右平分的假设。</div>
+<div class="rs"><b>右边多一股电流。</b>左侧 \(V_{C1}=12-6\times0.5588=8.65\,\mathrm V\)。右侧 \((12-V_{C2})/6=0.5588+V_{C2}/6\)，解得 \(V_{C2}=4.32\,\mathrm V\)。两集电极均高于基极。若右端也写 8.65 V，电源支路送来的 0.559 mA 甚至不够负载独自取用。</div>
+<div class="rs"><b>右侧输出符号。</b>\(r_{be}=0.2+51\times0.026/0.57=2.526\,\mathrm{k}\Omega\)。定义 \(u_{id}=u_{i1}-u_{i2}\)，则右侧的差模输入为 \(-u_{id}/2\)。右管共射再反相，故 \(A_{ud2}=+50(6\parallel6)/(2\times2.526)=+29.69\)。</div>
+<div class="rs"><b>共模不换号。</b>同向输入使右管电流增大，右集电极电位下降。\(A_{uc2}=-150/[2.526+51\times20]\approx-0.147\)，\(K_{CMR2}\approx202\)。把右端和 <a href="ch5.html#hw516">作业 5.16 的左端</a> 相比，差模换号，共模仍为负。</div>
+</div></div>
 <h2 id="sum"><span class="n">小结</span>本章小结与自测</h2>
 <div class="tbl"><table><tbody>
 <tr><td><b>分解</b></td><td>\(u_{id}=u_{i1}-u_{i2}\)，\(u_{ic}=(u_{i1}+u_{i2})/2\)</td></tr>
@@ -349,7 +370,7 @@ u_o&=u_{o1}-u_{o2}=A_du_d
 
 <script src="assets/katex/katex.min.js"></script>
 <script src="assets/katex/auto-render.min.js"></script>
-<script src="assets/common.js?v=20261229f"></script>
+<script src="assets/common.js?v=20261230g"></script>
 <script>
 (function(){
 /* ---------- drift ---------- */
@@ -633,9 +654,9 @@ chain('ex10d', [['r_{be}', ''], ['(1 + β)R_w/2', '']], {b1:'b_1', b2:'b_2', e:'
 initPage(5);
 })();
 </script>
-<script src="assets/figures.js?v=20261229f" data-chapter="5"></script>
-<script src="assets/lessons.js?v=20261229f"></script>
+<script src="assets/figures.js?v=20261230g" data-chapter="5"></script>
+<script src="assets/lessons.js?v=20261230g"></script>
 <script src="assets/study.js?v=20261214c"></script>
-<script src="assets/class.js?v=20261229f"></script>
+<script src="assets/class.js?v=20261230g"></script>
 </body>
 </html>

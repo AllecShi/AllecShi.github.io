@@ -278,21 +278,28 @@ draw('firstFig',(s,t)=>{
  });
 });
 if($('findLesson')){
- const search=$('findLesson'),ch=$('chapterFilter'),lessons=[...document.querySelectorAll('.roll')];
+ const search=$('findLesson'),ch=$('chapterFilter'),lessons=[...document.querySelectorAll('.roll')],btns=[...document.querySelectorAll('#searchBands button')];
+ let band='';
  const filter=()=>{
    let count=0;
-   const words=search.value.toLowerCase().trim().split(/\s+/);
+   const words=search.value.toLowerCase().trim().replaceAll('陈国平','陈班').replaceAll('王凯民','王班').split(/\s+/);
    lessons.forEach(r=>{
-     r.hidden=!!((ch.value&&r.dataset.ch!==ch.value)||!words.every(w=>r.textContent.toLowerCase().includes(w)));
+     const all=r.textContent.toLowerCase()+' '+(r.dataset.who==='c'?'陈班':'王班')+' 第'+parseInt(r.querySelector('h3').id.slice(1),10)+'节';
+     r.hidden=!!((ch.value&&r.dataset.ch!==ch.value)||(band&&r.dataset.who!==band)||!words.every(w=>all.includes(w)));
      if(!r.hidden)count++;
    });
+   btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.band===band)));
    $('found').textContent=count?count+' 节':'未找到，试试其他关键词';
  };
+ btns.forEach(b=>b.onclick=()=>{band=b.dataset.band;filter()});
  search.addEventListener('input',filter);ch.addEventListener('change',filter);
- window.addEventListener('hashchange',()=>{
+ function showTarget(){
    let e=$(location.hash.slice(1));if(!e||!e.closest('.roll[hidden]'))return;
-   ch.value=search.value='';filter();e.scrollIntoView();
- });
+   ch.value=search.value=band='';filter();e.scrollIntoView();
+ }
+ window.addEventListener('hashchange',showTarget);
+ document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{if(a.hash===location.hash)showTarget()}));
+ filter();showTarget();
 }
 if($('training')){
  let end=0,remaining=0,tick=null;
@@ -458,7 +465,7 @@ if($('paperTally')){
   rate.setAttribute('aria-label','第 '+(i+1)+' 题自评');
   rate.innerHTML='<option value="">待做</option><option value="redo">再练</option><option value="yes">掌握</option>';
   head.append(rate);
-  const key='analog-practice-20261229-'+i;
+  const key=(q.id==='paper4'?'analog-practice-20261230-':'analog-practice-20261229-')+i;
   try{rate.value=localStorage.getItem(key)||''}catch{}
   function sync(){
     q.dataset.rate=rate.value;
@@ -472,6 +479,257 @@ if($('paperTally')){
  new MutationObserver(()=>{small.textContent=$('displayTime').textContent==='--:--'?'计时':$('displayTime').textContent}).observe($('displayTime'),{childList:true});
 }
 
+/* 两班课堂对照。数值电路和波形均为本讲义重绘。 */
+draw('cRamp',(s,t)=>{
+ pins(s,44,0,59,194,'u_i','l');s.R(44,59,127,59,{val:'200 Ω'});s.D(127,59,204,59,{lab:'D'});
+ s.R(204,59,204,133,{val:'200 Ω',side:'l'});s.bat(204,133,204,194,{val:'6 V',side:'l'});s.node(204,59);
+ s.wire(204,59,267,59);s.wire(44,194,267,194);s.node(204,194);pins(s,267,0,59,194,'u_o','r');
+ const x=v=>356+42*v,y=v=>184-14*v;
+ s.arrow(356,184,593,184,'','ink');s.arrow(356,184,356,17,'','ink');t(333,23,'V','ts');t(590,211,'ms','ts');
+ [6,8,10].forEach(v=>t(336,y(v)+4,String(v),'ts'));
+ [0,3,5].forEach(v=>t(x(v),205,String(v),'ts'));
+ s.line(x(0),y(0),x(5),y(10),'cvdash');s.line(x(5),y(10),x(5),y(0),'cvdash');
+ s.line(x(3),y(6),x(3),y(0),'cvdash');s.line(x(0),y(8),x(5),y(8),'cvdash');
+ series(s,[[x(0),y(6)],[x(3),y(6)],[x(5),y(8)]],'cv');s.node(x(3),y(6));t(x(3),y(6)-14,'(3, 6)','tval');
+});
+draw('cTwo',(s,t)=>{
+ [0,172].forEach((a,k)=>{
+  const h=a+38,b=a+142;
+  pins(s,36,0,h,b,'u_i','l');s.wire(36,b,187,b);pins(s,187,0,h,b,'u_o','r');
+  if(k===0){
+   s.D(36,h,132,h,{lab:'D'});s.wire(132,h,187,h);s.R(132,h,132,b,{lab:'R',side:'l'});s.node(132,h);s.node(132,b);
+  }else{
+   s.R(36,h,91,h,{lab:'R'});s.wire(91,h,187,h);
+   [91,151].forEach((x,j)=>{
+    s.D(x,j?h+54:h,x,j?h:h+54,{lab:j?'2':'1',side:j?'r':'l'});
+    s.bat(x,j?b:h+54,x,j?h+54:b,{nopm:true});s.node(x,h);s.node(x,b);
+   });t(121,a+134,'3 V','tval');
+  }
+  const x=v=>321+12*v,y=v=>a+90-11*v,fn=v=>k?Math.min(3,Math.max(-3,v)):Math.max(0,v);
+  s.arrow(248,y(0),397,y(0),'','ink');s.arrow(x(0),a+162,x(0),a+16,'','ink');
+  t(396,a+112,'u_i','ts');t(296,a+19,'u_o','ts');
+  const vv=k?[-5,-3,3,5]:[-5,0,5];series(s,vv.map(v=>[x(v),y(fn(v))]),'cv');
+  if(k){[-3,3].forEach(v=>{s.node(x(v),y(v));s.line(x(v),y(v),x(v),y(0),'cvdash');t(x(v),a+(v>0?115:77),String(v),'ts')})}
+  const p=new Plot('cTwo',{x:470,y:a+28,w:138,h:126},[0,2*Math.PI],[-6,6]);
+  p.axes({xl:'ωt',yl:'V',xt:[],yt:k?[-3,3]:[5]});p.fn(x=>5*Math.sin(x),'cvdash');p.fn(x=>fn(5*Math.sin(x)),'cv');
+ });
+ t(111,335,'两只电池各 3 V','ts');
+});
+draw('cClip',(s,t)=>{
+ pins(s,46,0,64,200,'u_i','l');s.R(46,64,137,64,{lab:'R_1',val:'1 kΩ'});s.node(137,64);
+ s.wire(137,64,284,64);s.wire(46,200,284,200);s.D(137,64,137,134,{lab:'D',side:'l'});
+ s.bat(137,134,137,200,{val:'8 V',side:'l'});s.node(137,200);s.node(227,64);s.node(227,200);s.R(227,64,227,200,{lab:'R_2',val:'2 kΩ',side:'l'});
+ s.arrow(154,76,154,103,'i_D','red',164,98);t(144,46,'A','tb');pins(s,284,0,64,200,'u_o','r');
+ const p=new Plot('cClip',{x:381,y:40,w:198,h:164},[0,Math.PI*2],[-14,14]);p.axes({xl:'ωt',yl:'V',xt:[],yt:[-12,8,12]});
+ const curve=x=>12*Math.sin(x);p.fn(curve,'cvdash');
+ p.g.querySelectorAll('.cvdash').forEach(e=>e.style.stroke='var(--blue)');
+ p.fn(x=>Math.min(8,curve(x)),'cv');p.hline(8,'cvdash');
+ let a=Math.asin(2/3);[a,Math.PI-a].forEach(v=>{s.line(p.X(v),p.Y(8),p.X(v),p.Y(0),'cvdash');s.node(p.X(v),p.Y(8))});
+ t(475,231,'输出平台 8 V，输入门槛 12 V','ts');
+});
+
+draw('cgLines',(s,t)=>{
+ const x=v=>64+33*v,y=a=>232-46*a;
+ s.arrow(64,232,453,232,'','ink');s.arrow(64,232,64,14,'','ink');t(30,22,'mA','ts');t(455,251,'V','ts');
+ [0,2,5,8,10].forEach(v=>t(x(v),255,String(v),'ts'));[1,2,3,4].forEach(a=>t(43,y(a)+5,String(a),'ts'));
+ s.line(x(0),y(4),x(10),y(0),'cv2');s.line(x(2),y(4),x(8),y(0),'cv');
+ s.line(x(5),y(0),x(5),y(2),'cvdash');s.line(x(0),y(2),x(5),y(2),'cvdash');s.node(x(5),y(2));t(x(5)+23,y(2)-9,'Q','tb');
+ t(456,51,'直流线 · 10 V','tblue');t(456,86,'交流线 · 8 V','tval');t(456,124,'Q (5 V, 2 mA)','tb');t(456,161,'I_B = 40 μA','t');
+});
+function cBias(id,dual){
+ draw(id,(s,t)=>{
+  const top=35,b=257;
+  s.wire(151,top,386,top);s.node(279,top);s.term(386,top);t(401,40,dual?'+12 V':'−12 V','tval','start');
+  s.R(151,top,151,146,{lab:'R_B',val:dual?'300 kΩ':'200 kΩ',side:'l'});
+  s.bjt(263,146,{pnp:!dual});s.wire(151,146,241,146);s.node(151,146);t(220,132,'b','ts');
+  s.R(279,top,279,112,{lab:'R_C',val:dual?'2 kΩ':'1 kΩ',side:'l'});s.R(279,180,279,b,{lab:'R_E',val:dual?'2 kΩ':'1.2 kΩ',side:'l'});
+  s.wire(54,b,447,b);s.node(279,b);s.gnd(279,b);s.node(279,180);s.C(279,180,382,180);
+  s.wire(382,180,447,180);t(298,161,'e','ts');t(296,99,'c','ts');
+  if(dual){
+    s.C(54,146,151,146);pins(s,54,0,146,b,'u_i','l');
+    s.C(279,112,382,112);s.wire(382,112,447,112);s.node(279,112);
+    s.term(447,112);s.term(447,180);s.term(447,b);s.pm(462,112,'+');s.pm(462,180,'+');s.pm(462,b,'−');
+    t(496,118,'u_{o1}','tval');t(496,186,'u_{o2}','tval');
+  }else{
+    s.R(54,146,54,198,{val:'1 kΩ',side:'r'});s.vs(54,198,54,b,{lab:'u_s',side:'l'});s.C(54,146,151,146);
+    s.R(387,180,387,b,{lab:'R_L',val:'1.8 kΩ',side:'l'});s.node(387,180);s.node(387,b);pins(s,447,0,180,b,'u_o','r');
+    s.arrow(302,225,302,192,'I_E','red',313,208);s.pm(180,165,'+');t(180,201,'u_i');s.pm(180,240,'−');
+  }
+ });
+}
+cBias('cgPNP',false);cBias('cgDual',true);
+draw('cgDualAC',(s,t)=>{
+ s.wire(58,45,222,45);s.wire(331,45,492,45);s.wire(58,204,492,204);pins(s,58,0,45,204,'u_i','l');pins(s,492,0,45,204,'u_{o1}','r');
+ s.R(114,45,114,204,{val:'300 kΩ',lab:'R_B'});s.node(114,45);s.node(114,204);
+ s.R(222,45,222,129,{lab:'r_{be}',val:'1.117 kΩ',side:'l'});
+ s.ccs(331,45,331,129,{lab:'50i_b',side:'l'});s.wire(222,129,372,129);s.node(331,129);s.term(372,129);
+ s.R(271,129,271,204,{val:'2 kΩ',lab:'R_E',side:'l'});s.node(271,129);s.node(271,204);s.gnd(271,204);
+ s.R(435,45,435,204,{val:'2 kΩ',lab:'R_C'});s.node(435,45);s.node(435,204);
+ s.pm(387,129,'+');s.pm(387,190,'−');t(387,164,'u_{o2}');
+ s.arrow(138,28,191,28,'i_b','red',203,30);s.arrow(297,146,297,181,'i_e','red',310,170);
+});
+
+draw('cTail',(s,t)=>{
+ s.wire(101,36,261,36);s.term(181,36);t(181,21,'+10 V','tval');
+ [101,261].forEach((x,k)=>{
+   s.R(x,36,x,105,{val:'5 kΩ',side:k?'r':'l'});s.bjt(k?277:85,139,{flip:!!k,lab:k?'T_2':'T_1'});
+   s.wire(x,173,x,192,181,192);s.node(x,105);const b=k?323:39;
+   s.wire(x,105,b,105);s.term(b,105);t(b,91,k?'u_{c2}':'u_{c1}','tval');
+   s.wire(k?299:63,139,b,139);s.term(b,139);t(b,163,k?'u_{i2}':'u_{i1}','ts');
+ });
+ s.node(181,192);s.isrc(181,192,181,258,{val:'2 mA'});s.term(181,258);t(181,281,'−10 V','tval');
+ t(493,34,'单边射极所见','tb');
+ [420,554].forEach((x,k)=>{
+  s.term(x,110);t(x,93,k?'共模':'差模','tb');
+  if(k)s.R(x,110,x,202,{lab:'2r_o',side:'l'});else s.wire(x,110,x,202);
+  s.gnd(x,202);t(x,241,k?'1600 kΩ':'交流地','tval');
+ });
+});
+draw('cSub',(s,t)=>{
+ s.opamp(266,128);s.term(51,108);s.term(51,148);t(28,113,'u_{I1}');t(28,153,'u_{I2}');
+ s.R(51,108,191,108,{lab:'R_1',val:'10 kΩ'});s.R(51,148,191,148,{lab:'R_2',val:'20 kΩ',side:'b'});
+ s.wire(191,108,250,108);s.wire(191,148,250,148);s.node(191,108);s.node(191,148);s.wire(191,108,191,47);
+ s.R(191,47,392,47,{lab:'R_F',val:'30 kΩ'});s.wire(392,47,392,128);s.wire(348,128,458,128);s.term(458,128);s.node(392,128);t(478,133,'u_O','tval');
+ s.R(191,148,191,235,{lab:'R_3',val:'60 kΩ'});s.gnd(191,235);
+ s.arrow(80,125,123,125,'','red');t(144,132,'i_1','tred');t(385,218,'R_F / R_1 = R_3 / R_2','tb');
+});
+
+
+draw('cPick',(s,t)=>{
+ s.opamp(194,123);s.term(46,217);t(44,202,'u_i','tval');
+ s.R(46,217,146,217,{lab:'R_2',val:'10 kΩ',side:'b'});s.node(146,217);
+ s.wire(146,217,146,143,178,143);
+ s.wire(178,103,59,103);s.gnd(59,103);t(110,82,'0 V','tval');
+ s.R(307,123,422,123,{lab:'R_4',val:'1 kΩ'});s.wire(276,123,307,123);
+ s.node(307,123);s.node(422,123);t(296,98,'A','tb');t(435,101,'B','tb');
+ s.wire(422,123,497,123);s.term(497,123);t(498,99,'u_o','tval');
+ s.R(146,217,422,217,{lab:'R_3',val:'20 kΩ',side:'b'});
+ s.wire(422,123,422,217);s.node(422,217);s.Z(422,217,422,251);s.Z(422,285,422,251);s.gnd(422,285);
+ t(478,255,'±6 V','tval');t(306,44,"u_o′ = ±12 V",'tval');t(458,44,'u_o = ±6 V','tval');
+ s.arrow(388,199,321,199,'','red');t(354,185,'i_f','tred');
+});
+
+draw('cgCB',(s,t)=>{
+ s.bjt(108,133);s.wire(86,133,41,133);s.gnd(41,133);
+ s.term(124,30);t(124,18,'+15 V','tval');s.R(124,30,124,99,{lab:'R_C',val:'7.5 kΩ',side:'l'});
+ s.C(124,99,235,99);s.node(124,99);s.term(235,99);t(259,103,'u_o','tval');
+ s.isrc(124,167,124,249,{val:'1.01 mA',side:'l'});s.node(124,167);s.term(124,249);t(124,272,'−15 V','tval');
+ s.C(124,167,235,167);s.term(235,167);t(257,171,'u_i','tval');t(150,150,'e','ts');
+ s.wire(351,70,547,70);s.wire(351,220,547,220);s.R(351,70,351,220,{lab:'R_C',val:'7.5 kΩ'});
+ s.ccs(466,70,466,144,{lab:'100i_b',side:'l'});s.R(466,144,466,220,{lab:'r_{be}',val:'2.8 kΩ',side:'l'});
+ s.node(466,70);s.node(466,144);s.node(466,220);s.gnd(466,220);s.wire(466,144,547,144);
+ [70,144,220].forEach(y=>s.term(547,y));t(568,75,'u_o','tval');t(568,149,'u_i','tval');
+ s.arrow(520,129,487,129,'i_i','red',501,116);t(463,257,'b 接交流地','tb');
+});
+draw('cgRight',(s,t)=>{
+ s.wire(161,32,311,32);s.term(237,32);t(237,19,'+12 V','tval');
+ [161,311].forEach((x,k)=>{
+   s.R(x,32,x,112,{val:'6 kΩ',side:k?'r':'l'});s.bjt(k?327:145,146,{flip:!!k,lab:k?'T_2':'T_1'});
+   s.wire(x,180,x,200,236,200);const b=k?390:76;
+   s.wire(k?349:123,146,b,146);s.term(b,146);t(b,168,k?'u_{i2}':'u_{i1}','tval');
+ });
+ s.node(236,200);s.R(236,200,236,270,{val:'10 kΩ'});s.term(236,270);t(236,291,'−12 V','tval');
+ s.wire(311,112,500,112);s.term(500,112);s.node(311,112);s.node(440,112);
+ s.R(440,112,440,227,{lab:'R_L',val:'6 kΩ'});s.gnd(440,227);
+ s.arrow(284,47,284,87,'','red');s.arrow(371,95,419,95,'','red');s.arrow(296,115,296,133,'','red');
+ t(484,96,'u_{o2}','tval');t(134,104,'C_1','ts');t(324,98,'C_2','ts');
+});
+draw('cgChain',(s,t)=>{
+ s.opamp(183,140,{lab:'1'});s.opamp(465,160,{lab:'2'});
+ s.R(45,120,145,120,{lab:'R_1',val:'10 kΩ'});s.wire(145,120,167,120);s.gnd(45,120);
+ s.R(45,160,167,160,{lab:'R_3',side:'b'});s.term(45,160);t(24,165,'u_i','tval');
+ s.node(145,120);s.wire(145,120,145,53);s.R(145,53,298,53,{lab:'R_2',val:'100 kΩ'});s.wire(298,53,298,140,265,140);
+ s.node(298,140);t(298,171,'u_{o1}','tval');
+ s.R(298,140,420,140,{lab:'R_4',val:'100 kΩ'});s.wire(420,140,449,140);s.node(420,140);
+ s.wire(420,140,420,53);s.R(420,53,579,53,{lab:'R_5',val:'?'});s.wire(579,53,579,160);s.node(579,160);s.wire(547,160,611,160);
+ s.term(611,160);t(610,184,'u_o','tval');s.R(355,180,449,180,{lab:'R_6',side:'b'});s.gnd(355,180);
+});
+
+draw('cgPhase',(s,t)=>{
+  [50,355].forEach((x,j)=>{
+    pins(s,x,0,61,160,'u_i','l');pins(s,x+170,0,61,160,'u_o','r');
+    s[j?'C':'R'](x,61,x+110,61,{val:j?'10 nF':'10 kΩ',lab:j?'C':'R'});
+    s.wire(x+110,61,x+170,61);s.wire(x,160,x+170,160);
+    s[j?'R':'C'](x+110,61,x+110,160,{val:j?'10 kΩ':'10 nF',lab:j?'R':'C',side:'l'});s.node(x+110,61);s.node(x+110,160);
+    t(x+86,196,j?'(b) 取 R，超前':'(a) 取 C，滞后','tb');
+  });
+});
+draw('cgSin',(s,t)=>{
+ const p=new Plot('cgSin',{x:48,y:40,w:468,h:143},[0,2*Math.PI],[-1.15,1.15]);
+ p.axes({xl:'ωt',yl:'V',xt:[],yt:[-1,1]});p.fn(x=>Math.sin(x),'cvdash');
+ t(278,24,'一个周期中的相位差','tb');
+ [0,1,2,3,4].forEach((v,i)=>t(48+117*i,205,['0','π/2','π','3π/2','2π'][i],'ts'));
+ const ui=$('cgX'),buttons=[...document.querySelectorAll('.cPicks [data-x]')];
+ const change=x=>{
+   const a=-Math.atan(x),b=Math.atan(1/x),m=1/Math.hypot(1,x),n=x*m; p.d.replaceChildren();
+   p.fn(w=>m*Math.sin(w+a),'cv2',0,2*Math.PI,360,p.d);p.fn(w=>n*Math.sin(w+b),'cv',0,2*Math.PI,360,p.d);
+   buttons.forEach(btn=>btn.setAttribute('aria-pressed',Math.abs(+btn.dataset.x-x)<1e-6?'true':'false'));
+   $('cgValue').innerHTML='<b>ωRC = '+x.toFixed(3)+'　·　f ≈ '+Math.round(x*1e4/(Math.PI*2))+' Hz</b><br><span>电容端　'+m.toFixed(3)+' V　'+(180*a/Math.PI).toFixed(1)+'°</span><br><strong>电阻端　'+n.toFixed(3)+' V　+'+(180*b/Math.PI).toFixed(1)+'°</strong>';
+ };
+ ui.oninput=()=>change(10**(+ui.value/100));
+ buttons.forEach(btn=>btn.onclick=()=>{const x=+btn.dataset.x;ui.value=Math.round(Math.log10(x)*100);change(x)});
+ change(1);
+});
+
+
+draw('cExam4',(s,t)=>{
+ s.opamp(154,125,{lab:'1'});s.opamp(465,145,{lab:'2'});
+ s.R(35,105,121,105,{val:'10 kΩ'});s.wire(121,105,138,105);s.gnd(35,105);
+ s.wire(64,145,138,145);s.term(64,145);t(50,166,'u_1','tval');
+ s.node(121,105);s.wire(121,105,121,44);s.R(121,44,274,44,{val:'20 kΩ'});s.wire(274,44,274,125,236,125);s.node(274,125);t(274,151,'A','tb');
+ s.R(274,125,420,125,{val:'10 kΩ'});s.wire(420,125,449,125);s.node(420,125);
+ s.wire(420,125,420,44);s.R(420,44,580,44,{val:'20 kΩ'});s.wire(580,44,580,145);s.node(580,145);s.wire(547,145,608,145);s.term(608,145);t(610,169,'u_o','tval');
+ s.R(290,202,420,202,{val:'10 kΩ'});s.term(290,202);t(266,206,'u_2','tval');
+ s.node(420,202);s.wire(420,202,420,165,449,165);s.R(420,202,420,264,{val:'20 kΩ'});s.gnd(420,264);
+});
+
+draw('cgReverse',(s,t)=>{
+ s.opamp(145,113);s.wire(129,93,41,93);s.term(41,93);t(41,77,'u_i','tval');
+ s.wire(129,133,118,133,118,178);s.R(39,178,118,178,{val:'20 kΩ',side:'b'});s.gnd(39,178);
+ s.node(118,178);s.R(118,178,252,178,{val:'20 kΩ',side:'b'});s.wire(252,178,252,113);s.wire(227,113,286,113);s.node(252,113);s.term(286,113);t(270,98,'u_o','tval');t(186,52,'±10 V','tval');
+ const p=new Plot('cgReverse',{x:375,y:32,w:187,h:95},[0,Math.PI*2],[-11,11]);p.axes({xl:'ωt',yl:'V',xt:[],yt:[5,-5]});
+ p.fn(x=>10*Math.sin(x),'cv2');[-5,5].forEach(v=>p.hline(v,'cvdash'));
+ const a=p.X(Math.PI/6),b=p.X(7*Math.PI/6);s.arrow(375,180,583,180,'','ink');s.arrow(375,216,375,143,'','ink');
+ [a,b].forEach((v,i)=>{s.line(v,p.Y(i?-5:5),v,214,'cvdash');t(v,234,i?'210°':'30°','ts')});
+ series(s,[[375,156],[a,156],[a,204],[b,204],[b,156],[562,156]],'cv');
+ t(352,161,'+10','ts');t(352,209,'−10','ts');t(602,184,'ωt','ts');
+});
+draw('cgPower',(s,t)=>{
+ t(70,25,'峰值','tb');t(226,25,'负载功率','tval');t(352,25,'两管合计','tblue');t(516,25,'电源功率','tb');
+ [5,24/Math.PI,10].forEach((u,k)=>{
+  const v=24*u/(Math.PI*8),l=u*u/16,y=66+k*60;
+  t(66,y+5,(k===1?'7.64':String(u))+' V','t');
+  [l,v-l].forEach((p,j)=>{
+   const x=121+(j?l*37:0);
+   mk('rect',{x,y:y-17,width:p*37,height:34,style:'fill:var(--'+(j?'blue':'accent')+');opacity:0.13'},s.g);
+   t(x+p*18.5,y+4,p.toFixed(2),j?'tblue':'tval');
+  });t(521,y+5,v.toFixed(2)+' W','tb');
+ });
+});
+draw('cCannot',(s,t)=>{
+ s.bjt(119,150,{lab:'T_1'});s.bjt(249,110,{lab:'T_2'});
+ s.wire(135,31,362,31);s.term(362,31);t(380,35,'+V_{CC}','tval','start');
+ s.R(135,31,135,109,{lab:'R_C',side:'l'});s.wire(135,109,135,116);s.node(135,110);s.wire(135,110,227,110);
+ s.wire(265,76,265,31);s.node(265,31);s.wire(135,184,135,252);s.R(265,144,265,252,{lab:'R_2',side:'l'});s.node(265,162);
+ s.R(265,162,345,162,{lab:'R'});s.C(345,162,426,162,{lab:'C'});s.wire(426,162,538,162,538,291,36,291,36,150,97,150);
+ s.node(426,162);s.R(426,162,426,252,{lab:'R'});s.C(495,162,495,252,{lab:'C',side:'l'});s.node(495,162);
+ s.node(75,150);s.R(75,150,75,252,{lab:'R_1',side:'l'});s.wire(75,252,495,252);
+ [135,265,426].forEach(x=>s.node(x,252));s.gnd(265,252);
+ t(76,135,'b_1','tval');t(189,97,'c_1','tval');t(280,149,'e_2','tval');t(518,147,'u_f','tb');t(237,159,'u_o','tb');
+ s.arrow(410,274,344,274,'','red');t(464,278,'返回方向','tred');
+});
+
+draw('cH616',(s,t)=>{
+ s.opamp(150,101);s.gnd(51,81);s.R(51,81,134,81,{val:'9.1 kΩ'});s.wire(134,121,113,121,113,183);
+ s.term(32,183);t(25,152,'u_i','tval');s.R(32,183,113,183,{val:'10 kΩ',side:'b'});
+ s.node(113,183);s.R(113,183,288,183,{val:'30 kΩ',side:'b'});
+ s.R(232,101,288,101,{val:'1 kΩ'});s.node(288,101);s.wire(288,101,288,183);s.node(288,183);
+ s.Z(288,183,288,211);s.Z(288,239,288,211);s.gnd(288,239);s.term(320,101);s.wire(288,101,320,101);t(320,128,'u_o','tval');
+ s.arrow(370,120,562,120,'','ink');s.arrow(466,212,466,23,'','ink');
+ t(497,27,'u_o / V','ts');t(551,144,'u_i / V','ts');
+ series(s,[[375,180],[502,180],[502,60],[550,60]],'cv');series(s,[[502,60],[430,60],[430,180]],'cv');
+ s.arrow(430,100,430,144,'','acc');s.arrow(502,142,502,97,'','acc');t(412,139,'−2','ts');t(519,138,'2','ts');t(447,48,'+6','ts');t(445,202,'−6','ts');
+});
 function follow(){
  const el=$(location.hash.slice(1));
  if(el&&el.matches('details[id^=hw7]')){el.open=true;setTimeout(()=>el.scrollIntoView({block:'start'}),55)}

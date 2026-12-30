@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/style.css?v=20261222g">
 <link rel="stylesheet" href="assets/study.css?v=20261221b">
-<link rel="stylesheet" href="assets/class.css?v=20261229f">
+<link rel="stylesheet" href="assets/class.css?v=20261230g">
 </head>
 <body>
 <div class="layout">
@@ -182,6 +182,7 @@ x(2U_a-U_i-U_p)+2(U_a-U_o)&=0,\\
 <p>所以正弦波振荡电路由四部分组成：放大电路、正反馈网络、选频网络、稳幅环节。按选频网络分类 <a class="src" data-s="18"></a>：RC 振荡电路（约 1 Hz～1 MHz）、LC 振荡电路（1 MHz 以上）、石英晶体振荡电路（频率最稳定）。</p>
 
 <h2 id="wien"><span class="n">9.2.1</span>RC 文氏桥振荡电路</h2>
+<div class="key"><a class="when chen" href="replay.html#c40">陈班 40</a> <a class="when chen" href="replay.html#c41">陈班 41</a> <a class="when chen" href="replay.html#c42">陈班 42</a>　按 12 月 29 日课堂提示先做文氏桥。陈老师第 41 节约 15:40～27:50 先从 \(F\) 的相位找频率，再在该频率代入幅值，最后由放大器增益求电阻。<a href="ch0.html#paper8">跳到对应练习</a></div>
 <p>放大电路是同相比例放大（\(\varphi_a=0\)），选频网络是 RC 串并联电路，兼作正反馈网络，接到同相端 <a class="src" data-s="20"></a>：</p>
 <div class="panel fig"><svg id="wienC" class="wide" viewBox="0 0 540 300" role="img" aria-label="文氏桥振荡电路"></svg></div>
 <h3>选频网络的频率特性 <a class="src" data-s="21"></a></h3>
@@ -220,7 +221,29 @@ x(2U_a-U_i-U_p)+2(U_a-U_o)&=0,\\
 <div class="rs">起振要求 \(R_f>2R_1=20\,\mathrm{k\Omega}\)，例如取 \(22\,\mathrm{k\Omega}\)（\(A_{uf}=3.2\)），并配稳幅环节使稳定时等效 \(R_f=20\,\mathrm{k\Omega}\)。</div>
 </div></div>
 
+<div class="ex lab" id="cannot"><div class="exh"><span class="tag">陈班课堂例</span>看到RC串并联就能判定振荡吗 <a class="when chen" href="replay.html#c41">陈班 41</a></div>
+<p>第 41 节约 30:12～34:25。图中两管已正确偏置，按中频小信号模型分析。反馈网络从第二管发射极返回第一管基极。判断图示接法能否利用这一网络产生预期的正弦振荡。</p>
+<div class="panel fig"><svg id="cCannot" data-lesson="cCannot" class="wide" viewBox="0 0 583 309" role="img" aria-label="共射后接射随再由RC串并联网络送回第一级"></svg><div class="cap">输入沿左边的 b₁ 进入，先到 c₁，再到 e₂。下面的两条并联支路都接地。只判断所画反馈路径，忽略晶体管高频附加相移。</div></div>
+<div class="reveal"><div class="rs"><b>判放大器相位。</b>若 \(u_{b1}\) 上升，第一管集电极电位下降。第二管是射极跟随器，发射极也下降。前向通路总共反相一次，放大器给出约 \(180^\circ\) 相移。</div>
+<div class="rs"><b>判网络相位。</b>等值 RC 串并联的 \(F=1/[3+j(x-1/x)]\)，\(x=\omega RC&gt;0\)。分母实部恒为正，反馈相位严格在 \(-90^\circ\) 与 \(+90^\circ\) 之间，给不出另一个 \(180^\circ\)。在 \(x=1\) 处只是零相移。</div>
+<div class="rs"><b>写结论。</b>这样接不能满足环路相位条件。就算把放大倍数调得很大也不能补相位。可以改成同相放大器配 RC 桥，或把反相放大器与能给出 \(180^\circ\) 的移相网络配合。改后仍要另验起振幅度条件。</div>
+</div></div>
+<details class="again"><summary>再算一次　第 41 节 16:40 左右举例，若 \(F=1/(3+3j)\)，相位是 +45° 吗？</summary><div>分母相位为 \(+45^\circ\)，取倒数后变成 \(-45^\circ\)。乘共轭化简为 \((1-j)/6\)，模为 \(1/(3\sqrt2)\)。只消掉虚部还要检查实部符号，负实数意味着反相。</div></details>
 <h2 id="phase"><span class="n">9.2.2</span>RC 移相式振荡电路</h2>
+<div class="key"><b>按电路认题</b>　<a class="when chen" href="replay.html#c42">陈班 42</a>　陈老师投影的 9.2.3 对应这里的 RC 移相式。此处的放大器反相，选频支路须再移相 \(180^\circ\)。<a href="ch9.html#wien">文氏桥</a> 的放大器同相，正反馈支路在选频点须提供 \(0^\circ\)。先看信号回到运放哪一端，再写频率式。</div>
+<h3>先用一节 RC 判断超前还是滞后</h3>
+<div class="panel fig"><svg id="cgPhase" data-lesson="cgPhase" class="wide" viewBox="0 0 598 224" role="img" aria-label="电压取在电容上与取在电阻上的单节移相网络"></svg><div class="cap">取样端都对下方公共端测量。两图都取 \(R=10\,\mathrm{k}\Omega\)、\(C=10\,\mathrm{nF}\)，下一级输入电阻视为无穷大。</div></div>
+<p>令 \(x=\omega RC&gt;0\)，从阻抗分压得到</p>
+\[\begin{aligned}H_C&=\frac{1}{1+jx}=\frac{1-jx}{1+x^2},&\varphi_C&=-\arctan x,\\ H_R&=\frac{jx}{1+jx}=\frac{x^2+jx}{1+x^2},&\varphi_R&=\arctan(1/x).\end{aligned}\]
+<p>看虚部的符号。取电容时负，输出滞后。取电阻时正，输出超前。有限正频率下每节移相的绝对值严格小于 \(90^\circ\)。两节独立的同类网络仍不足 \(180^\circ\)，三节才有机会。还要检查衰减后能否维持振荡。</p>
+<div class="panel cLab"><h3>移动频率，观察两路输出</h3><label for="cgX">频率相对转折频率的倍数</label><input id="cgX" type="range" min="-100" max="100" step="1" value="0"><div class="cPicks"><button type="button" data-x="0.5773502691896258">电阻端超前 60°</button><button type="button" data-x="1">转折频率</button><button type="button" data-x="1.7320508075688772">电容端滞后 60°</button></div><div id="cgValue" aria-live="polite"></div><svg id="cgSin" data-lesson="cgSin" class="wide" role="img" viewBox="0 0 578 223" aria-label="相同输入下两种移相电路的输出正弦"></svg><div class="cap">灰色虚线为单位幅度输入，蓝线取电容，青线取电阻。三条线共用同一个周期。看每条曲线从负值过零向上走的时刻，越早过零越超前。</div></div>
+<div class="ex lab" id="cgSixty"><div class="exh"><span class="tag">辨析题</span>三节各移相60°，增益就一定取8吗</div>
+<p>设每节都是图 (b) 的高通接法，先假设相邻两节之间有理想电压跟随器隔离。三节相同，要给反相放大器补足 \(180^\circ\)，求振荡频率与稳态增益的大小。</p>
+<div class="reveal"><div class="rs"><b>求单节相角。</b>三节互不加载，传输函数相乘，相角相加。每节需 \(+60^\circ\)，故 \(1/x=\tan60^\circ=\sqrt3\)。\(f_0=1/(2\pi\sqrt3 RC)\approx919\,\mathrm{Hz}\)。</div>
+<div class="rs"><b>求衰减。</b>每节 \(|H_R|=x/\sqrt{1+x^2}=1/2\)，三节幅值为 \(1/8\)，相角为 \(180^\circ\)，总反馈系数为 \(-1/8\)。反相级稳态增益为 −8，起振时增益绝对值须稍大于 8。</div>
+<div class="rs"><b>回看实际接法。</b>若去掉隔离，后一节从前一节取电流，单节的开路分压关系就不能直接连乘。下图的三节直接连接，计算结果改为约 650 Hz，稳态增益为 −29。第 42 节约 09:20 的三个 60° 用于说明相位有可能凑足，完整参数还取决于接法。</div>
+</div></div>
+<h3>直接相连的三节移相网络</h3>
 <p>从右边的输出端沿上方三个电容向左读，依次经过 \(u_1、u_2、u_f\)。最后一只电阻接到反相输入端 N。N 点为虚地，所以这只电阻对移相网络相当于接地的 \(R\)。<a class="src" data-s="27"></a></p>
 <div class="panel fig"><svg id="phaseRC" class="wide readable" viewBox="0 0 482 323" role="img" aria-label="输出经三节电容串联电阻并联的移相网络送回反相输入端"></svg>
 <div class="cap">绿色箭头是读图顺序。反相放大器给出 \(U_o/U_f=-R_f/R\)。要让一周后的信号同相，三个 RC 节合起来也要反相。相邻两节相互加载，三个节点的电流要一起算。</div></div>
@@ -323,7 +346,7 @@ f_p-f_s&\approx f_s\frac{C}{2C_0}\\
 <p><b>并联晶体振荡器</b> <a class="src" data-s="42"></a>：把电容三点式中的电感换成晶体，振荡频率落在 \(f_s\sim f_p\) 之间，晶体起电感作用。晶体的等效电感很大而 \(C_s\) 又很小，等效 \(Q\) 极高，其他元件和杂散参数对频率的影响很小，所以频率稳定度很高。</p>
 
 <h2 id="compare"><span class="n">9.3</span>同样的 RC，怎样区分滤波和振荡</h2>
-<div class="key"><a class="when" href="replay.html#r38">回放 38</a>　老师在第 38 节谈到了本章大题。当前回放讲解到第 8 章为止。下面按本章课件自拟一道综合题，帮助练习两种判断方法。</div>
+<div class="key"><a class="when" href="replay.html#r38">王班 38</a>　王老师在第 38 节谈到了本章大题。陈班第 40～42 节具体讲到振荡。下面按课件自拟一道对照题，其中滤波用于帮助理解选频。</div>
 <div class="ex lab" id="nineMix"><div class="exh"><span class="tag">自拟</span>换一个电容值，再检验能否起振</div>
 <p>左侧是一阶低通后接单位增益缓冲器。右侧是文氏桥正反馈网络，接到同相放大器，负反馈支路 \(R_1=10\,\mathrm{k}\Omega\)、\(R_f=18\,\mathrm{k}\Omega\)。两图的 \(R=10\,\mathrm{k}\Omega\)，\(C=10\,\mathrm{nF}\)。求左图截止频率、右图选频频率，判断右侧能否自行起振。</p>
 <div class="panel fig"><svg id="nineRC" data-lesson="nineRC" class="wide" viewBox="0 0 636 241" role="img" aria-label="一阶低通和文氏桥的两个选频网络"></svg><div class="cap">左边从外部送入信号，缓冲器不加载 RC。右边把输出送回正端，图中仅画选频支路，反相端分压接法见例 9.4。</div></div>
@@ -358,12 +381,12 @@ f_p-f_s&\approx f_s\frac{C}{2C_0}\\
 
 <script src="assets/katex/katex.min.js"></script>
 <script src="assets/katex/auto-render.min.js"></script>
-<script src="assets/common.js?v=20261229f"></script>
+<script src="assets/common.js?v=20261230g"></script>
 <script src="assets/ch9.js?v=20261222g"></script>
 <script>initPage(9);</script>
-<script src="assets/figures.js?v=20261229f" data-chapter="9"></script>
-<script src="assets/lessons.js?v=20261229f"></script>
+<script src="assets/figures.js?v=20261230g" data-chapter="9"></script>
+<script src="assets/lessons.js?v=20261230g"></script>
 <script src="assets/study.js?v=20261214c"></script>
-<script src="assets/class.js?v=20261229f"></script>
+<script src="assets/class.js?v=20261230g"></script>
 </body>
 </html>

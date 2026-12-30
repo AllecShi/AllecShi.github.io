@@ -67,3 +67,24 @@
  .lab[id^=paper]{scroll-margin-top:145px}
 }
 @media print{.paperTools,.exh select,#training,.paperJump{display:none}}
+
+/* 两班课次筛选与课堂例题 */
+.crossIntro{border-left:4px solid var(--accent);padding:16px 18px;margin:18px 0 20px;background:var(--accent-soft);border-radius:0 11px 11px 0}
+.crossIntro .eyebrow{margin:0 0 5px}.crossIntro p{margin:5px 0 12px;font-size:15px}
+.when.chen,.roll[data-who="c"] .stamp,.roll[data-who="c"] h3 span{color:var(--blue)}
+.when.chen{background:var(--n-tint)}
+.cLab input{width:100%;margin:10px 0;accent-color:var(--accent)}
+.cLab button{font:14px var(--f-body);padding:6px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;border-radius:6px}
+.cLab button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
+.cPicks{display:flex;gap:8px;flex-wrap:wrap}
+#cgValue{margin:14px 0;font-variant-numeric:tabular-nums;line-height:1.9}
+#cgValue span{color:var(--blue)}#cgValue strong{color:var(--accent)}
+#compare516,#cgSteps,#hw616,#twoClass,#talks,#cgSixty,#cgPhase,#extraDiff{scroll-margin-top:96px}
+#searchBands{display:flex;gap:6px;flex-wrap:wrap}
+#searchBands button{border-radius:6px;font:600 14px var(--f-body);padding:8px 12px;cursor:pointer;color:var(--ink2);border:1px solid var(--line);background:var(--surface)}
+#searchBands button[aria-pressed=true]{color:var(--surface);background:var(--accent);border-color:var(--accent)}
+.roll[data-who="c"]:has(:target){outline-color:var(--blue)}
+#lessonJump{margin:-2px 0 16px}
+#lessonJump a{display:inline-block;font-size:13px;padding-right:15px}
+#lessonFoot{position:sticky;bottom:0;display:flex;justify-content:flex-end;background:var(--bg);padding:9px;gap:20px;font-size:14px;border-top:1px solid var(--line);z-index:3}
+@media(max-width:640px){.examMap>div b{display:block}#searchBands button{font-size:13px;padding:7px 9px}.crossIntro{padding:10px 12px}}

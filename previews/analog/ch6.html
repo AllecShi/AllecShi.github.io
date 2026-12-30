@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/style.css?v=20261222g">
 <link rel="stylesheet" href="assets/study.css?v=20261221b">
-<link rel="stylesheet" href="assets/class.css?v=20261229f">
+<link rel="stylesheet" href="assets/class.css?v=20261230g">
 </head>
 <body>
 <div class="layout">
@@ -161,7 +161,7 @@ u_+&=\frac{R_{22}u_{I1}+R_{21}u_{I2}}{R_{21}+R_{22}}.
 <div class="formula">\[\begin{aligned}
 u_+&=\frac{R_3}{R_2+R_3}u_{I2},\\
 u_O&=\left(1+\frac{R_F}{R_1}\right)u_+-\frac{R_F}{R_1}u_{I1},\\
-R_1&=R_2,\ R_3=R_F\ \text{时},\\
+\frac{R_F}{R_1}&=\frac{R_3}{R_2}\ \text{时},\\
 u_O&=\frac{R_F}{R_1}(u_{I2}-u_{I1}).
 \end{aligned}\]</div>
 <details class="deriv" data-fig="sub" data-draw="dvSub" data-vb="0 0 560 260"><summary>推导过程：减法电路（叠加原理）</summary>
@@ -184,7 +184,7 @@ u_O&=-\frac{R_{F2}}{R_2}u_{O1}+\left(1+\frac{R_{F2}}{R_2}\right)u_{I2}\\
 &=-\frac{R_{F2}}{R_2}\left(1+\frac{R_{F1}}{R_1}\right)u_{I1}\\
 &\quad+\left(1+\frac{R_{F2}}{R_2}\right)u_{I2}.
 \end{aligned}\]</div>
-<div class="rs"><b>在原图上填数复核</b>　<a class="when" href="replay.html#r27">回放 27</a>　设 \(R_1=R_2=10\,\mathrm{k}\Omega\)，\(R_{F1}=5\,\mathrm{k}\Omega\)，\(R_{F2}=20\,\mathrm{k}\Omega\)，\(u_{I1}=2\,\mathrm V\)，\(u_{I2}=2.5\,\mathrm V\)，两级输出限幅均为 ±10 V。第一级得 \(u_{O1}=1.5\times2=3\,\mathrm V\)。第二级反相端电位为 2.5 V，左侧流入 \((3-2.5)/10=0.05\,\mathrm{mA}\)，只能从反馈支路流向输出。于是 \(u_O=2.5-0.05\times20=1.5\,\mathrm V\)。两级均在线性区，且 \(3(u_{I2}-u_{I1})=1.5\,\mathrm V\)。若两个输入同升 1 V，输出仍为 1.5 V。</div>
+<div class="rs"><b>在原图上填数复核</b>　<a class="when" href="replay.html#r27">王班 27</a>　设 \(R_1=R_2=10\,\mathrm{k}\Omega\)，\(R_{F1}=5\,\mathrm{k}\Omega\)，\(R_{F2}=20\,\mathrm{k}\Omega\)，\(u_{I1}=2\,\mathrm V\)，\(u_{I2}=2.5\,\mathrm V\)，两级输出限幅均为 ±10 V。第一级得 \(u_{O1}=1.5\times2=3\,\mathrm V\)。第二级反相端电位为 2.5 V，左侧流入 \((3-2.5)/10=0.05\,\mathrm{mA}\)，只能从反馈支路流向输出。于是 \(u_O=2.5-0.05\times20=1.5\,\mathrm V\)。两级均在线性区，且 \(3(u_{I2}-u_{I1})=1.5\,\mathrm V\)。若两个输入同升 1 V，输出仍为 1.5 V。</div>
 <div class="rs">两个输入都接同相端，所以<b>输入电阻极高</b>，又能实现两信号相减。</div>
 </div></div>
 
@@ -204,6 +204,23 @@ u_O&=\left(1+\frac{60}{30}\right)\frac{u_{I3}}{2}-\frac{60}{30}u_{O1}\\
 \end{aligned}\]</div>
 </div></div>
 
+<h3>电阻没成对相等，还能直接作差吗 <a class="when chen" href="replay.html#c26">陈班 26</a></h3>
+<p>先看上图的反相端。只让 \(u_{I1}\) 变化，\(u_+\) 不变，输出一定反相。若抄成两项都取正号，把 \(u_{I2}\) 置零就能发现。陈老师的例题还可把两组电阻不相等、比值相等的情形一并处理。</p>
+<div class="ex lab" id="checkSub"><div class="exh"><span class="tag">自拟变式</span>先列一般式，再判断是否能化成纯减法</div>
+<p>理想运放在线性区。取 \(R_1=10\,\mathrm{k}\Omega\)、\(R_F=30\,\mathrm{k}\Omega\)，\(R_2=20\,\mathrm{k}\Omega\)、\(R_3=60\,\mathrm{k}\Omega\)。\(u_{I1}=0.8\,\mathrm V\)，\(u_{I2}=1.2\,\mathrm V\)。求输出，再把 \(R_3\) 换成 40 kΩ 比较。</p>
+<div class="panel fig"><svg id="cSub" data-lesson="cSub" class="wide" viewBox="0 0 528 269" role="img" aria-label="不同阻值且阻值比匹配的差分运算电路"></svg><div class="cap">先框出上半部的 \(R_F/R_1\) 和下半部的 \(R_3/R_2\)。反相端流入运放的电流为零，接在它两侧的电阻都有电流。</div></div>
+<div class="reveal"><div class="rs"><b>不预先化简。</b>设 \(a=R_F/R_1\)、\(b=R_3/R_2\)。虚断得 \(u_+=bu_{I2}/(1+b)\)，虚短得 \(u_-=u_+\)。写 \((u_{I1}-u_-)/R_1=(u_--u_O)/R_F\)，所以 \(u_O=-a u_{I1}+(1+a)b u_{I2}/(1+b)\)。</div>
+<div class="rs"><b>什么时候能约掉。</b>要得到 \(a(u_{I2}-u_{I1})\)，两项系数的绝对值要相等。解 \((1+a)b=a(1+b)\) 得 \(a=b\)。这里两比值均为 3，故 \(u_O=3(1.2-0.8)=1.2\,\mathrm V\)。逐只阻值相同只是更特殊的选法。</div>
+<div class="rs"><b>换一只电阻。</b>换成 40 kΩ 后 \(b=2\)，\(u_+=0.8\,\mathrm V\)，与第一路输入相等。\(R_1\) 中无电流，\(R_F\) 也无电流，故 \(u_O=0.8\,\mathrm V\)。用一般式代入 \(-3\times0.8+4\times2/3\times1.2=0.8\)，吻合。</div>
+</div></div>
+<details class="again"><summary>再算一次　若两路都给 1 V，两个电路分别输出多少？</summary><div>匹配时共模抵消得 0 V。失配后 \(u_O=-3+8/3=-1/3\,\mathrm V\)。给相同输入是检查减法器符号与阻值比的快捷办法。</div></details>
+<div class="ex lab" id="cg55"><div class="exh"><span class="tag">陈班课堂例</span>两级级联，已知总增益反求电阻 <a class="when chen" href="replay.html#c25">陈班 25</a></div>
+<p>设 \(R_1=10\,\mathrm{k}\Omega\)，\(R_2=R_4=100\,\mathrm{k}\Omega\)，要求 \(u_o=-55u_i\)。两级理想运放在线性区工作，求 \(R_5\)。先判断 \(R_3\)、\(R_6\) 未给是否影响解题。</p>
+<div class="panel fig"><svg id="cgChain" data-lesson="cgChain" class="wide" viewBox="0 0 648 259" role="img" aria-label="先同相放大再反相放大的两级运算电路"></svg><div class="cap">第一级先标中间输出 \(u_{o1}\)。两级的正端各只有一条外接支路，所以理想运放下两只正端电阻的压降均为零。</div></div>
+<div class="reveal"><div class="rs"><b>第一级。</b>正端 \(u_{1+}=u_i\)，负端与它等电位。由 \(u_{o1}R_1/(R_1+R_2)=u_i\)，得 \(u_{o1}=11u_i\)。同相比例要保留加一项。</div>
+<div class="rs"><b>第二级。</b>正端通过 \(R_6\) 接地，反相端也近似为 0 V。\(u_{o1}/R_4=(0-u_o)/R_5\)，得 \(u_o=-(R_5/R_4)u_{o1}\)。</div>
+<div class="rs"><b>反推并验算。</b>\(-11R_5/100=-55\)，所以 \(R_5=500\,\mathrm{k}\Omega\)。试取 \(u_i=0.1\,\mathrm V\)，第一级得 1.1 V，流过 \(R_4\) 的电流为 11 μA，流过 \(R_5\) 后输出 −5.5 V。若任一级超出允许摆幅，应重算该级。</div>
+</div></div>
 <h2 id="intdiff"><span class="n">6.3.4</span>积分与微分</h2>
 <h3>积分运算 <a class="src" data-s="34"></a> <a class="src" data-s="35"></a></h3>
 <div class="panel fig"><svg id="intC" class="wide" viewBox="0 0 560 220" role="img" aria-label="积分电路"></svg></div>
@@ -249,16 +266,24 @@ u_O(t)&=u_O(t_0)-\frac{U_I}{R_1C_F}(t-t_0).
 <tr><td>同相比例</td><td>\(u_O=\left(1+\frac{R_F}{R_1}\right)u_I\)</td><td>\(r_i\) 高，增益 ≥ 1</td></tr>
 <tr><td>电压跟随器</td><td>\(u_O=u_I\)</td><td>缓冲隔离</td></tr>
 <tr><td>反相求和</td><td>\(u_O=-R_F\sum\frac{u_{Ik}}{R_{1k}}\)</td><td>各路互不影响</td></tr>
-<tr><td>减法</td><td>\(u_O=\frac{R_F}{R_1}(u_{I2}-u_{I1})\)</td><td>\(R_1=R_2, R_3=R_F\)</td></tr>
+<tr><td>减法</td><td>\(u_O=\frac{R_F}{R_1}(u_{I2}-u_{I1})\)</td><td>\(R_F/R_1=R_3/R_2\)</td></tr>
 <tr><td>积分</td><td>\(u_O=-\frac{1}{R_1C_F}\int u_I\,\mathrm dt\)</td><td>方波→三角波</td></tr>
 <tr><td>微分</td><td>\(u_O=-R_FC_1\frac{\mathrm du_I}{\mathrm dt}\)</td><td>抗干扰差</td></tr>
 </tbody></table></div>
 <div class="key"><b>线性区的计算顺序　</b>线性区运放电路全部用这三步：① 虚断 → 写出 \(u_+\)；② 虚短 → \(u_-=u_+\)；③ 对反相端列 KCL（流入 = 流出）→ 解出 \(u_O\)。这一步用的是理想运放模型。若试算值超出允许摆幅，改按饱和电平重新求两个输入端的电位，核对 \(u_+-u_-\) 的符号与输出是否一致。</div>
 
-<h3>遇到积分器，先问输出何时到顶 <a class="when" href="replay.html#r28">回放 28</a></h3>
+<h3>遇到积分器，先问输出何时到顶 <a class="when" href="replay.html#r28">王班 28</a></h3>
 <p>若沿用上图反相积分器，\(R_1=10\,\mathrm{k}\Omega\)、\(C_F=0.1\,\mu\mathrm F\)，输出初值 \(+2\,\mathrm V\)，从零时刻起接 \(+1\,\mathrm V\)，输出范围 ±10 V。时间常数 \(RC=1\,\mathrm{ms}\)，每毫秒输出下降 1 V。先画斜线，碰到 −10 V 后画平线。到达时间为 \([2-(-10)]/1=12\,\mathrm{ms}\)。这一段之后，线性积分公式失效。</p>
 <details class="again"><summary>再算一次　若把相同阻容换成反相微分接法，输入 2 ms 内从 0 匀速升到 3 V 又保持，输出怎样画？</summary><div>斜坡期间 \(u_o=-RC\,\mathrm d u_i/\mathrm dt=-1.5\,\mathrm V\)，保持时斜率为零，输出为 0。输入连续，理想模型在折点的输出是跳变。把输入改成下降斜坡，输出就变为正。</div></details>
 
+<div class="key"><a class="when chen" href="replay.html#c26">陈班 26</a> <a class="when chen" href="replay.html#c27">陈班 27</a> <a class="when chen" href="replay.html#c41">陈班 41</a>　积分、微分保留作拓展。按第 41 节 09:00～10:15 的考前提醒，先完成 <a href="ch0.html#paper4">两级比例与减法</a> 再练下题。</div><div class="ex lab" id="extraDiff"><div class="exh"><span class="tag">拓展</span>线性运放的加减、比例与微分</div>
+<p>两级理想运放均在线性区。第一级同相端接 1 V，\(u_2=2\,\mathrm V\)。\(u_1\) 在 0～2 ms 从 0 V 匀速升到 1 V，之前和之后保持不变。求第一级的表达式，画两级输出。第二级若把反馈电阻换成 20 kΩ，结果怎样改变？</p>
+<div class="panel fig"><svg id="examLin" data-lesson="examLin" class="wide" viewBox="0 0 644 267" role="img" aria-label="两输入求和放大后接反相微分器"></svg><div class="cap">左侧先确定求和节点 N 的电位。中间的 A 是第二级输入，电容在输入支路。</div></div>
+<div class="reveal"><div class="rs"><b>先写。</b>N 点 \(u_N=u_+=1\,\mathrm V\)。按流入为正，\((u_1-u_N)/10+(u_2-u_N)/20+(u_A-u_N)/20=0\)。正端有参考电压，不能直接把 N 写成地。</div>
+<div class="rs"><b>化成加权和。</b>同乘 20，移项得 \(u_A=4u_N-2u_1-u_2=2-2u_1\)。它先保持 2 V，接着以 −1 V/ms 下降，2 ms 后保持 0 V。若令 1 V 参考端接地，第一项消失，就得到反相加权求和。</div>
+<div class="rs"><b>看电容的位置。</b>\(i_C=C\,\mathrm du_A/\mathrm dt\) 流向第二级虚地点，\(u_o=-R_f i_C\)。\(R_fC=10\,\mathrm{k}\Omega\times0.1\,\mu\mathrm F=1\,\mathrm{ms}\)。斜坡期间输出 +1 V，两边的平段输出均为零，理想折点按左右极限画竖边。</div>
+<div class="rs"><b>改反馈电阻。</b>第二级时间常数变 2 ms，输出矩形脉冲改为 +2 V，宽度仍为 2 ms。只改第二级，前级波形保持不变。<a href="ch6.html#intdiff">对照积分与微分</a><div class="panel fig"><svg id="linAns" data-lesson="linAns" class="wide" viewBox="0 0 520 244" role="img" aria-label="求和级输出与微分级的矩形脉冲"></svg><div class="cap">同一时间轴。上图为中间电压，下图为原 10 kΩ 的最终输出。</div></div></div>
+</div></div>
 <h2 id="comp"><span class="n">6.4</span>非线性应用：电压比较器</h2>
 <p>比较器比较输入电压与参考电压的大小，输出跳变为高电平或低电平 <a class="src" data-s="42"></a>。运放工作在<b>开环或正反馈</b>状态，输出只有 \(\pm U_{om}\)。它是“模拟输入、数字输出”的接口电路，用于越限报警、波形变换、模数转换等。</p>
 <h3>单门限比较器 <a class="src" data-s="43"></a>–<a class="src" data-s="48"></a></h3>
@@ -351,7 +376,7 @@ U_{+L}&=-\frac{R_1}{R_2}U_{om}+\frac{R_1+R_2}{R_2}U_R
 <p>两个比较器（如 LM339 内部的两个）输出并联，参考电压 \(U_{REF1}\lt U_{REF2}\)：只有当 \(U_{REF1}\lt u_I\lt U_{REF2}\) 时输出高电平，否则输出低电平。用来判断输入是否落在一个“窗口”范围内，例如越限报警。</p>
 
 <h2 id="swap"><span class="n">6.4+</span>交换输入与参考端，重新找两个翻转点</h2>
-<div class="ex lab" id="hysReview"><div class="exh"><span class="tag">课堂变式</span>参考不接地的同相滞回比较器 <a class="when" href="replay.html#r29">回放 29</a> <a class="when" href="replay.html#r30">回放 30</a> <a class="when" href="replay.html#r31">回放 31</a></div>
+<div class="ex lab" id="hysReview"><div class="exh"><span class="tag">课堂变式</span>参考不接地的同相滞回比较器 <a class="when" href="replay.html#r29">王班 29</a> <a class="when" href="replay.html#r30">王班 30</a> <a class="when" href="replay.html#r31">王班 31</a></div>
 <p>反相端接 \(U_R=1\,\mathrm V\)，同相端分别经 \(R_1=10\,\mathrm{k}\Omega\) 和 \(R_2=20\,\mathrm{k}\Omega\) 接输入和输出。输出两电平为 \(\pm6\,\mathrm V\)。输入从 0 线性升到 6 V，再降到 −3 V，最后回到 0。每段的斜率绝对值是 1 V/ms。初始输出为 −6 V。试画波形。</p>
 <div class="panel fig"><svg id="swapFig" data-lesson="swapFig" class="wide" viewBox="0 0 640 270" role="img" aria-label="同相滞回比较器及两个翻转点"></svg><div class="cap">左图反馈回到正端。右上图的两个水平门限各只在一种状态下有效。右下图用同一时间轴画输出，虚线投到真正翻转的时刻。</div></div>
 <div class="reveal"><div class="rs"><b>先写两个节点。</b>虚断给出 \(u_-=1\,\mathrm V\)。同相端有两条支路，\((u_i-u_+)/10+(u_o-u_+)/20=0\)，故 \(u_+=(2u_i+u_o)/3\)。正常保持时 \(u_+\) 和 \(u_-\) 可以不相等，只有在翻转边界才令两者相等。</div>
@@ -362,6 +387,30 @@ U_{+L}&=-\frac{R_1}{R_2}U_{om}+\frac{R_1+R_2}{R_2}U_R
 <details class="again"><summary>再算一次　反馈端改由一对反向串联的稳压管限幅，已知稳压值 5.1 V、正向压降 0.7 V，两个翻转点变成多少？</summary><div>确认取样在限幅点，且串联限流电阻能使稳压管正常工作。平台为 \(\pm(5.1+0.7)=\pm5.8\,\mathrm V\)。代入 \(u_{iT}=(3-u_o)/2\)，得到 4.4 V 和 −1.4 V。若取样点在限幅之前，要用该点实际电平。<a href="ch1.html#zener">回看两只稳压管的极性</a></div></details>
 <div class="myth">画反馈箭头回到正端后，先在纸上写“旧状态”。把翻转后的电平提前代入，会让上、下门限互换。</div>
 
+<div class="ex lab" id="reverseTest"><div class="exh"><span class="tag">反相迟滞</span>正端由输出分压，输入接到负端 <a class="when chen" href="replay.html#c28">陈班 28</a> <a class="when chen" href="replay.html#c41">陈班 41</a></div>
+<p>第 28 节 13:18 的反相接法，正端到地、正端到输出的两只电阻都是 20 kΩ，取样点限制在 ±10 V，运放输入电流忽略。初始外部输出为 +10 V。已知 \(u_i=10\sin\omega t\,\mathrm V\)。画出一个周期的输出。</p>
+<div class="panel fig"><svg id="cgReverse" data-lesson="cgReverse" class="wide" viewBox="0 0 636 253" role="img" aria-label="反相迟滞比较器的门限和输出波形"></svg><div class="cap">上面一条波形画输入，下面一条画输出。注意信号进的是反相端。图中已经给出限幅后的电平，省略输出级和限流元件。</div></div>
+<div class="reveal"><div class="rs"><b>算正端。</b>同相端是等值分压的中点，所以 \(u_+=u_o/2\)。初始输出 +10 V 时门限为 +5 V。输入接负端，\(u_i\) 一旦从下向上越过 +5 V，输出就跳低。</div>
+<div class="rs"><b>换状态再算。</b>输出为 −10 V 时，新门限为 −5 V。输入从正峰下降，再经过 +5 V 时不翻转，要等下降越过 −5 V 才跳高。图上升越和降越的方向不能互换。</div>
+<div class="rs"><b>画出两个时刻。</b>第一次从 0 上升，\(\sin\theta=1/2\)，取 \(30^\circ\)。第二次在负半周下降，\(\sin\theta=-1/2\)，取 \(210^\circ\)。两者之间输出为 −10 V，其余部分为 +10 V。试代 \(90^\circ\) 和 \(270^\circ\)，输出应该一低一高。</div>
+</div></div>
+<details class="again"><summary>再算一次　若去掉从输出回正端的反馈线，正端只经电阻接地，会在哪里切换？</summary><div>正端恒为零，成为反相单门限比较器。输入为正时输出低，输入为负时输出高，正弦每次穿过零点时翻转。<a href="ch0.html#paper5">对照同相输入版本</a></div></details>
+<div class="ex lab" id="sampleZ"><div class="exh"><span class="tag">课堂变式</span>迟滞比较器的反馈线从哪里接回来 <a class="when chen" href="replay.html#c28">陈班 28</a></div>
+<p>第 28 节图中有两个输出点。取运放本身的饱和电平 \(u'_o=\pm12\,\mathrm V\)，经限流电阻 \(R_4=1\,\mathrm{k}\Omega\) 后，外部双向限幅器把 \(u_o\) 限在 ±6 V。\(R_2=10\,\mathrm{k}\Omega\)，\(R_3=20\,\mathrm{k}\Omega\)，反相端接地，输出外端不另带负载。先令输入 −5 V，再缓慢升至 5 V、降回 −5 V。求两个翻转点和输出电平。</p>
+<div class="panel fig"><svg id="cPick" data-lesson="cPick" class="wide" viewBox="0 0 566 312" role="img" aria-label="反馈取自双向限幅器之后的同相迟滞比较器"></svg><div class="cap">A 是运放直接输出，B 是负载端。图中的双向限幅器已经给定整个支路的电平。沿反馈电阻 \(R_3\) 往右追线，找到它实际连接的输出点。</div></div>
+<div class="reveal"><div class="rs"><b>写加号端。</b>反相端不取电流，\(u_-=0\)。正端接输入和 B，写 \((u_i-u_+)/10+(u_B-u_+)/20=0\)。故 \(u_+=(2u_i+u_B)/3\)。正反馈比较器只有在翻转边界才令 \(u_+=u_-\)。</div>
+<div class="rs"><b>上升过程。</b>起点 \(u_i=-5\,\mathrm V\)，即使 B 原为高电平也有 \(u_+&lt;0\)，所以起始必为低。用旧电平 \(u_B=-6\,\mathrm V\) 解 \(2u_i-6=0\)，得上门限 +3 V。穿过它，A 跳到 +12 V，B 跳到 +6 V。</div>
+<div class="rs"><b>下降过程。</b>用 \(u_B=+6\,\mathrm V\) 得下门限 −3 V。两门限之间保持前态。例如同是 0 V，沿上升方向到达时 B 是 −6 V，沿下降方向到达时 B 是 +6 V。迟滞宽度为 6 V。</div>
+<div class="rs"><b>检查限幅支路。</b>在下降翻转前，\(u_+\approx0\)。\(R_4\) 供给 \((12-6)/1=6\,\mathrm{mA}\)，反馈电阻分走 \(6/20=0.3\,\mathrm{mA}\)，还剩 5.7 mA 流入限幅器。若器件手册另给最小、最大工作电流，仍需逐端点检查。</div>
+</div></div>
+<details class="again"><summary>再算一次　若仅把反馈电阻右端从 B 移到 A，翻转点和这个输入的输出怎样变？</summary><div>把式中的 \(u_B\) 换成 \(u_A=\pm12\,\mathrm V\)，门限变为 ±6 V。输入只在 ±5 V 间走动，始终没有越过任何门限，B 保持原电平。这时起点 −5 V 已不足以唯一确定初态，题目还要给初态或分别讨论。</div></details>
+<div class="ex lab" id="hw616"><div class="exh"><span class="tag">作业6.16</span>限幅后的同相迟滞 <a class="when chen" href="replay.html#c39">陈班 39</a></div>
+<p>沿用上图，令 \(R_2=10\,\mathrm{k}\Omega\)、反馈电阻 \(R_3=30\,\mathrm{k}\Omega\)，输出限幅为 ±6 V，反相端经 9.1 kΩ 接地。已知双向稳压器的总限幅值，按题设忽略额外正向压降。求两个门限，画传输曲线。</p>
+<div class="panel fig"><svg id="cH616" data-lesson="cH616" class="wide" viewBox="0 0 580 253" role="img" aria-label="习题6.16的电路和带方向的传输曲线"></svg><div class="cap">按上一题的功能标注输入电阻、反馈电阻。横轴是输入电压。箭头朝上的线段对应输入从低向高越过上门限。</div></div>
+<div class="reveal"><div class="rs"><b>设临界点。</b>反相端不取电流，故反相端为零。令正端也刚好为零，\((u_i-0)/10+(u_o-0)/30=0\)，得到 \(u_{iT}=-u_o/3\)。</div>
+<div class="rs"><b>画上行和下行。</b>旧输出为 −6 V 时，输入从小到大到达 +2 V 后跳高。旧输出为 +6 V 时，输入从大到小到达 −2 V 后跳低。输出平台是 ±6 V，迟滞宽度 \(2-(-2)=4\,\mathrm V\)。</div>
+<div class="rs"><b>反向检查。</b>输入为 0 V 时，两种输出各自都能维持。只给一个区间内的输入数值，未必能唯一回答输出，必须知道从哪一侧来。<a href="ch6.html#reverseTest">对照反相接法</a></div>
+</div></div>
 <h2 id="sum"><span class="n">小结</span>本章小结与自测</h2>
 <div class="tbl"><table><tbody>
 <tr><td><b>判断工作区</b></td><td>负反馈稳定且未饱和 → 线性（虚短 + 虚断）；开环 / 正反馈 → 非线性（只有虚断）</td></tr>
@@ -387,7 +436,7 @@ U_{+L}&=-\frac{R_1}{R_2}U_{om}+\frac{R_1+R_2}{R_2}U_R
 
 <script src="assets/katex/katex.min.js"></script>
 <script src="assets/katex/auto-render.min.js"></script>
-<script src="assets/common.js?v=20261229f"></script>
+<script src="assets/common.js?v=20261230g"></script>
 <script>
 (function(){
 /* ---------- block diagram ---------- */
@@ -716,9 +765,9 @@ NUMFIG.dvNHys = function(ID){
 initPage(6);
 })();
 </script>
-<script src="assets/figures.js?v=20261229f" data-chapter="6"></script>
-<script src="assets/lessons.js?v=20261229f"></script>
+<script src="assets/figures.js?v=20261230g" data-chapter="6"></script>
+<script src="assets/lessons.js?v=20261230g"></script>
 <script src="assets/study.js?v=20261214c"></script>
-<script src="assets/class.js?v=20261229f"></script>
+<script src="assets/class.js?v=20261230g"></script>
 </body>
 </html>
