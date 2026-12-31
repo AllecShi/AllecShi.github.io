@@ -1,3 +1,4 @@
+import { createMontage } from './montage.js';
 import { createLift, LIFT_TIME } from './lift.js';
 import { createPassage } from './passage.js';
 import { shipyard } from './station.js';
@@ -753,10 +754,11 @@ function start() {
   const clean = document.getElementById('clean');
   const skip = document.getElementById('skip');
   const launch=document.getElementById('launch');
-  let lift, liftT=-1, throughLift=false;
+  const reelBtn=document.getElementById('reel');
+  let lift, liftT=-1, throughLift=false, montage, inReel=false;
   function finishLift(){
     liftT=-1;
-    sound.endLift();
+    if(!inReel)sound.endLift();
     camera.add(passage.group);
     if (composer) {
       composer.passes[0].scene=scene;
@@ -766,9 +768,17 @@ function start() {
   }
   function endPreview(){
     if(liftT>=0) finishLift();
+    const restoreFocus=inReel;
+    if(inReel){
+      inReel=false;
+      montage.reset();
+      document.body.classList.remove('in-reel');
+      sound.endReel();
+    }
     preview=false;
     clean.querySelector('span').textContent='沉浸模式';
     document.body.classList.remove('crossing');
+    if(restoreFocus)reelBtn.focus({preventScroll:true});
     composeShot();
   }
   function cinema(on) {
@@ -808,14 +818,15 @@ function start() {
     document.querySelector('#sound').hidden=true;
     clean.hidden=true;
   } else {
-    launch.addEventListener('click',()=>{
-      if (!ready || segKind==='map') return;
+    function startFilm(edit){
+      if(!ready || segKind==='map' || preview)return;
       lift ??= createLift(PHONE,renderer);
-      sound.preview();
-      resumeFlight();
+      if(edit)montage ??= createMontage(lift,passage);
+      inReel=edit;
       preview=true;
       clean.querySelector('span').textContent='返回首页';
       document.body.classList.add('crossing');
+      document.body.classList.toggle('in-reel',edit);
       composeShot();
       liftT=0;
       lift.camera.add(passage.group);
@@ -823,10 +834,14 @@ function start() {
         composer.passes[0].scene=lift.scene;
         composer.passes[0].camera=lift.camera;
       }
+      if(edit)sound.startReel(endPreview);
+      else sound.preview();
+      resumeFlight();
       frame(0);
-      // Loading the port and compiling its shaders happens before takeoff.
       timer.reset();
-    });
+    }
+    launch.addEventListener('click',()=>startFilm(false));
+    reelBtn.addEventListener('click',()=>startFilm(true));
     skip.hidden=false;
     skip.addEventListener('click',()=>{
       if (segKind==='map') return;
@@ -1066,7 +1081,7 @@ function start() {
     focus(id) { const i = SITES.findIndex(x => x.id === id); if (i >= 0) jump(i); },
     jump, camera, goto: gotoLabel,
     advance(sec) { for (let k = 0; k < sec * 60; k++) frame(1 / 60, true); frame(0); },
-    info() { if(liftT>=0) return {seg:'lift',lab:'LIFT',time:liftT}; const tr = legs[0].space, q = trackAt(tr, s); return { seg: segKind, lab: segKind === 'warp' ? 'WARP' : segKind==='map'?'MAP':tr.LAB[q.lo], course: legs[0].course, planet: legs[0].pt.name, entry: legs[0].entry, s: Math.round(s), len: Math.round(tr.len), k: +lastK.toFixed(3) }; },
+    info() { if(inReel) return {seg:'reel',lab:'REEL',time:liftT}; if(liftT>=0) return {seg:'lift',lab:'LIFT',time:liftT}; const tr = legs[0].space, q = trackAt(tr, s); return { seg: segKind, lab: segKind === 'warp' ? 'WARP' : segKind==='map'?'MAP':tr.LAB[q.lo], course: legs[0].course, planet: legs[0].pt.name, entry: legs[0].entry, s: Math.round(s), len: Math.round(tr.len), k: +lastK.toFixed(3) }; },
     tick(dt) { frame(dt, true); },
     pause() { if (!paused && pauseBtn) pauseBtn.click(); }, play() { if (paused && pauseBtn) pauseBtn.click(); }
   };
@@ -1076,6 +1091,20 @@ function start() {
   const LOOK_COS = Math.cos(50 * Math.PI / 180);
   let t=0, firstFrame=true, ro=0, lastChip='', lastActive=-1, wTwist=1;
   function frame(dt, noRender) {
+    if(inReel){
+      if(noRender)return;
+      liftT=sound.reelTime();
+      const cut=montage.update(liftT,Wd/Hd,warpU.uSize.value.y);
+      hero.style.setProperty('--fade',cut.fade);
+      hero.style.setProperty('--elapsed',Math.min(1,liftT/32));
+      if(post){
+        post.uniforms.uSpeed.value=cut.blur;
+        post.uniforms.uT.value=liftT;
+      }
+      if(composer)composer.render();
+      else renderer.render(lift.scene,lift.camera);
+      return;
+    }
     t += dt; uTime.value = t;
     if(liftT>=0){
       liftT+=dt;
@@ -1353,7 +1382,7 @@ function start() {
     scene.remove(warmGrp);
     resize(hero.clientWidth,hero.clientHeight);
     ready=true;
-    launch.hidden=REDUCE;
+    launch.hidden=reelBtn.hidden=REDUCE;
     frame(0);
     if (visible && !document.hidden) play();
   };

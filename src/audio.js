@@ -3,7 +3,18 @@
 export function makeAudio(resumeFlight) {
   const toggle = document.getElementById('sound');
   const mix=document.getElementById('mix');
-  mix.addEventListener('click',()=>toggle.click());
+  // The montage has its own clock. Muting must leave playback running.
+  let reel=null, failed;
+  const status=document.getElementById('reelStatus');
+  function showMix(on){
+    mix.setAttribute('aria-pressed',String(on));
+    mix.textContent=on?'关闭声音':'开启声音';
+  }
+  mix.addEventListener('click',()=>{
+    if(!reel)return toggle.click();
+    reel.muted=!reel.muted;
+    showMix(!reel.muted);
+  });
   const tracks = new Map();
   let enabled = false, moving = false, context;
   let lastStage = '', lastLeg = -1, pass = -1, rising = false;
@@ -45,13 +56,18 @@ export function makeAudio(resumeFlight) {
     });
   }
   function sync() {
+    if(reel){
+      if(moving) reel.play().catch(failed);
+      else reel.pause();
+      return;
+    }
     for (const track of tracks.values()) {
       if (enabled && moving && track.live) start(track);
       else track.clip.pause();
     }
     toggle.setAttribute('aria-pressed',String(enabled));
-    mix.setAttribute('aria-pressed',String(enabled));
-    toggle.querySelector('span').textContent = mix.textContent = enabled ? '关闭声音' : '开启声音';
+    showMix(enabled);
+    toggle.querySelector('span').textContent = enabled ? '关闭声音' : '开启声音';
   }
   function stopCue(key) {
     const track=tracks.get(key);
@@ -83,7 +99,32 @@ export function makeAudio(resumeFlight) {
   });
 
   return {
+    startReel(finish) {
+      for(const track of tracks.values()) track.clip.pause();
+      const clip=reel=new Audio('assets/audio/overdrive.mp3?v=1');
+      failed=err=>{
+        if(reel!==clip || err?.name==='AbortError')return;
+        finish();
+        status.textContent='混剪音轨加载失败，请重试';
+      };
+      clip.onended=finish;
+      clip.onerror=failed;
+      clip.onwaiting=()=>{status.textContent='正在缓冲混剪…';};
+      clip.onplaying=()=>{status.textContent='';};
+      status.textContent='正在加载混剪…';
+      showMix(true);
+      sync();
+    },
+    endReel() {
+      reel.onended=reel.onerror=reel.onwaiting=reel.onplaying=null;
+      reel.pause();
+      reel=failed=null;
+      status.textContent='';
+      sync();
+    },
+    reelTime() { return reel.currentTime; },
     preview() {
+      status.textContent='';
       if (!tracks.size) toggle.click();
       for (const track of tracks.values()) {
         if (!track.clip.loop) { track.clip.pause(); track.live=false; }

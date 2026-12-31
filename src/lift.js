@@ -389,7 +389,7 @@ function squall(parent,u,rnd,mobile){
 function screen(scene,u,frag,order){
   const mesh=new Mesh(new PlaneGeometry(2,2),new ShaderMaterial({
     uniforms:u,depthTest:false,depthWrite:false,transparent:order>0,
-    vertexShader:`varying vec2 coord;void main(){coord=position.xy;gl_Position=vec4(position.xy,.9999,1.);}`,
+    vertexShader:`uniform float zoom;varying vec2 coord;void main(){coord=position.xy/zoom;gl_Position=vec4(position.xy,.9999,1.);}`,
     fragmentShader:frag
   }));
   mesh.renderOrder=order;
@@ -404,11 +404,11 @@ export function createLift(mobile,renderer){
   scene.add(camera,port,station);
   let seed=37615;
   const rnd=()=>(seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296;
-  const u={uField:{value:field},uTime:{value:0},pixels:{value:720},aspect:{value:1}};
+  const u={zoom:{value:1},uField:{value:field},uTime:{value:0},pixels:{value:720},aspect:{value:1}};
   iceport(port,u,rnd,mobile);
   mountains(port,u,mobile,rnd);
   squall(port,u,rnd,mobile);
-  screen(scene,u,orbitalSky,-10);
+  const sky=screen(scene,u,orbitalSky,-10);
   // Finite cloud bank between the local and orbital frames. The camera
   // crosses the opaque core before changing the origin and length unit.
   const veil=screen(scene,u,`${haze}
@@ -468,5 +468,5 @@ export function createLift(mobile,renderer){
     return .13*(1-smooth(7,10,t))+.32*smooth(9,13,t)*(1-smooth(13,16,t))
       +.21*Math.exp(-Math.abs(27.65-t)*2.2)+.75*smooth(30,32,t);
   }
-  return {camera,scene,update};
+  return {camera,scene,update,station,sky};
 }

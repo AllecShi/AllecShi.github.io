@@ -57,7 +57,7 @@ const flight = `
 const nebulaFS=`
   uniform highp sampler3D density;
   uniform sampler2D uField;
-  uniform float phase,uFull;
+  uniform float phase,uFull,uZoom;
   ${flight}
   ${gravity}
   ${planetLight}
@@ -110,7 +110,7 @@ const nebulaFS=`
     return (tint*(plume+glow*.72+core*.72+threads*heat*.57)+vec3(.8,.92,1.)*core*core*.64)*heat*(.13+1.57*grain);
   }
   void main(){
-    vec2 p=(gl_FragCoord.xy-uCenter*uSize)/uSize.y-uAim*.48;
+    vec2 p=(gl_FragCoord.xy-uCenter*uSize)/(uSize.y*uZoom)-uAim*.48;
     float t=phase;
     float bank=.31*sin(t*7.9)-.26+.79*smoothstep(.25,.72,t);
     vec2 uv=spinRay(p,bank);
@@ -243,7 +243,7 @@ const trailFS = `
 export function createPassage(camera,mobile,uTime) {
   const group=new Group();
   const uniforms={
-    uTime,uField:{value:field},density:{value:clouds()},phase:{value:0},uFull:{value:1},uCenter:{value:new Vector2(.5,.5)},
+    uTime,uField:{value:field},density:{value:clouds()},phase:{value:0},uFull:{value:1},uZoom:{value:1},uCenter:{value:new Vector2(.5,.5)},
     uSize:{value:new Vector2(1,1)},uAim:{value:new Vector2()},
     uZ:{value:0},uK:{value:0},uRush:{value:0},uExit:{value:0},
     uBend:{value:0},uBank:{value:0},uFlash:{value:0},uHeat:{value:0}
