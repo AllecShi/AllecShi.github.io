@@ -1,5 +1,4 @@
 import { createMontage } from './montage.js';
-import { createLift, LIFT_TIME } from './lift.js';
 import { createPassage } from './passage.js';
 import { shipyard } from './station.js';
 import { makeAudio } from './audio.js';
@@ -753,25 +752,17 @@ function start() {
   // ================= HUD =================
   const clean = document.getElementById('clean');
   const skip = document.getElementById('skip');
-  const launch=document.getElementById('launch');
   const reelBtn=document.getElementById('reel');
-  let lift, liftT=-1, throughLift=false, montage, inReel=false;
-  function finishLift(){
-    liftT=-1;
-    if(!inReel)sound.endLift();
-    camera.add(passage.group);
-    if (composer) {
-      composer.passes[0].scene=scene;
-      composer.passes[0].camera=camera;
-    }
-    lookYaw=lookPitch=0;
-  }
+  let montage, inReel=false, reelT=0;
   function endPreview(){
-    if(liftT>=0) finishLift();
     const restoreFocus=inReel;
     if(inReel){
       inReel=false;
-      montage.reset();
+      camera.add(passage.group);
+      if(composer){
+        composer.passes[0].scene=scene;
+        composer.passes[0].camera=camera;
+      }
       document.body.classList.remove('in-reel');
       sound.endReel();
     }
@@ -818,30 +809,34 @@ function start() {
     document.querySelector('#sound').hidden=true;
     clean.hidden=true;
   } else {
-    function startFilm(edit){
+    reelBtn.addEventListener('click',()=>{
       if(!ready || segKind==='map' || preview)return;
-      lift ??= createLift(PHONE,renderer);
-      if(edit)montage ??= createMontage(lift,passage);
-      inReel=edit;
-      preview=true;
-      clean.querySelector('span').textContent='返回首页';
-      document.body.classList.add('crossing');
-      document.body.classList.toggle('in-reel',edit);
-      composeShot();
-      liftT=0;
-      lift.camera.add(passage.group);
-      if(composer){
-        composer.passes[0].scene=lift.scene;
-        composer.passes[0].camera=lift.camera;
+      if(!montage){
+        montage=createMontage(PHONE,renderer,passage);
+        // Prepare every shot with the output format it will actually use.
+        const target=renderer.getRenderTarget();
+        try{
+          if(composer)renderer.setRenderTarget(composer.renderTarget1);
+          renderer.compile(montage.scene,montage.camera);
+        }finally{
+          renderer.setRenderTarget(target);
+        }
       }
-      if(edit)sound.startReel(endPreview);
-      else sound.preview();
+      inReel=preview=true;
+      clean.querySelector('span').textContent='返回首页';
+      document.body.classList.add('crossing','in-reel');
+      composeShot();
+      reelT=0;
+      montage.camera.add(passage.group);
+      if(composer){
+        composer.passes[0].scene=montage.scene;
+        composer.passes[0].camera=montage.camera;
+      }
+      sound.startReel(endPreview);
       resumeFlight();
       frame(0);
       timer.reset();
-    }
-    launch.addEventListener('click',()=>startFilm(false));
-    reelBtn.addEventListener('click',()=>startFilm(true));
+    });
     skip.hidden=false;
     skip.addEventListener('click',()=>{
       if (segKind==='map') return;
@@ -892,7 +887,6 @@ function start() {
     segKind = 'warp'; warpT = 0; forceT = -1; ensureNext();
   }
   function exitWarp() {
-    throughLift=false;
     disposeGroup(legs[0].grp); legs.shift();
     segKind = 'space'; s = 0; legT = 0; snap = true; keepFov = true; pendingNext = true;
     if (warpTo === legs[0].course) warpTo = -1;
@@ -900,7 +894,7 @@ function start() {
   }
   // a station button: re-plan the next system for that course and jump to hyperspace right away
   function jump(i) {
-    if (liftT>=0) endPreview();
+    if (inReel) endPreview();
     if (!SITES[i]) return;
     resumeFlight();
     warpTo = i;
@@ -1081,7 +1075,7 @@ function start() {
     focus(id) { const i = SITES.findIndex(x => x.id === id); if (i >= 0) jump(i); },
     jump, camera, goto: gotoLabel,
     advance(sec) { for (let k = 0; k < sec * 60; k++) frame(1 / 60, true); frame(0); },
-    info() { if(inReel) return {seg:'reel',lab:'REEL',time:liftT}; if(liftT>=0) return {seg:'lift',lab:'LIFT',time:liftT}; const tr = legs[0].space, q = trackAt(tr, s); return { seg: segKind, lab: segKind === 'warp' ? 'WARP' : segKind==='map'?'MAP':tr.LAB[q.lo], course: legs[0].course, planet: legs[0].pt.name, entry: legs[0].entry, s: Math.round(s), len: Math.round(tr.len), k: +lastK.toFixed(3) }; },
+    info() { if(inReel) return {seg:'reel',lab:'REEL',time:reelT}; const tr = legs[0].space, q = trackAt(tr, s); return { seg: segKind, lab: segKind === 'warp' ? 'WARP' : segKind==='map'?'MAP':tr.LAB[q.lo], course: legs[0].course, planet: legs[0].pt.name, entry: legs[0].entry, s: Math.round(s), len: Math.round(tr.len), k: +lastK.toFixed(3) }; },
     tick(dt) { frame(dt, true); },
     pause() { if (!paused && pauseBtn) pauseBtn.click(); }, play() { if (paused && pauseBtn) pauseBtn.click(); }
   };
@@ -1093,44 +1087,19 @@ function start() {
   function frame(dt, noRender) {
     if(inReel){
       if(noRender)return;
-      liftT=sound.reelTime();
-      const cut=montage.update(liftT,Wd/Hd,warpU.uSize.value.y);
+      reelT=sound.reelTime(reelT,dt);
+      const cut=montage.update(reelT,Wd/Hd,warpU.uSize.value.y);
       hero.style.setProperty('--fade',cut.fade);
-      hero.style.setProperty('--elapsed',Math.min(1,liftT/32));
+      hero.style.setProperty('--elapsed',Math.min(1,reelT/32));
       if(post){
         post.uniforms.uSpeed.value=cut.blur;
-        post.uniforms.uT.value=liftT;
+        post.uniforms.uT.value=reelT;
       }
       if(composer)composer.render();
-      else renderer.render(lift.scene,lift.camera);
+      else renderer.render(montage.scene,montage.camera);
       return;
     }
     t += dt; uTime.value = t;
-    if(liftT>=0){
-      liftT+=dt;
-      if(liftT<LIFT_TIME){
-        const rush=smoothstep01(liftT,29.6,LIFT_TIME);
-        const k=smoothstep01(liftT,31,LIFT_TIME);
-        passage.update(dt,{k,rush,phase:0,exiting:false,twist:1,
-          flash:.85*smoothstep01(k,.69,1),aimX:0,aimY:0});
-        if(noRender) return;
-        const blur=lift.update(liftT,Wd/Hd,warpU.uSize.value.y);
-        if(post){
-          post.uniforms.uSpeed.value=blur;
-          post.uniforms.uT.value=t;
-        }
-        if(composer) composer.render();
-        else renderer.render(lift.scene,lift.camera);
-        sound.lift(liftT);
-        return;
-      }
-      finishLift();
-      forceT=-1;
-      mapAfterWarp=false;
-      throughLift=true;
-      wTwist=1;
-      enterWarp();
-    }
     if (segKind === 'warp') { warpT += dt; if (warpT >= duration && legs[1]) exitWarp(); }
     if (segKind === 'map') {
       mapT += dt; mapIdle += dt; if (mapLeave >= 0) mapLeave += dt;
@@ -1259,7 +1228,7 @@ function start() {
       aimX:lookYaw*.18+Math.sin(31*t)*.007*flash,
       aimY:-lookPitch*.22+Math.sin(22*t)*.009*flash});
     // through a black hole: darkness first, then hyperspace fades in
-    blackU.value = inWarp && !manual && !throughLift && leg.entry === 'HOLE' ? clamp01(1 - warpT / .46) : 0; blackQuad.visible = blackU.value > 0.01;
+    blackU.value = inWarp && !manual && leg.entry === 'HOLE' ? clamp01(1 - warpT / .46) : 0; blackQuad.visible = blackU.value > 0.01;
     // lens flare: only while the sun is in view and not hidden behind the planet
     let fl = 0;
     if (k < 0.99 && !inMap && fwd.dot(leg.sun) > 0.1) {
@@ -1336,8 +1305,9 @@ function start() {
   function loop(now) {
     raf = requestAnimationFrame(loop);
     timer.update(now);
-    const dt = MathUtils.clamp(timer.getDelta(), 0, liftT>=0 ? .18 : .05); // the first delta after timer.reset() can be negative
-    if (frames < 90) {
+    const dt = MathUtils.clamp(timer.getDelta(), 0, inReel ? .18 : .05); // the first delta after timer.reset() can be negative
+    if(inReel)last=now;
+    else if (frames < 90) {
       frames++; const ms = now - last; last = now; if (frames > 10) slowSum += ms;
       if (frames === 90 && slowSum / 80 > 30) {
         if (composer) {
@@ -1382,7 +1352,7 @@ function start() {
     scene.remove(warmGrp);
     resize(hero.clientWidth,hero.clientHeight);
     ready=true;
-    launch.hidden=reelBtn.hidden=REDUCE;
+    reelBtn.hidden=REDUCE;
     frame(0);
     if (visible && !document.hidden) play();
   };

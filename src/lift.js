@@ -7,7 +7,6 @@ import {
 import { field, TAIL } from './space.js';
 import { orbitalSky } from './orbit.js';
 
-export const LIFT_TIME = 32;
 const haze = `
   uniform sampler2D uField;
   uniform float uTime;
@@ -389,7 +388,7 @@ function squall(parent,u,rnd,mobile){
 function screen(scene,u,frag,order){
   const mesh=new Mesh(new PlaneGeometry(2,2),new ShaderMaterial({
     uniforms:u,depthTest:false,depthWrite:false,transparent:order>0,
-    vertexShader:`uniform float zoom;varying vec2 coord;void main(){coord=position.xy/zoom;gl_Position=vec4(position.xy,.9999,1.);}`,
+    vertexShader:`varying vec2 coord;void main(){coord=position.xy;gl_Position=vec4(position.xy,.9999,1.);}`,
     fragmentShader:frag
   }));
   mesh.renderOrder=order;
@@ -404,7 +403,7 @@ export function createLift(mobile,renderer){
   scene.add(camera,port,station);
   let seed=37615;
   const rnd=()=>(seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296;
-  const u={zoom:{value:1},uField:{value:field},uTime:{value:0},pixels:{value:720},aspect:{value:1}};
+  const u={uField:{value:field},uTime:{value:0},pixels:{value:720},aspect:{value:1}};
   iceport(port,u,rnd,mobile);
   mountains(port,u,mobile,rnd);
   squall(port,u,rnd,mobile);
@@ -445,28 +444,28 @@ export function createLift(mobile,renderer){
     u.pixels.value=pixels;
     port.visible=t<13.5;station.visible=t>18&&t<29.5;
     veil.visible=t>9.2&&t<17.8;
-    camera.fov=58+13*smooth(2,7,t)-17*smooth(9,14,t)+9*smooth(24,29,t);
+    camera.fov=port.visible ? 64+7*smooth(2,8,t) : 59;
     if(port.visible){
       rail.getPoint(t/14,camera.position);
-      const focus=smooth(4,7.9,t)*(1-smooth(8,11,t));
+      const focus=smooth(3.7,7.9,t)*(1-smooth(8,12.1,t));
       target.set(60*focus,2.5+25*focus,200*focus+Math.max(0,camera.position.z-95)*(1-focus));
       camera.lookAt(target);
-      camera.rotateZ(.037*Math.sin(t*1.41)-.41*smooth(4,7.6,t)+.82*smooth(7.6,12.6,t));
+      camera.rotateZ(-.32*smooth(2.8,8.4,t)+.52*smooth(8.4,13.5,t));
     }else{
       camera.position.set(0,0,0);camera.rotation.set(0,0,0);
       const d=27.18-t;
       const approach=Math.max(0,d);
-      const bank=-.44+.71*smooth(22,26.95,t)-.64*smooth(26.95,29.22,t);
+      const bank=-.44+.78*smooth(22.5,28.4,t);
       station.rotation.set(.14-.16*smooth(24,27,t),-.43+.48*smooth(23,27,t),bank);
       // Accelerate towards the service bay, then pass under the forward
       // cranes and between the recessed rows of docking clamps.
       const sweep=(approach**2*10.5+Math.max(0,d-3.4)**3*11)*Math.min(1,aspect*.66+.18);
-      station.position.set(sweep-7.1*Math.exp(-d*d)+7.*Math.exp(-2.*(d-1.24)**2),d*5.3-3.22*Math.exp(-d*d),-d*(37+12*Math.abs(d)));
+      station.position.set(sweep-5.4*smooth(25.6,27.8,t),d*5.3-3.22*Math.exp(-d*d),-d*(37+12*Math.abs(d)));
     }
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
-    return .13*(1-smooth(7,10,t))+.32*smooth(9,13,t)*(1-smooth(13,16,t))
-      +.21*Math.exp(-Math.abs(27.65-t)*2.2)+.75*smooth(30,32,t);
+    return .075*(1-smooth(7,10,t))+.17*smooth(9,13,t)*(1-smooth(13,16,t))
+      +.16*Math.exp(-((27.36-t)**2)*1.7);
   }
   return {camera,scene,update,station,sky};
 }

@@ -29,7 +29,7 @@ export function makeAudio(resumeFlight) {
       master.ratio.value = 6;
       master.connect(context.destination);
     }
-    for (const key of ['orbit','wind','pass','rise','impact','arrival','charge','crossing','breakout','polar']) {
+    for (const key of ['orbit','wind','pass','rise','impact','arrival','charge','crossing','breakout']) {
       const clip = new Audio('assets/audio/' + key + '.mp3?v=3');
       clip.preload = 'auto';
       clip.loop = key === 'orbit' || key === 'wind';
@@ -105,13 +105,13 @@ export function makeAudio(resumeFlight) {
       failed=err=>{
         if(reel!==clip || err?.name==='AbortError')return;
         finish();
-        status.textContent='混剪音轨加载失败，请重试';
+        status.textContent='《起源》音轨加载失败，请重试';
       };
       clip.onended=finish;
       clip.onerror=failed;
-      clip.onwaiting=()=>{status.textContent='正在缓冲混剪…';};
+      clip.onwaiting=()=>{status.textContent='正在缓冲《起源》…';};
       clip.onplaying=()=>{status.textContent='';};
-      status.textContent='正在加载混剪…';
+      status.textContent='正在加载《起源》…';
       showMix(true);
       sync();
     },
@@ -122,7 +122,17 @@ export function makeAudio(resumeFlight) {
       status.textContent='';
       sync();
     },
-    reelTime() { return reel.currentTime; },
+    // Follow the display clock between media samples. Some browsers report
+    // the same audio timestamp for multiple frames, then jump ahead in a lump.
+    reelTime(previous,dt) {
+      const now=reel.currentTime;
+      if(!dt || reel.seeking || !now)return now;
+      if(reel.paused || reel.readyState<3)return Math.max(previous,now);
+      const ahead=previous+dt;
+      const error=now-ahead;
+      if(Math.abs(error)>.12)return now;
+      return ahead+Math.max(-dt*.08,Math.min(dt*.08,error*(1-Math.exp(-dt*6))));
+    },
     preview() {
       status.textContent='';
       if (!tracks.size) toggle.click();
@@ -131,22 +141,6 @@ export function makeAudio(resumeFlight) {
       }
       lastStage='';
       rising=false;
-    },
-    lift(t) {
-      if (!enabled || !moving) return;
-      const track=tracks.get('polar');
-      if (!track.live) {
-        music=wind=0;
-        tracks.get('orbit').level(0);
-        tracks.get('wind').level(0);
-        cue('polar',.60,t);
-      } else if (track.clip.readyState>=2 && Math.abs(track.clip.currentTime-t)>.28) {
-        track.clip.currentTime=t;
-      }
-    },
-    endLift() {
-      if (tracks.has('polar')) stopCue('polar');
-      lastStage='';
     },
     run(on) { moving = on; sync(); },
     frame(dt,leg,lab,remaining,speed,height,forced,k,phase,manual) {

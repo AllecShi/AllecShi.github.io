@@ -1,4 +1,5 @@
-import { Mesh, PlaneGeometry, ShaderMaterial, Vector3, Vector4 } from 'three';
+import { createLift } from './lift.js';
+import { CanvasTexture, Mesh, PlaneGeometry, ShaderMaterial, Vector3, Vector4 } from 'three';
 import { detail, field, gas, TAIL } from './space.js';
 import { gravity } from './gravity.js';
 
@@ -6,7 +7,8 @@ import { gravity } from './gravity.js';
 // edge can occlude the planet, and the planet can eclipse the far edge.
 const giant = `
   varying vec2 uvRay;
-  uniform float uTime, aspect, zoom;
+  uniform float uTime, aspect;
+  uniform sampler2D title;
   uniform vec4 lens;
   uniform vec3 uAxis, sun;
   ${detail}
@@ -17,7 +19,7 @@ const giant = `
     return surf;
   }
   void main(){
-    vec2 xy=uvRay*vec2(aspect,1.)/zoom;
+    vec2 xy=uvRay*vec2(aspect,1.);
     vec2 center=lens.xy*vec2(min(1.,aspect),1.);
     float scale=lens.z;
     vec3 eye=vec3(0.,0.,lens.w);
@@ -66,59 +68,73 @@ const giant = `
     float dist=length(offset);
     col+=rise*(gold+vec3(.17,.32,.45))*(.005/(.00048+dist*dist)+
       .82*exp(-abs(offset.y)*240.-abs(offset.x)*1.84)+.23*exp(-dist*4.8));
+    // Fresh ice on the sunward edge. Project the grains on the moving
+    // ring plane so that near fragments sweep past faster than distant ones.
+    if(uTime>17. && uTime<21. && tr>0. && tr<d && radius<2.76){
+      vec2 drift=spinRay(at.xz,.045*(uTime-17.6));
+      float glints=pinpoints(drift,36.)+.53*pinpoints(drift,104.);
+      col+=glints*daylight*depth*vec3(.81,.85,1.12)*.8;
+    }
+    if(uTime<3.2){
+      vec2 st=(xy+vec2(0.,.31))/min(1.,aspect);
+      float ink=texture2D(title,st*vec2(1.02,3.06)+.5).a;
+      float show=smoothstep(.24,1.05,uTime)*(1.-smoothstep(2.32,3.12,uTime));
+      col=mix(col,vec3(.815,.75,.635),ink*show);
+    }
     gl_FragColor=vec4(col,1.);
     ${TAIL}
   }
 `;
 
-// Cut points in soundtrack seconds. Each row maps one musical phrase to a
-// camera move. The last column controls acceleration into or out of the cut.
-const shots=[
-  [0,     'umbra',0,1, 2],
-  [3.2,   'survey',8.9,7.52,1],
-  [4.8,   'rails',3.77,.36,2],
-  [6.4,   'launch',.18,2.22,-2],
-  [7,     'launch',2.4,4.34,2],
-  [7.6,   'tower',4.55,6.53,-2],
-  [8.2,   'tower',6.58,7.78,2],
-  [8.8,   'survey',8.17,9.94,-2],
-  [9.6,   'launch',10.21,14.35,1],
-  [10.2,  'sky',15.14,17.9,-2],
-  [10.6,  'sky',18.34,19.95,1],
-  [11.2,  'sky',20.02,21.97,2],
-  [11.9,  'limb',0,1,-3],
-  [12.8,  'fleet',22.7,24.85,-3],
-  [13.8,  'crane',24.32,25.18,2],
-  [14.4,  'bow',24.94,25.78,-2],
-  [15.4,  'dock',25.7,26.35,2],
-  [16,    'berth',26.5,27.38,-2],
-  [17,    'dock',27.1,28.18,2],
-  [17.6,  'rings',0,1,-2],
-  [18.6,  'skim',0,1,2],
-  [19.2,  'transit',0,1,1],
-  [20.2,  'sky',28.18,29.73,-2],
-  [20.8,  'sky',29.95,30.91,2],
-  [21.8,  'sky',31.03,31.49,-3],
-  [22.4,  'hold',31.49,31.91,5],
-  [24,    'fold',.024,.242,-2],
-  [25.2,  'fold',.258,.42,2],
-  [26.4,  'fold',.42,.5,-2],
-  [26.8,  'echo',19.6,20.61,1],
-  [27.2,  'fold',.547,.73,-2],
-  [28.4,  'fold',.735,.878,2],
-  [29.2,  'fold',.883,1,2],
-  [29.6,  'arrival',0,1,-3],
-  [32]
-];
-const accents=[0,3.2,4.8,6.4,7,7.6,8.2,8.8,9.2,9.6,10.2,10.6,11.2,11.6,11.9,
-  12.8,13.2,13.8,14.4,14.8,15.4,16,16.4,17,17.6,18,18.6,19.2,19.6,20.2,20.8,
-  21.2,21.8,22.2,24,24.8,25.2,25.6,26,26.4,26.8,27.2,27.6,28,28.4,28.8,29.2,29.6];
+// Shot clocks. Interpolate distance, with velocity continuous through each
+// beat. The harmonic mean of adjacent slopes prevents overshoot on the slow
+// approach to the throat. All knots within a move advance in the same direction.
+function path(keys){
+  const slopes=keys.slice(1).map(([t,s],i)=>(s-keys[i][1])/(t-keys[i][0]));
+  const speed=keys.map((_,i)=>{
+    if(!i)return slopes[0];
+    if(i===slopes.length)return slopes[i-1];
+    const a=slopes[i-1],b=slopes[i];
+    return 2*a*b/(a+b);
+  });
+  return t=>{
+    let i=0;
+    while(i<keys.length-2 && t>keys[i+1][0])i++;
+    const [start,a]=keys[i],[end,b]=keys[i+1];
+    const dt=end-start, x=clamp((t-start)/dt), y=1-x;
+    return a+(b-a)*x*x*(3-2*x)+dt*x*y*(speed[i]*y-speed[i+1]*x);
+  };
+}
 const clamp=x=>Math.min(1,Math.max(0,x));
+const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
+const ascent=path([[3.2,.16],[4.8,1.78],[5.6,3.11],[6.4,5.05],[7.6,7.26],[8.2,8.48],[8.8,9.74],
+  [9.6,13.5],[10.2,16.46],[11.2,19.67],[11.9,21.26],[12.8,22.02]]);
+const dock=path([[12.8,22.32],[13.8,24.3],[14.4,25.12],[15.4,26.22],
+  [16,26.87],[17,27.7],[17.6,28.68]]);
+const approach=path([[20.2,30.03],[20.8,30.58],[21.8,31.15],[22.4,31.45],
+  [23.44,31.56],[23.82,31.8],[24,32]]);
+const crossing=path([[24,0],[24.8,.175],[25.6,.311],[26.4,.452],
+  [26.8,.482],[27.2,.57],[28.4,.771],[29.2,.916],[29.6,1]]);
 
-export function createMontage(lift,passage){
+function wordmark(){
+  const canvas=document.createElement('canvas');
+  canvas.width=1200;canvas.height=400;
+  const ctx=canvas.getContext('2d');
+  ctx.textAlign='center';
+  ctx.fillStyle='#fff';
+  ctx.font='204px "Microsoft YaHei", SimHei, SimSun';
+  ctx.fillText('起',451,239);
+  ctx.fillText('源',749,239);
+  ctx.font='42px Arial';
+  Array.from('ORIGIN').forEach((c,i)=>ctx.fillText(c,600+(i-2.5)*84,346));
+  return new CanvasTexture(canvas);
+}
+
+export function createMontage(mobile,renderer,passage){
+  const lift=createLift(mobile,renderer);
   const {scene,camera,station,sky}=lift;
   const u={
-    uTime:{value:0},aspect:{value:1},uField:{value:field},zoom:{value:1},
+    uTime:{value:0},aspect:{value:1},uField:{value:field},title:{value:wordmark()},
     lens:{value:new Vector4()},sun:{value:new Vector3()},uAxis:{value:new Vector3()}
   };
   const planet=new Mesh(new PlaneGeometry(2,2),new ShaderMaterial({
@@ -129,84 +145,57 @@ export function createMontage(lift,passage){
   planet.frustumCulled=false;
   planet.renderOrder=-9;
   scene.add(planet);
-  function reset(){
-    planet.visible=false;
-    sky.visible=true;
-    sky.material.uniforms.zoom.value=1;
-    passage.uniforms.uZoom.value=1;
-    camera.zoom=1;
-    passage.group.visible=false;
-  }
-  function update(t,aspect,height){
-    t=Math.min(31.9999,Math.max(0,t));
-    const i=shots.findIndex(row=>row[0]>t)-1;
-    const [start,shot,a,b,power]=shots[i];
-    const x=(t-start)/(shots[i+1][0]-start);
-    const ramp=power<0?1-(1-x)**(-power):x**power;
-    const s=a+(b-a)*(.27*x+.73*ramp);
-    let last=0;
-    for(const v of accents){if(v>t)break;last=v;}
-    const hit=(last===start?1:.39)*Math.exp(-16*(t-last));
-    const portrait=Math.min(1,aspect);
-    const fold=shot==='fold';
-    const outer=['umbra','limb','rings','skim','transit','arrival'].includes(shot);
-    reset();
-    let blur=lift.update(outer?24:fold?32:s,aspect,height);
-    if(outer){
-      sky.visible=station.visible=false;
-      planet.visible=true;
-      u.uTime.value=t;
-      u.aspect.value=aspect;
-      let roll=.28, tilt=.19, light=.46, altitude=.7;
-      const lens=u.lens.value;
-      switch(shot){
-        case 'umbra':
-          lens.set(-.18+.18*s,-1.11+.64*s,.246+.104*s,3.25);
-          light=.295+.042*s;altitude=1.24;roll=-.13+.22*s;tilt=.065;break;
-        case 'limb':
-          lens.set(.12,-.22,.52+.1*s,3.3);
-          light=.304-.019*s;altitude=1.26;roll=-.33;tilt=.078;break;
-        case 'rings':
-          lens.set(.48-.26*s,.23-.15*s,.4+.14*s,3.62);
-          light=.82;roll=.33+.26*s;tilt=.26;break;
-        case 'skim':
-          lens.set(-.76+.24*s,.37,.59-.12*s,1.84);
-          light=.93;roll=-.45+.41*s;tilt=.077+.084*s;break;
-        case 'transit':
-          lens.set(-.35+.51*s,-.22+.26*s,.51+.044*s,3.67);
-          light=.304+.106*s;altitude=.76;roll=.19-.4*s;tilt=.11;break;
-        case 'arrival':
-          lens.set(-.25+.24*s,-.21+.22*s,.36+.33*s,3.1+1.07*s);
-          light=.985;roll=.42-.21*s;tilt=.21;break;
-      }
-      lens.z*=1+.52*(1-portrait);
-      u.uAxis.value.set(Math.sin(roll),Math.cos(roll),tilt).normalize();
-      u.sun.value.set(Math.cos(altitude)*light,Math.sin(altitude)*light,-Math.sqrt(1-light*light));
-      blur=shot==='skim'?.14*x:.006;
-    }else if(fold){
-      // Absolute phase keeps the stars fixed to the score, even after a stall.
-      passage.update(0,{k:1,rush:1,phase:s,exiting:false,twist:1,
-        flash:.31*hit+.92*clamp((s-.93)/.07),aimX:0,aimY:0});
-      passage.uniforms.uZ.value=28+s*(214+134*s);
-      passage.uniforms.uTime.value=t;
-      blur=.048+.43*clamp((s-.89)/.11);
+
+  function giantShot(t,aspect){
+    u.uTime.value=t;
+    u.aspect.value=aspect;
+    const lens=u.lens.value;
+    let roll,tilt,light,altitude;
+    if(t<3.2){
+      const s=t/3.2;
+      lens.set(-.13+.12*s,-.91+.45*s,.265+.076*s,3.25);
+      light=.271+.059*s;altitude=1.17;roll=-.14+.15*s;tilt=.062;
+    }else if(t<20.2){
+      // One inclined pass, from the outer edge to just above the ice.
+      const s=(t-17.6)/2.6;
+      lens.set(.48-1.02*s,.15+.35*s,.56,3.86-1.93*s);
+      light=.94;altitude=.55;roll=.44-.68*s;tilt=.28-.21*s;
     }else{
-      if(shot==='rails'){camera.fov=39+21*x;camera.rotateZ(-.15+.16*x);}
-      if(shot==='tower'){camera.fov=48+13*x;camera.rotateZ(.24-.32*x);}
-      if(shot==='survey'){camera.fov=46+28*x;camera.rotateZ(.43-.67*x);}
-      if(shot==='crane'){station.rotation.z+=.34;camera.fov=39;station.position.y-=13*x;}
-      if(shot==='bow'){station.rotation.z-=.27;camera.fov=45+8*x;}
-      if(shot==='berth'){station.rotation.z-=.54+.33*x;camera.fov=78-14*x;}
-      if(shot==='hold')blur=.008+.34*x**6;
+      const x=clamp((t-29.6)/2.4),s=1-(1-x)**2;
+      lens.set(-.14+.21*s,-.09+.13*s,.47+.23*s,3.18+1.02*s);
+      light=.99;altitude=.66;roll=.34-.14*s;tilt=.21;
     }
-    // Small recoil on the actual transients. Long rests remain still.
-    const zoom=1+.073*hit;
-    u.zoom.value=sky.material.uniforms.zoom.value=camera.zoom=zoom;
-    passage.uniforms.uZoom.value=zoom*(1+.09*Math.sin(x*3.14));
-    camera.updateProjectionMatrix();
-    camera.updateMatrixWorld();
-    const fade=t<12.8 ? .89*clamp((t-12.19)/.52) : clamp((t-31.48)/.52);
-    return {blur:blur+.31*hit,fade};
+    lens.z*=1+.52*(1-Math.min(1,aspect));
+    u.uAxis.value.set(Math.sin(roll),Math.cos(roll),tilt).normalize();
+    u.sun.value.set(Math.cos(altitude)*light,Math.sin(altitude)*light,-Math.sqrt(1-light*light));
   }
-  return {reset,update};
+
+  function update(t,aspect,height){
+    // Cut between subjects. Cross the cloud layer and the gravity boundary
+    // in-camera, and keep the exit light alive over the final planet.
+    const outer=t<3.2 || (t>=17.6 && t<20.2) || t>=29.6;
+    const pos=outer ? 24 : t<12.8 ? ascent(t) :
+      t<17.6 ? dock(t) : approach(t);
+    let blur=lift.update(pos,aspect,height);
+    sky.visible=!outer && t<24;
+    planet.visible=outer;
+    if(outer){
+      station.visible=false;
+      giantShot(t,aspect);
+      blur=.012;
+    }
+    const phase=crossing(t);
+    const k=ease((t-23.66)/.34)*(1-ease((t-29.6)/.49));
+    if(k>0){
+      const leave=ease((t-29.14)/.46);
+      const flash=.63*Math.exp(-Math.abs(t-24)*7)+.74*leave*k;
+      passage.update(0,{k,rush:k,phase,exiting:false,twist:1,flash,aimX:0,aimY:0});
+      passage.uniforms.uZ.value=25+phase*(216+127*phase)+(t-24)*4;
+      passage.uniforms.uTime.value=t;
+      blur=.055+.27*leave*k;
+    }else passage.group.visible=false;
+    const fade=t<12.8 ? ease((t-11.94)/.72) : ease((t-31.43)/.57);
+    return {blur,fade};
+  }
+  return {scene,camera,update};
 }
