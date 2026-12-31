@@ -42,6 +42,7 @@ var SITES = [
       {label: '第 7 章', title: '解析函数在平面场的应用', file: 'ch7.html'},
       {label: '第 8 章', title: '傅里叶变换',             file: 'ch8.html'},
       {label: '第 9 章', title: '拉普拉斯变换',           file: 'ch9.html'},
+      {label: '交互练习', title: '围道积分的离散化', file: 'practice/contour.html'},
       {label: '复习',    title: '题型速查与易错点',       file: 'review.html'}
     ]
   },
@@ -51,19 +52,23 @@ var SITES = [
     sub: '图解自学讲义 · USST',
     url: 'https://allecshi.github.io/physics/',
     repo: 'https://github.com/AllecShi/physics',
-    desc: '电磁学、振动与波、波动光学（干涉、衍射、偏振）。图上标出具体数值，课件例题和全部作业题配图并分步解答。',
+    desc: '从电磁学、振动与波、波动光学讲到早期量子论、量子力学基础和激光。例题和作业配图分步讲解，课堂复习索引可按章查找题型、板书解法和答卷提醒。',
     chapters: [
+      {label: '复习', title: '课堂复习索引', file: 'index.html#tips'},
       {label: '第 11 章', title: '稳恒电流的磁场', file: 'ch11.html'},
       {label: '第 12 章', title: '电磁感应',       file: 'ch12.html'},
       {label: '第 13 章', title: '机械振动',       file: 'ch13.html'},
       {label: '第 14 章', title: '机械波',         file: 'ch14.html'},
       {label: '第 16 章', title: '光的干涉',       file: 'ch16.html'},
       {label: '第 17 章', title: '光的衍射',       file: 'ch17.html'},
-      {label: '第 18 章', title: '光的偏振',       file: 'ch18.html'}
+      {label: '第 18 章', title: '光的偏振',       file: 'ch18.html'},
+      {label: '第 19 章', title: '早期量子论和量子力学基础', file: 'ch19.html'},
+      {label: '第 20 章', title: '激光', file: 'ch20.html'}
     ]
   },
   {
     id: 'analog',
+    alias: '模电',
     title: '模拟电子技术基础',
     sub: '图解自学讲义 · USST',
     url: 'https://allecshi.github.io/previews/analog/',
@@ -90,32 +95,28 @@ var SITES = [
   {
     id: 'marxism-notes',
     title: '马克思主义基本原理',
-    sub: '第三章 · 人类社会及其发展规律',
+    alias: '马原',
+    sub: '期末复习讲义 · 2026–2027 第一学期',
     url: 'https://allecshi.github.io/marxism-notes/',
     repo: 'https://github.com/AllecShi/marxism-notes',
-    desc: '按课件逐页整理的第三章自学讲义，每段标注对应的 PPT 页码，可直接查看原页。',
+    desc: '12 道问答题可遮住答案背要点，4 道论述题附五段提纲和参考作答。143 道单选、40 道多选可按章练习，也可随机抽 20 题自测。错题会自动加入待复习。',
     chapters: [
-      {label: '导读', title: '本章导读',                 file: 'index.html'},
-      {label: '1-1',  title: '社会存在与社会意识',       file: '1-1.html'},
-      {label: '1-2',  title: '社会基本矛盾及其运动规律', file: '1-2.html'},
-      {label: '1-3',  title: '人类普遍交往与世界历史',   file: '1-3.html'},
-      {label: '1-4',  title: '社会进步与社会形态更替',   file: '1-4.html'},
-      {label: '1-5',  title: '文明及其多样性',           file: '1-5.html'},
-      {label: '2-1',  title: '社会基本矛盾是根本动力',   file: '2-1.html'},
-      {label: '2-2',  title: '阶级斗争、社会革命与改革', file: '2-2.html'},
-      {label: '2-3',  title: '科学技术与文化的作用',     file: '2-3.html'},
-      {label: '3-1',  title: '人民群众、个人与政党领袖', file: '3-1.html'},
-      {label: '综合', title: '综合练习与本章小结',       file: 'review.html'}
+      {label: '题库', title: '问答题、论述题与选择题自测', file: '#tabs'},
+      {label: '速记', title: '期末速记（4 页 PDF）', file: 'review.pdf'}
     ]
   },
   {
     id: 'probability',
+    alias: '概率统计 概统',
     title: '概率论与数理统计 B',
     sub: '练习卷导学讲义 · 第四版教材配套',
     url: 'https://allecshi.github.io/previews/probability/',
     repo: 'https://github.com/AllecShi/AllecShi.github.io/tree/main/previews/probability',
-    desc: '围绕五份练习卷，从记号与预备知识讲到参数估计与假设检验。每节从原题出发，配有按题目数据绘制的图、五份可计时作答的练习卷、五套历年真题和公式查表页。',
+    desc: '从练习卷原题出发，逐步推导公式。可按 39 节课堂笔记查例题和自测，按题型对照五份计时练习卷，另有五套历年真题和公式查表页。',
     chapters: [
+      {label: '期末提示', title: '期末怎么准备 · 老师的提示与五套练习卷', file: 'ch0.html#s0f'},
+      {label: '回放笔记', title: '39 节课堂方法与讲义对照', file: 'replay.html'},
+      {label: '按题型练', title: '五份练习卷题型对照表', file: 'index.html#pattern'},
       {label: '第 0 章', title: '记号与预备知识', file: 'ch0.html'},
       {label: '第 1 章', title: '随机事件与概率', file: 'ch1.html'},
       {label: '第 2 章', title: '随机变量及其分布', file: 'ch2.html'},

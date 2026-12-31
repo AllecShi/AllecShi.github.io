@@ -9,7 +9,7 @@ const lines = [
   '',
   '在线索引：**https://allecshi.github.io/**',
   '',
-  '点击课程名打开讲义首页，或点击章节名直接进入对应页面。',
+  '点击课程名打开讲义首页，或从表格直接进入章节、练习和复习资料。',
   '',
 ];
 for (const s of SITES) {
@@ -20,7 +20,7 @@ for (const s of SITES) {
   }
   lines.push(`## [${s.title}](${s.url})`, '', `${s.sub}　·　[GitHub 仓库](${s.repo})`, '', s.desc, '');
   if (s.chapters.length) {
-    lines.push('| 章节 | 页面 |', '|---|---|');
+    lines.push('| 入口 | 内容 |', '|---|---|');
     for (const c of s.chapters) lines.push(`| ${c.label} | [${c.title}](${s.url}${c.file}) |`);
     lines.push('');
   }

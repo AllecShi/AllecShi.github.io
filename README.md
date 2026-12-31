@@ -2,7 +2,7 @@
 
 在线索引：**https://allecshi.github.io/**
 
-点击课程名打开讲义首页，或点击章节名直接进入对应页面。
+点击课程名打开讲义首页，或从表格直接进入章节、练习和复习资料。
 
 ## [大学英语六级 · 全题型](https://allecshi.github.io/cet6/)
 
@@ -10,7 +10,7 @@
 
 写作、翻译、听力、阅读四部分：80 个提分句式与 15 个话题搭配，52 道作文题提纲与双版本范文，52 篇翻译参考译文；听力信号词与干扰项、精听训练，阅读三种题型解法、长难句与真题同义替换；52 套真题逐套词汇笔记。
 
-| 章节 | 页面 |
+| 入口 | 内容 |
 |---|---|
 | 第 1 章 | [分数构成与提分路线](https://allecshi.github.io/cet6/ch1.html) |
 | 第 2 章 | [句子基本功](https://allecshi.github.io/cet6/ch2.html) |
@@ -33,7 +33,7 @@
 
 按考前题型组织的九章讲义：复平面配图、闭路积分流程、洛朗展开分圆环、共形映射前后对照，例题分步解答；附题型速查与易错点。
 
-| 章节 | 页面 |
+| 入口 | 内容 |
 |---|---|
 | 第 1 章 | [复数与复变函数](https://allecshi.github.io/complex/ch1.html) |
 | 第 2 章 | [解析函数](https://allecshi.github.io/complex/ch2.html) |
@@ -44,16 +44,18 @@
 | 第 7 章 | [解析函数在平面场的应用](https://allecshi.github.io/complex/ch7.html) |
 | 第 8 章 | [傅里叶变换](https://allecshi.github.io/complex/ch8.html) |
 | 第 9 章 | [拉普拉斯变换](https://allecshi.github.io/complex/ch9.html) |
+| 交互练习 | [围道积分的离散化](https://allecshi.github.io/complex/practice/contour.html) |
 | 复习 | [题型速查与易错点](https://allecshi.github.io/complex/review.html) |
 
 ## [大学物理 A(2)](https://allecshi.github.io/physics/)
 
 图解自学讲义 · USST　·　[GitHub 仓库](https://github.com/AllecShi/physics)
 
-电磁学、振动与波、波动光学（干涉、衍射、偏振）。图上标出具体数值，课件例题和全部作业题配图并分步解答。
+从电磁学、振动与波、波动光学讲到早期量子论、量子力学基础和激光。例题和作业配图分步讲解，课堂复习索引可按章查找题型、板书解法和答卷提醒。
 
-| 章节 | 页面 |
+| 入口 | 内容 |
 |---|---|
+| 复习 | [课堂复习索引](https://allecshi.github.io/physics/index.html#tips) |
 | 第 11 章 | [稳恒电流的磁场](https://allecshi.github.io/physics/ch11.html) |
 | 第 12 章 | [电磁感应](https://allecshi.github.io/physics/ch12.html) |
 | 第 13 章 | [机械振动](https://allecshi.github.io/physics/ch13.html) |
@@ -61,6 +63,8 @@
 | 第 16 章 | [光的干涉](https://allecshi.github.io/physics/ch16.html) |
 | 第 17 章 | [光的衍射](https://allecshi.github.io/physics/ch17.html) |
 | 第 18 章 | [光的偏振](https://allecshi.github.io/physics/ch18.html) |
+| 第 19 章 | [早期量子论和量子力学基础](https://allecshi.github.io/physics/ch19.html) |
+| 第 20 章 | [激光](https://allecshi.github.io/physics/ch20.html) |
 
 ## [模拟电子技术基础](https://allecshi.github.io/previews/analog/)
 
@@ -68,7 +72,7 @@
 
 从第 0 章的读图、期末提示和闭卷练习开始，串起十章电路图、推导和作业例题。王、陈两班 81 节笔记可按班级、日期和题号查找，含 12 月 29 日八道题的复习提示。
 
-| 章节 | 页面 |
+| 入口 | 内容 |
 |---|---|
 | 第 0 章 | [读图、列式与期末练习](https://allecshi.github.io/previews/analog/ch0.html) |
 | 期末提示 | [八题分布与课堂提示](https://allecshi.github.io/previews/analog/ch0.html#exam) |
@@ -88,32 +92,26 @@
 
 ## [马克思主义基本原理](https://allecshi.github.io/marxism-notes/)
 
-第三章 · 人类社会及其发展规律　·　[GitHub 仓库](https://github.com/AllecShi/marxism-notes)
+期末复习讲义 · 2026–2027 第一学期　·　[GitHub 仓库](https://github.com/AllecShi/marxism-notes)
 
-按课件逐页整理的第三章自学讲义，每段标注对应的 PPT 页码，可直接查看原页。
+12 道问答题可遮住答案背要点，4 道论述题附五段提纲和参考作答。143 道单选、40 道多选可按章练习，也可随机抽 20 题自测。错题会自动加入待复习。
 
-| 章节 | 页面 |
+| 入口 | 内容 |
 |---|---|
-| 导读 | [本章导读](https://allecshi.github.io/marxism-notes/index.html) |
-| 1-1 | [社会存在与社会意识](https://allecshi.github.io/marxism-notes/1-1.html) |
-| 1-2 | [社会基本矛盾及其运动规律](https://allecshi.github.io/marxism-notes/1-2.html) |
-| 1-3 | [人类普遍交往与世界历史](https://allecshi.github.io/marxism-notes/1-3.html) |
-| 1-4 | [社会进步与社会形态更替](https://allecshi.github.io/marxism-notes/1-4.html) |
-| 1-5 | [文明及其多样性](https://allecshi.github.io/marxism-notes/1-5.html) |
-| 2-1 | [社会基本矛盾是根本动力](https://allecshi.github.io/marxism-notes/2-1.html) |
-| 2-2 | [阶级斗争、社会革命与改革](https://allecshi.github.io/marxism-notes/2-2.html) |
-| 2-3 | [科学技术与文化的作用](https://allecshi.github.io/marxism-notes/2-3.html) |
-| 3-1 | [人民群众、个人与政党领袖](https://allecshi.github.io/marxism-notes/3-1.html) |
-| 综合 | [综合练习与本章小结](https://allecshi.github.io/marxism-notes/review.html) |
+| 题库 | [问答题、论述题与选择题自测](https://allecshi.github.io/marxism-notes/#tabs) |
+| 速记 | [期末速记（4 页 PDF）](https://allecshi.github.io/marxism-notes/review.pdf) |
 
 ## [概率论与数理统计 B](https://allecshi.github.io/previews/probability/)
 
 练习卷导学讲义 · 第四版教材配套　·　[GitHub 仓库](https://github.com/AllecShi/AllecShi.github.io/tree/main/previews/probability)
 
-围绕五份练习卷，从记号与预备知识讲到参数估计与假设检验。每节从原题出发，配有按题目数据绘制的图、五份可计时作答的练习卷、五套历年真题和公式查表页。
+从练习卷原题出发，逐步推导公式。可按 39 节课堂笔记查例题和自测，按题型对照五份计时练习卷，另有五套历年真题和公式查表页。
 
-| 章节 | 页面 |
+| 入口 | 内容 |
 |---|---|
+| 期末提示 | [期末怎么准备 · 老师的提示与五套练习卷](https://allecshi.github.io/previews/probability/ch0.html#s0f) |
+| 回放笔记 | [39 节课堂方法与讲义对照](https://allecshi.github.io/previews/probability/replay.html) |
+| 按题型练 | [五份练习卷题型对照表](https://allecshi.github.io/previews/probability/index.html#pattern) |
 | 第 0 章 | [记号与预备知识](https://allecshi.github.io/previews/probability/ch0.html) |
 | 第 1 章 | [随机事件与概率](https://allecshi.github.io/previews/probability/ch1.html) |
 | 第 2 章 | [随机变量及其分布](https://allecshi.github.io/previews/probability/ch2.html) |

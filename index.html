@@ -158,7 +158,7 @@ footer a:hover{color:var(--cyan)}
   SOURCE <a href="https://github.com/AllecShi/AllecShi.github.io">AllecShi/AllecShi.github.io</a> · 3D: three.js · FONTS: Orbitron, JetBrains Mono (OFL)
 </footer>
 
-<script src="sites.js?v=2026-12-30.1"></script>
+<script src="sites.js?v=2026-12-31.1"></script>
 <script>
 var SITE_COLORS = ['#f3cc91','#92bde4','#b2d9c7','#e8b190','#c6b9ec','#e8c49d','#90d6e1'];
 (function(){
@@ -171,7 +171,7 @@ var SITE_COLORS = ['#f3cc91','#92bde4','#b2d9c7','#e8b190','#c6b9ec','#e8c49d','
   function barStyle(){ bar.classList.toggle('scrolled', scrollY > 45); }
   window.addEventListener('scroll', barStyle, { passive: true }); barStyle();
   document.getElementById('stats').innerHTML =
-    '<span><b>' + pad(SITES.length) + '</b>门课程</span><i></i><span><b>' + pad(nCh) + '</b>个章节</span>';
+    '<span><b>' + pad(SITES.length) + '</b>门课程</span><i></i><span><b>' + pad(nCh) + '</b>个入口</span>';
 
   // cards
   var cards = SITES.map(function(s, i){
@@ -181,9 +181,9 @@ var SITE_COLORS = ['#f3cc91','#92bde4','#b2d9c7','#e8b190','#c6b9ec','#e8c49d','
     }).join('') + '</ol>' : '';
     var el = document.createElement('article');
     el.className = 'card'; el.id = 'c-' + s.id; el.style.setProperty('--c', c);
-    el.setAttribute('data-k', (s.title + ' ' + s.sub + ' ' + s.desc + ' ' + s.id).toLowerCase());
+    el.setAttribute('data-k', (s.title + ' ' + s.sub + ' ' + s.desc + ' ' + s.id + ' ' + (s.alias || '')).toLowerCase());
     el.innerHTML = '<div class="card-in">' +
-      '<div class="card-top"><span class="no">' + pad(i + 1) + '</span><span class="cnt">' + (s.chapters.length ? pad(s.chapters.length) + ' PAGES' : 'INTERACTIVE') + '</span></div>' +
+      '<div class="card-top"><span class="no">' + pad(i + 1) + '</span><span class="cnt">' + (s.chapters.length ? pad(s.chapters.length) + ' LINKS' : 'INTERACTIVE') + '</span></div>' +
       '<h3><a href="' + esc(s.url) + '">' + esc(s.title) + '</a></h3>' +
       '<div class="sub">' + esc(s.sub) + '</div>' +
       '<p class="desc">' + esc(s.desc) + '</p>' + chs +
@@ -220,10 +220,13 @@ var SITE_COLORS = ['#f3cc91','#92bde4','#b2d9c7','#e8b190','#c6b9ec','#e8c49d','
   }
   function apply(){
     var w = q.value.trim().toLowerCase(), ids = [], shownCh = 0;
+    var compact = w.replace(/\s+/g, '');
+    function matches(el){ return el.getAttribute('data-k').replace(/\s+/g, '').includes(compact); }
     cards.forEach(function(card, i){
-      var self = !w || card.getAttribute('data-k').indexOf(w) >= 0, hit = false;
+      var self = matches(card), hit = false;
       Array.prototype.forEach.call(card._chs, function(li){
-        var m = !w || li.getAttribute('data-k').indexOf(w) >= 0;
+        var m = matches(li);
+        li.classList.toggle('match', !!w && m);
         if (m && w) hit = true;
         li.classList.toggle('hidden', !(self || m));
         if (self || m) shownCh++;
@@ -234,7 +237,7 @@ var SITE_COLORS = ['#f3cc91','#92bde4','#b2d9c7','#e8b190','#c6b9ec','#e8c49d','
       if (self || hit) ids.push(SITES[i].id);
     });
     empty.classList.toggle('hidden', ids.length > 0);
-    status.innerHTML = 'SHOWING <b>' + pad(ids.length) + '</b> / ' + pad(SITES.length) + ' COURSES · <b>' + pad(shownCh) + '</b> / ' + pad(nCh) + ' CHAPTERS';
+    status.innerHTML = 'SHOWING <b>' + pad(ids.length) + '</b> / ' + pad(SITES.length) + ' COURSES · <b>' + pad(shownCh) + '</b> / ' + pad(nCh) + ' LINKS';
     layout();
     if (document.activeElement === q && w && grid.getBoundingClientRect().top > innerHeight*.65)
       document.getElementById('catalog').scrollIntoView({behavior:'instant'});
@@ -242,7 +245,10 @@ var SITE_COLORS = ['#f3cc91','#92bde4','#b2d9c7','#e8b190','#c6b9ec','#e8c49d','
   }
   q.addEventListener('input', apply);
   q.addEventListener('keydown', function(e){
-    if (e.key === 'Enter'){ var a = grid.querySelector('.card:not(.hidden) .chs li:not(.hidden) a, .card:not(.hidden) h3 a'); if (a && q.value.trim()) location.href = a.href; }
+    if (e.key === 'Enter' && !e.isComposing && q.value.trim()){
+      var a = grid.querySelector('.chs li.match a') || grid.querySelector('.card:not(.hidden) h3 a');
+      if (a) location.href = a.href;
+    }
     if (e.key === 'Escape'){ q.value = ''; apply(); q.blur(); }
   });
   document.addEventListener('keydown', function(e){
