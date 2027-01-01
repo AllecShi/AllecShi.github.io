@@ -134,7 +134,25 @@
 | 试卷 4 | [2024–25 第二学期 B 卷](https://allecshi.github.io/previews/probability/exam4.html) |
 | 试卷 5 | [2025–26 第一学期 B 卷](https://allecshi.github.io/previews/probability/exam5.html) |
 
+## [金工实习 B](https://allecshi.github.io/previews/metalwork/)
+
+图解期末复习讲义 · USST　·　[GitHub 仓库](https://github.com/AllecShi/AllecShi.github.io/tree/main/previews/metalwork)
+
+从飞机模型造型、车外圆、钳台攻丝到铣槽和数控刀路，逐题讲解五章作业。可按原题号查找 303 道题库练习，或用 60 分钟完成一套 65 题的模拟卷。
+
+| 入口 | 内容 |
+|---|---|
+| 订正 | [十处易错题与答题条件](https://allecshi.github.io/previews/metalwork/index.html#red) |
+| 第 3 章 | [铸造](https://allecshi.github.io/previews/metalwork/ch3.html) |
+| 第 6 章 | [车削加工](https://allecshi.github.io/previews/metalwork/ch6.html) |
+| 第 7 章 | [钳加工](https://allecshi.github.io/previews/metalwork/ch7.html) |
+| 第 8 章 | [铣削加工](https://allecshi.github.io/previews/metalwork/ch8.html) |
+| 第 10 章 | [数控铣削加工（2）](https://allecshi.github.io/previews/metalwork/ch10.html) |
+| 题库 | [五章题库索引与解析](https://allecshi.github.io/previews/metalwork/bank.html) |
+| 限时练习 | [60 分钟闭卷模拟](https://allecshi.github.io/previews/metalwork/exam.html) |
+
 ## 维护方式
+- 金工实习 B 的在线预览位于 previews/metalwork/。同步五章讲义、题库索引、模拟测试与网页依赖。保留原件和私人批注的本地版本不发布。
 - 模拟电子技术基础的公开预览位于 previews/analog/。只同步讲义页面、配套脚本和样式、公式字体及正文引用的课件图。原始课件、录音录像、原始转写和播放地址不在预览范围内。旧路径 analog/ 只作跳转，保留章节和小节锚点。
 - 概率论与数理统计 B 的在线预览位于 previews/probability/。更新时仅同步发布版首页、登记表中列出的 HTML 页面及其依赖的脚本、样式和公式字体。保留原仓库的访问设置，勿加入原始教材、试卷或答案文件。
 

@@ -139,6 +139,25 @@ var SITES = [
       {label: '试卷 4', title: '2024–25 第二学期 B 卷', file: 'exam4.html'},
       {label: '试卷 5', title: '2025–26 第一学期 B 卷', file: 'exam5.html'}
     ]
+  },
+  {
+    id: 'metalwork',
+    alias: '金工 金工实习B 工程实习与训练 数控铣床 CNC',
+    title: '金工实习 B',
+    sub: '图解期末复习讲义 · USST',
+    url: 'https://allecshi.github.io/previews/metalwork/',
+    repo: 'https://github.com/AllecShi/AllecShi.github.io/tree/main/previews/metalwork',
+    desc: '从飞机模型造型、车外圆、钳台攻丝到铣槽和数控刀路，逐题讲解五章作业。可按原题号查找 303 道题库练习，或用 60 分钟完成一套 65 题的模拟卷。',
+    chapters: [
+      {label: '订正', title: '十处易错题与答题条件', file: 'index.html#red'},
+      {label: '第 3 章', title: '铸造', file: 'ch3.html'},
+      {label: '第 6 章', title: '车削加工', file: 'ch6.html'},
+      {label: '第 7 章', title: '钳加工', file: 'ch7.html'},
+      {label: '第 8 章', title: '铣削加工', file: 'ch8.html'},
+      {label: '第 10 章', title: '数控铣削加工（2）', file: 'ch10.html'},
+      {label: '题库', title: '五章题库索引与解析', file: 'bank.html'},
+      {label: '限时练习', title: '60 分钟闭卷模拟', file: 'exam.html'}
+    ]
   }
 ];
 if (typeof module !== 'undefined') module.exports = SITES;
