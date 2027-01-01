@@ -36,8 +36,9 @@ all('.item[data-key]').forEach(el=>{
   const b=e.target.closest('button');
   if(!b)return;
   if(b.dataset.val){
-   v=select(v,b.dataset.val,t.k);paint(el,v);out.textContent='';
+   v=select(v,b.dataset.val,t.soft&&t.k==='单'&&t.a.length>1?'多':t.k);paint(el,v);out.textContent='';
   }else if(b.matches('.doCheck')){
+   if(!t.a){$('.solution',el).open=true;out.textContent='缺少判定条件，请看辨析';return}
    if(!v){out.textContent='请先作答';out.className='';return}
    paint(el,v,t.soft?'':t.a);
    const ok=v===t.a;
@@ -72,14 +73,19 @@ if($('#teeth')){
 }
 const opts=o=>o.map((s,i)=>String.fromCharCode(65+i)+'　'+esc(s)).join('<br>');
 if($('#results')){
+ const showFilter=()=>['added','care','graded'].includes(location.hash.slice(1))?location.hash.slice(1):'all';
  const search=()=>{
+  const f=showFilter();
+  all('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===f));
   const terms=$('#query').value.toLowerCase().trim().split(/\s+/),n=$('#which').value,k=$('#kind').value;
-  const items=bank.filter(t=>(!n||n==t.n)&&(!k||k===t.k)&&terms.every(s=>[t.k+t.no,types[t.k]+t.no,t.tag,t.t].join(' ').toLowerCase().includes(s)));
+  const items=bank.filter(t=>(f==='all'||(f==='added'&&t.added)||(f==='care'&&t.skip)||(f==='graded'&&!t.skip))&&(!n||n==t.n)&&(!k||k===t.k)&&terms.every(s=>[t.k+t.no,types[t.k]+t.no,t.tag,t.t].join(' ').toLowerCase().includes(s)));
   $('#results').innerHTML='<p>找到 '+items.length+' 道题</p>'+items.map(t=>{
    let [title,...o]=t.t.split('|');
-   return '<div class="indexrow"><div class="meta"><b>'+types[t.k]+' '+t.no+'</b>第 '+t.n+' 章 · '+t.tag+(t.ext?'　变式':'')+(t.skip?'　<em>仅辨析</em>':'')+'</div><p><a href="'+link(t)+'">'+esc(title)+'　↗</a></p><details><summary>'+(o.length?'选项与':'')+'参考答案</summary>'+opts(o)+'<p>按题库顺序　<b>'+({'3m5':'主功能 B，明冒口多种作用 ABC','8s4':'按主要作用选 A，四项均有此作用','10m6':'A 按 r/min 理解'}[t.id]||t.a)+'</b>　<a href="'+link(t)+'">读解析</a></p></details></div>';
+   return '<div class="indexrow"><div class="meta"><b>'+types[t.k]+' '+t.no+'</b>第 '+t.n+' 章 · '+t.tag+(t.ext?'　变式':'')+(t.added?'　<em>本次补入</em>':'')+(t.skip?'　<em>仅辨析</em>':'')+'</div><p><a href="'+link(t)+'">'+esc(title)+'　↗</a></p><details><summary>'+(o.length?'选项与':'')+'参考答案</summary>'+opts(o)+'<p>按题库顺序　<b>'+esc(t.verdict||t.a)+'</b>　<a href="'+link(t)+'">查看讲义</a></p><p class="small">'+esc(t.explain||by.get(t.id).why)+'</p></details></div>';
   }).join('');
  };
+ all('[data-filter]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.filter;search()});
+ window.addEventListener('hashchange',search);
  all('.filters>*').forEach(el=>el.addEventListener('input',search));search();
 }
 const paper=$('#paper');if(!paper)return;
@@ -113,7 +119,7 @@ function row(t,i){
  const [title,...o]=t.t.split('|'),d=exam.done,choices=o.length?o:['正确','错误'];
  const keys=choices.map((_,j)=>o.length?String.fromCharCode(65+j):'对错'[j]);
  return '<div id="ex'+i+'" class="item examq" data-i="'+i+'"><div class="meta"><b>'+(i+1)+' / 65　'+types[t.k]+'　'+points(t)+' 分</b>'+(d?'题库 '+id(t)+' · '+t.tag:'')+'</div><div class="stem">'+esc(title)+'</div>'+
- (d?'<div>'+opts(o)+'</div><p class="'+(ok(t)?'good':'miss')+'">你的作答　'+(val(t)||'未答')+'　·　参考答案　'+t.a+'</p><p>'+by.get(t.id).why+'</p><a href="'+link(t)+'">回到讲义核对题意与解析 →</a>':
+ (d?'<div>'+opts(o)+'</div><p class="'+(ok(t)?'good':'miss')+'">你的作答　'+(val(t)||'未答')+'　·　参考答案　'+t.a+'</p><p>' +esc(t.explain||by.get(t.id).why)+'</p><a href="'+link(t)+'">回到讲义核对题意与解析 →</a>':
  '<div class="choices '+(o.length?'':'judge')+'">'+choices.map((s,j)=>'<button data-val="'+keys[j]+'" aria-pressed="'+val(t).includes(keys[j])+'"><i>'+keys[j]+'</i>'+esc(s)+'</button>').join('')+'</div>')+'</div>';
 }
 function show(){

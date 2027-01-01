@@ -147,7 +147,7 @@ var SITES = [
     sub: '图解期末复习讲义 · USST',
     url: 'https://allecshi.github.io/previews/metalwork/',
     repo: 'https://github.com/AllecShi/AllecShi.github.io/tree/main/previews/metalwork',
-    desc: '从飞机模型造型、车外圆、钳台攻丝到铣槽和数控刀路，逐题讲解五章作业。可按原题号查找 303 道题库练习，或用 60 分钟完成一套 65 题的模拟卷。',
+    desc: '从飞机模型造型、车外圆、钳台攻丝到铣槽和数控刀路，逐题讲解五章作业。可按原题号查找 483 道题库练习与辨析，或用 60 分钟完成一套 65 题的模拟卷。',
     chapters: [
       {label: '订正', title: '十处易错题与答题条件', file: 'index.html#red'},
       {label: '第 3 章', title: '铸造', file: 'ch3.html'},

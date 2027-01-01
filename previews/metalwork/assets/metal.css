@@ -48,3 +48,5 @@ input[type=range]{accent-color:var(--accent);vertical-align:middle;max-width:92%
 @media(min-width:761px){.front .learn-routes{grid-template-columns:repeat(5,minmax(0,1fr))}.front .learn-routes .learn-stop{padding:2px 10px;gap:6px}.front .learn-stop .learn-brief{grid-column:1/-1;font-size:13px}.front .learn-task{font-size:15px}}
 @media(max-width:760px){.front .learn-routes{grid-template-columns:1fr}.front .learn-stop+.learn-stop{border-left:0;border-top:1px solid var(--line)}}
 @media(max-width:900px){.meter{top:54px}}
+
+.choices .ungraded{border:1px solid var(--line);border-radius:7px;padding:8px 12px;color:var(--ink2)}
