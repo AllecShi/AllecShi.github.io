@@ -128,9 +128,6 @@ if($('#dia')){
  $('#nread').textContent='单边切除 ('+x+' − 15) ÷ 2 = '+((x-15)/2)+' mm，需要 '+(x-15)*25+' 格。'};
  d.oninput();
 }
-if($('#teeth')){
- const z=$('#teeth');z.oninput=()=>$('#feedout').textContent=z.value+' 齿，每转 '+(z.value*.05).toFixed(2)+' mm，每分钟 '+z.value*25+' mm';z.oninput();
-}
 const opts=o=>o.map((s,i)=>String.fromCharCode(65+i)+'　'+esc(s)).join('<br>');
 if($('#results')){
  const showFilter=()=>['added','care','graded'].includes(location.hash.slice(1))?location.hash.slice(1):'all';

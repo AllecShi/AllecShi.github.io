@@ -147,14 +147,17 @@ var SITES = [
     sub: '图解期末复习讲义 · USST',
     url: 'https://allecshi.github.io/previews/metalwork/',
     repo: 'https://github.com/AllecShi/AllecShi.github.io/tree/main/previews/metalwork',
-    desc: '从飞机模型造型、车外圆、钳台攻丝到铣槽和数控刀路，逐题讲解五章作业。483 道题库练习选后显示解析，55 道争议题另列考场建议。附 60 分钟闭卷模拟。',
+    desc: '从飞机模型造型、车外圆、钳台攻丝到铣槽和数控刀路，用 16 张交互图串起五章作业。483 道题库练习选后显示解析，55 道争议题另列考场建议。附 60 分钟闭卷模拟。',
     chapters: [
       {label: '订正', title: '十处易错题与答题条件', file: 'index.html#red'},
       {label: '考场选法', title: '55 道争议题逐题建议与依据', file: 'advice.html'},
       {label: '第 3 章', title: '铸造', file: 'ch3.html'},
       {label: '第 6 章', title: '车削加工', file: 'ch6.html'},
+      {label: '车刀图解', title: '前角、后角与楔角', file: 'ch6.html#rake'},
+      {label: '切削图解', title: '背吃刀量、主偏角与切削宽度', file: 'ch6.html#depth'},
       {label: '第 7 章', title: '钳加工', file: 'ch7.html'},
       {label: '第 8 章', title: '铣削加工', file: 'ch8.html'},
+      {label: '铣削图解', title: '轴向深度与铣削宽度', file: 'ch8.html#millcut'},
       {label: '第 10 章', title: '数控铣削加工（2）', file: 'ch10.html'},
       {label: '题库', title: '五章题库索引与解析', file: 'bank.html'},
       {label: '限时练习', title: '60 分钟闭卷模拟', file: 'exam.html'}

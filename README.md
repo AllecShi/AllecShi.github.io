@@ -138,7 +138,7 @@
 
 图解期末复习讲义 · USST　·　[GitHub 仓库](https://github.com/AllecShi/AllecShi.github.io/tree/main/previews/metalwork)
 
-从飞机模型造型、车外圆、钳台攻丝到铣槽和数控刀路，逐题讲解五章作业。483 道题库练习选后显示解析，55 道争议题另列考场建议。附 60 分钟闭卷模拟。
+从飞机模型造型、车外圆、钳台攻丝到铣槽和数控刀路，用 16 张交互图串起五章作业。483 道题库练习选后显示解析，55 道争议题另列考场建议。附 60 分钟闭卷模拟。
 
 | 入口 | 内容 |
 |---|---|
@@ -146,8 +146,11 @@
 | 考场选法 | [55 道争议题逐题建议与依据](https://allecshi.github.io/previews/metalwork/advice.html) |
 | 第 3 章 | [铸造](https://allecshi.github.io/previews/metalwork/ch3.html) |
 | 第 6 章 | [车削加工](https://allecshi.github.io/previews/metalwork/ch6.html) |
+| 车刀图解 | [前角、后角与楔角](https://allecshi.github.io/previews/metalwork/ch6.html#rake) |
+| 切削图解 | [背吃刀量、主偏角与切削宽度](https://allecshi.github.io/previews/metalwork/ch6.html#depth) |
 | 第 7 章 | [钳加工](https://allecshi.github.io/previews/metalwork/ch7.html) |
 | 第 8 章 | [铣削加工](https://allecshi.github.io/previews/metalwork/ch8.html) |
+| 铣削图解 | [轴向深度与铣削宽度](https://allecshi.github.io/previews/metalwork/ch8.html#millcut) |
 | 第 10 章 | [数控铣削加工（2）](https://allecshi.github.io/previews/metalwork/ch10.html) |
 | 题库 | [五章题库索引与解析](https://allecshi.github.io/previews/metalwork/bank.html) |
 | 限时练习 | [60 分钟闭卷模拟](https://allecshi.github.io/previews/metalwork/exam.html) |

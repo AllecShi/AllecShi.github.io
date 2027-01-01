@@ -68,3 +68,26 @@ input[type=range]{accent-color:var(--accent);vertical-align:middle;max-width:92%
 #focus{scroll-margin-top:18px}#found{font-size:14px;color:var(--ink2);margin-left:auto}
 .indexrow .stem a{color:var(--ink)}.indexrow .choices button{font-size:15px}
 .project .solution{margin-top:12px}
+
+/* 章首图解 */
+.atlas-nav,.gtools,.gpractice,.gmore,.gview h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.atlas-nav{font-size:14px;border-block:1px solid var(--line);padding:14px 0;margin:16px 0 20px}
+.atlas-nav strong{margin-right:3px}.atlas-nav a{color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:5px 10px;text-decoration:none}
+.gview{container-type:inline-size;scroll-margin-top:20px;margin:30px 0 34px;border-top:1px solid var(--line);padding-top:18px}
+.gview:target h3 span{background:var(--accent);color:var(--surface)}
+.gview h3{font-size:20px;margin:0 0 15px;line-height:1.6;gap:12px}.gview h3 span{font-size:13px;font-weight:600;line-height:1.8;padding:2px 8px;background:var(--accent-soft);color:var(--accent);border-radius:4px}
+.gbody{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);gap:22px;align-items:center}
+.gplot{border:1px solid var(--line);border-radius:10px;background:var(--surface);min-width:0;overflow:hidden}
+.gplot svg.wide{width:100%;max-width:520px;height:auto;display:block;margin:7px auto 0}
+.gplot svg text{font-family:"Microsoft YaHei",SimHei,SimSun}
+.gtools{justify-content:center;gap:6px;padding:10px 9px 12px}
+.gtools button{border-radius:6px;padding:6px 11px;line-height:1.5;min-height:36px;font-size:14px}
+.gtools button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600}
+.gslide{display:flex;gap:10px;align-items:center;font-size:14px;width:100%;padding:0 8px;color:var(--ink2)}
+.gslide input[type=range]{flex:1;min-width:50px;min-height:32px;margin:0}.gslide output{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;min-width:47px;text-align:right}
+.gread{font-weight:600;font-size:14px;color:var(--accent);background:var(--accent-soft);line-height:1.65;padding:10px 13px;text-align:center;font-variant-numeric:tabular-nums}
+.gtext{font-size:15px;min-width:0;line-height:1.8}.gtext strong{font-size:16px}.gtext p{margin:6px 0 10px}.gtext .gcap{color:var(--ink2)}
+.gtext .katex-display{font-size:1em;margin:12px 0}.gmore,.gpractice{font-size:13px;color:var(--ink2);gap:6px 13px}.gmore .src{margin:0}.gpractice{margin-top:14px}.gpractice a{text-decoration:none}
+@container (max-width:700px){.gbody{grid-template-columns:1fr;gap:14px}.gtext{font-size:16px}.gtools button{padding:6px 9px}.gview h3{font-size:18px;gap:9px}.gplot svg.wide{max-width:470px}.gtext .katex-display{font-size:.98em}}
+@media(max-width:650px){.atlas-nav{gap:6px}.atlas-nav a{font-size:13px;padding:4px 8px}.gview h3{font-size:17px;gap:7px}.gtools button{font-size:13px}.gread{font-size:13px}.gtext{font-size:15px}.gtext strong{font-size:16px}.gslide{font-size:13px}}
+@media print{.gview{break-inside:avoid}.atlas-nav,.gtools,.gpractice{display:none}}
