@@ -50,3 +50,21 @@ input[type=range]{accent-color:var(--accent);vertical-align:middle;max-width:92%
 @media(max-width:900px){.meter{top:54px}}
 
 .choices .ungraded{border:1px solid var(--line);border-radius:7px;padding:8px 12px;color:var(--ink2)}
+
+@media(min-width:1000px){.desk{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:651px) and (max-width:999px){.desk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.desk a:nth-child(3){background:var(--warn-soft);border-color:var(--amber);color:var(--amber)}
+.shortkeys{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px}
+.shortkeys a{display:flex;justify-content:space-between;align-items:center;border-radius:6px;background:var(--surface2);padding:5px 10px;text-decoration:none;font-size:14px}
+.shortkeys span{color:var(--ink2);font-variant-numeric:tabular-nums}
+.quick{background:var(--surface);border:1px solid var(--line);padding:15px;margin:22px 0;border-radius:9px}
+.quick h3{font-size:16px;margin:15px 0 7px}
+.tipref,.local-proof{background:var(--accent-soft);color:var(--ink);padding:9px 12px;margin:10px 0;border-radius:6px;font-size:14px}
+.local-proof{background:var(--warn-soft)}.local-proof b,.suggested{color:var(--amber)}
+.decision .judgebar a{font-size:13px}.judgebar button.doCheck:disabled{display:none}
+.decision .solutionBody .refs{border-top:1px dashed var(--line);padding:9px 0 3px}
+.decision:target{border-top:3px solid var(--accent)}
+.decision .refs a{font-size:13px}
+#focus{scroll-margin-top:18px}#found{font-size:14px;color:var(--ink2);margin-left:auto}
+.indexrow .stem a{color:var(--ink)}.indexrow .choices button{font-size:15px}
+.project .solution{margin-top:12px}

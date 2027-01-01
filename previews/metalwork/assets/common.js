@@ -287,7 +287,7 @@ function initPage(chNum){
   side.className = 'sidebar'; side.setAttribute('aria-label', '目录');
   var hs = document.querySelectorAll('article h2[id]');
   var html = '<div class="sb-book">工程实习与训练 · 期末复习</div><a class="sb-title" href="index.html">金工实习 B</a>' +
-    '<a class="sb-home' + (chNum === -1 ? ' on' : '') + '" href="index.html">首页 · 作业与错题</a><a class="sb-home' + (chNum === -3 ? ' on' : '') + '" href="bank.html">题库 · 五章索引</a><a class="sb-home' + (chNum === -2 ? ' on' : '') + '" href="exam.html">模拟测试 · 60 分钟</a><div class="sb-group-t">章节</div><ol>';
+    '<a class="sb-home' + (chNum === -1 ? ' on' : '') + '" href="index.html">首页 · 作业与错题</a><a class="sb-home' + (chNum === -3 ? ' on' : '') + '" href="bank.html">题库 · 五章索引</a><a class="sb-home' + (chNum === -4 ? ' on' : '') + '" href="advice.html">争议题 · 考场选法</a><a class="sb-home' + (chNum === -2 ? ' on' : '') + '" href="exam.html">模拟测试 · 60 分钟</a><div class="sb-group-t">章节</div><ol>';
   CHAPTERS.forEach(function(c){
     var cur = c.n === chNum;
     html += '<li' + (cur ? ' class="cur"' : '') + '><a class="sb-ch" href="' + c.file + '"><span>第 ' + c.n + ' 章　' + c.title + '</span><span class="r">' + (c.n ? c.slides + ' 题' : '预备') + '</span></a>';

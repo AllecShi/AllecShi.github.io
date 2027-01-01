@@ -29,38 +29,98 @@ function refresh(){
  (again.length?links(again):'<p class="small">在题目下点“待复习”加入清单，再点一次取消。点“已掌握”可移出待复习。侧栏的章节自测单独记录。</p>')+
  (yes.length?'<details><summary>查看已掌握的题目</summary>'+links(yes)+'</details>':'');
 }
-all('.item[data-key]').forEach(el=>{
- const t=by.get(el.id),out=$('.judgebar output',el);
- let v='';
+const original=new Map(bank.map(t=>[t.k+t.no,t]));
+const practices=new WeakMap();
+function bindQuiz(el,t,version){
+ const sol=$('details.solution',el), out=$('.judgebar output',el),ctl=$('.doCheck',el);
+ const multi=t.k==='多', uncertain=!!(t.soft||t.skip);
+ const rec=version&&version.skip?version:null;
+ const key=rec?rec.pick:t.a, direct=!!rec&&rec.level==='看实物';
+ let v='',checked=false;
+ const ready=()=>{ctl.textContent=multi?'选好了':'重做';ctl.disabled=!multi&&!v;};
+ function reset(){
+  checked=false;v='';paint(el,'');out.textContent='';out.className='';sol.open=false;
+  all('details.compare',el).forEach(d=>d.open=false);ready();
+ }
+ function check(){
+  if(!v){out.textContent='请先选择';return}
+  checked=true;
+  const hit=v===key;
+  if(uncertain){
+   paint(el,v);
+   out.className='suggested';
+   out.textContent=!key||direct?'已选 '+v+'，请对照实际条件':(hit?'与建议一致':'你的选择 '+v+'，参考 '+key)+' · 仅辨析';
+  }else{
+   paint(el,v,key);out.className=hit?'good':'miss';
+   out.textContent=hit?'答对了 · '+key:'答错了 · 你选 '+v+'，正确答案 '+key;
+  }
+  sol.open=true;ctl.disabled=false;ctl.textContent='重做';
+ }
+ practices.set(el,reset);
+ ready();
  el.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b)return;
   if(b.dataset.val){
-   v=select(v,b.dataset.val,t.soft&&t.k==='单'&&t.a.length>1?'多':t.k);paint(el,v);out.textContent='';
-  }else if(b.matches('.doCheck')){
-   if(!t.a){$('.solution',el).open=true;out.textContent='缺少判定条件，请看辨析';return}
-   if(!v){out.textContent='请先作答';out.className='';return}
-   paint(el,v,t.soft?'':t.a);
-   const ok=v===t.a;
-   out.className=ok?'good':'miss';
-   out.textContent=t.soft?'已选 '+v+'，请对照下方辨析':ok?'答对了':'你选了 '+v+'，再看解析';
-   if(t.soft)out.className='';
-   $('.solution',el).open=true;
+   if(!multi){v=b.dataset.val;check();return}
+   v=select(v,b.dataset.val,'多');
+   if(!v){reset();return}
+   if(checked||(!direct&&key&&v.length>=key.length)){check();return}
+   paint(el,v);out.className='';out.textContent='已选 '+v;ready();
+  }else if(b===ctl){
+   if(checked||!multi)reset();else check();
   }else if(b.dataset.rate){
    set('note:'+t.id,rate(t)===b.dataset.rate?'':b.dataset.rate);refresh();
   }
  });
+}
+all('.item[data-key]').forEach(el=>{
+ const t=by.get(el.id);
+ bindQuiz(el,t,t.ext?original.get(t.k+t.num):null);
+});
+all('.decision[data-bank]').forEach(el=>{
+ const t=original.get(el.dataset.bank);
+ bindQuiz(el,t,t);
 });
 all('[data-mode]').forEach(b=>{
- b.setAttribute('aria-pressed',b.dataset.mode==='study');
  b.onclick=()=>{
-  all('[data-mode]').forEach(i=>i.setAttribute('aria-pressed',i===b));
-  all('.solution').forEach(d=>d.open=b.dataset.mode==='study');
-  if(b.dataset.mode==='try')all('.item[data-key]').forEach(el=>{
-   all('[data-val][aria-pressed=true]',el).forEach(x=>x.click());paint(el,'');$('.judgebar output',el).textContent='';
+  const open=b.dataset.mode==='study';
+  all('details.solution').forEach(d=>{
+   const el=d.closest('.item');
+   if(el&&el.hidden)return;
+   if(!open&&practices.has(el))practices.get(el)();
+   d.open=open;
   });
  };
 });
+if($('#seek')){
+ const seek=$('#seek'), type=$('#atype'), reason=$('#reason'), sections=all('.decision');
+ const slim=s=>s.toLowerCase().replace(/\s+/g,'');
+ function filterAdvice(){
+  const terms=seek.value.trim().toLowerCase().replace(/(单选|多选|判断)\s*(?:题)?\s*(\d+)/g,'$1$2').split(/\s+/);
+  const shown=new Set();let n=0;
+  for(const el of sections){
+   const t=original.get(el.dataset.bank);
+   const text=slim([el.dataset.bank,types[t.k]+t.no,t.tag,t.t,t.tip].join(' '));
+   el.hidden=!!((type.value&&t.k!==type.value)||(reason.value&&reason.value!==t.level)||!terms.every(s=>text.includes(s)));
+   if(!el.hidden){shown.add(t.k);n++}
+  }
+  all('[data-family]').forEach(h=>h.hidden=!shown.has(h.dataset.family));
+  $('#found').textContent=n?n+' 题':'未找到，试试清空筛选';
+ }
+ const clear=()=>{seek.value=type.value=reason.value='';filterAdvice()};
+ [seek,type,reason].forEach(e=>e.addEventListener('input',filterAdvice));
+ $('#clearSearch').onclick=clear;
+ function revealHash(){
+  const target=document.getElementById(location.hash.slice(1));
+  if(target?.matches('.decision')){if(target.hidden)clear();target.scrollIntoView({block:'start'})}
+ }
+ all('.shortkeys a').forEach(a=>a.onclick=()=>{
+  clear();const el=document.getElementById(a.hash.slice(1));$('details.solution',el).open=true;
+  requestAnimationFrame(()=>el.scrollIntoView({block:'start'}));
+ });
+ window.addEventListener('hashchange',revealHash);filterAdvice();revealHash();
+}
 refresh();window.addEventListener('pageshow',refresh);window.addEventListener('storage',refresh);
 if($('#dia')){
  const d=$('#dia');
@@ -80,9 +140,16 @@ if($('#results')){
   const terms=$('#query').value.toLowerCase().trim().split(/\s+/),n=$('#which').value,k=$('#kind').value;
   const items=bank.filter(t=>(f==='all'||(f==='added'&&t.added)||(f==='care'&&t.skip)||(f==='graded'&&!t.skip))&&(!n||n==t.n)&&(!k||k===t.k)&&terms.every(s=>[t.k+t.no,types[t.k]+t.no,t.tag,t.t].join(' ').toLowerCase().includes(s)));
   $('#results').innerHTML='<p>找到 '+items.length+' 道题</p>'+items.map(t=>{
-   let [title,...o]=t.t.split('|');
-   return '<div class="indexrow"><div class="meta"><b>'+types[t.k]+' '+t.no+'</b>第 '+t.n+' 章 · '+t.tag+(t.ext?'　变式':'')+(t.added?'　<em>本次补入</em>':'')+(t.skip?'　<em>仅辨析</em>':'')+'</div><p><a href="'+link(t)+'">'+esc(title)+'　↗</a></p><details><summary>'+(o.length?'选项与':'')+'参考答案</summary>'+opts(o)+'<p>按题库顺序　<b>'+esc(t.verdict||t.a)+'</b>　<a href="'+link(t)+'">查看讲义</a></p><p class="small">'+esc(t.explain||by.get(t.id).why)+'</p></details></div>';
+   const [title,...o]=t.t.split('|'), list=o.length?o:['正确','错误'];
+   const buttons=list.map((s,i)=>{
+    const v=o.length?String.fromCharCode(65+i):'对错'[i];
+    return '<button data-val="'+v+'" aria-pressed="false"><i>'+v+'</i>'+esc(s)+'</button>';
+   }).join('');
+   const tip=t.skip?'<p class="tipref">建议　'+esc(t.rec)+'　<a href="advice.html#'+t.target+'">看考场选法与依据 ↗</a></p>':'';
+   return '<div class="indexrow" data-bank="'+t.k+t.no+'"><div class="meta"><b>'+types[t.k]+' '+t.no+'</b>第 '+t.n+' 章 · '+t.tag+(t.ext?'　变式':'')+(t.added?'　<em>本次补入</em>':'')+(t.skip?'　<em>仅辨析</em>':'')+'</div><p class="stem"><a href="'+link(t)+'">'+esc(title)+'　↗</a></p><div class="choices '+(o.length?'':'judge')+'">'+buttons+'</div><div class="judgebar"><button class="doCheck"></button><output aria-live="polite"></output></div><details class="solution"><summary>答案与解析</summary><div class="solutionBody"><p>按题库顺序　<b>'+esc(t.skip?t.rec:t.a)+'</b>　<a href="'+link(t)+'">查看讲义</a></p><p>'+esc(t.skip?t.tip:t.explain||by.get(t.id).why)+'</p>'+tip+'</div></details></div>';
   }).join('');
+  all('.indexrow').forEach(el=>{const t=original.get(el.dataset.bank);bindQuiz(el,t,t)});
+
  };
  all('[data-filter]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.filter;search()});
  window.addEventListener('hashchange',search);
